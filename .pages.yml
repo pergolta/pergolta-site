@@ -1,0 +1,50 @@
+media:
+  input: img
+  output: /img
+  categories: [image]
+
+content:
+  - name: site
+    label: תמונות וטקסטים באתר
+    type: file
+    path: content.json
+    format: json
+    fields:
+      - name: hero
+        label: החלק העליון (תמונה ראשית)
+        type: object
+        fields:
+          - { name: image, label: תמונה ראשית, type: image }
+          - { name: title1, label: כותרת – שורה ראשונה, type: string }
+          - { name: title2, label: כותרת – שורה שנייה (בזהב), type: string }
+          - { name: text, label: טקסט מתחת לכותרת, type: text }
+      - name: about
+        label: מי אנחנו
+        type: object
+        fields:
+          - { name: image, label: תמונה, type: image }
+      - name: packages
+        label: חבילות (תמונות)
+        type: object
+        list: { min: 3, max: 3 }
+        fields:
+          - { name: name, label: שם החבילה (לא משנה את האתר), type: string }
+          - { name: image, label: תמונה, type: image }
+      - name: gallery
+        label: גלריה
+        type: object
+        list: true
+        fields:
+          - { name: image, label: תמונה, type: image }
+          - { name: caption, label: כיתוב, type: string }
+      - name: extras
+        label: תאורה וחורף
+        type: object
+        fields:
+          - { name: lighting_image, label: תמונה – תאורה לערבים, type: image }
+          - { name: winter_image, label: תמונה – גם בחורף, type: image }
+      - name: final
+        label: תמונת רקע בסוף העמוד
+        type: object
+        fields:
+          - { name: image, label: תמונה, type: image }

@@ -1,0 +1,66 @@
+{
+  "hero": {
+    "image": "/img/hero.webp",
+    "title1": "פרגולת עץ",
+    "title2": "בהתאמה אישית",
+    "text": "אנחנו מתכננים, מייצרים ומתקינים פרגולות עץ למרפסות, לגינות ולחצרות. מגיעים אליכם למדידה, מתאימים את הפרגולה לבית ובונים אותה בעצמנו, מההתחלה ועד הסוף."
+  },
+  "about": {
+    "image": "/img/g1.webp"
+  },
+  "packages": [
+    {
+      "name": "קלאסיק",
+      "image": "/img/g4.webp"
+    },
+    {
+      "name": "פרימיום",
+      "image": "/img/g2.webp"
+    },
+    {
+      "name": "לוקסוס",
+      "image": "/img/g5.webp"
+    }
+  ],
+  "gallery": [
+    {
+      "image": "/img/g1.webp",
+      "caption": "פרגולת עץ בחצר עם עץ זית"
+    },
+    {
+      "image": "/img/g5.webp",
+      "caption": "פרגולה עם תאורה בערב"
+    },
+    {
+      "image": "/img/g4.webp",
+      "caption": "פרגולה במרפסת עם נוף לעיר"
+    },
+    {
+      "image": "/img/g3.webp",
+      "caption": "פרגולה עם תאורת לד"
+    },
+    {
+      "image": "/img/g2.webp",
+      "caption": "פרגולה עם קיר הצללה"
+    },
+    {
+      "image": "/img/g8.webp",
+      "caption": "חיבור קורות בגימור מוקפד"
+    },
+    {
+      "image": "/img/g7.webp",
+      "caption": "פרגולה במרפסת עם שולחן אוכל"
+    },
+    {
+      "image": "/img/night.webp",
+      "caption": "פרגולה עם תאורה בלילה"
+    }
+  ],
+  "extras": {
+    "lighting_image": "/img/night.webp",
+    "winter_image": "/img/g8.webp"
+  },
+  "final": {
+    "image": "/img/g3.webp"
+  }
+}
