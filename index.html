@@ -405,11 +405,11 @@ form .btn{grid-column:1/-1;margin-top:6px}
 <section class="sec" id="gallery">
   <div class="wrap">
     <div class="head">
-      <div><span class="eyebrow rv">גלריה</span><h2 class="rv d1">השראה לפרגולה שלכם</h2></div>
+      <div><span class="eyebrow rv">גלריה</span><h2 class="rv d1">עבודות שביצענו</h2></div>
       <p class="lead rv d2">חצר, גינה, מרפסת או גג. כל פרגולה מתוכננת לפי המקום, הסגנון והצרכים שלכם.</p>
     </div>
     <div class="gal" id="gal"></div>
-    <p class="galnote">התמונות בגלריה הן הדמיות להמחשה.</p>
+    <p class="galnote">כל התמונות בגלריה צולמו בעבודות אמיתיות שלנו.</p>
   </div>
 </section>
 
@@ -558,14 +558,14 @@ form .btn{grid-column:1/-1;margin-top:6px}
   for(const l of links){const t=document.querySelector(l.getAttribute('href'));if(t)spy.observe(t)}
 
   // gallery
-  let G=[['/img/g1.webp','פרגולת עץ בחצר עם עץ זית'],['/img/g5.webp','פרגולה עם תאורה בערב'],['/img/g4.webp','פרגולה במרפסת עם נוף לעיר'],['/img/g3.webp','פרגולה עם תאורת לד'],['/img/g2.webp','פרגולה עם קיר הצללה'],['/img/g8.webp','חיבור קורות בגימור מוקפד'],['/img/g7.webp','פרגולה במרפסת עם שולחן אוכל'],['/img/night.webp','פרגולה עם תאורה בלילה']];
+  let G=[['/img/real-1.webp','פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר'],['/img/real-2.webp','פרגולה על הגג – מבט מלמעלה בלילה'],['/img/real-3.webp','הפרגולה מוארת – מבט מהרחוב'],['/img/real-4.webp','פסי לד לאורך הקורות'],['/img/real-5.webp','גג רפפות עץ עם פסי לד'],['/img/real-6.webp','פרגולת עץ על הגג – פרט גימור']];
   const CL=['g-a','g-b','g-c','g-d','g-e','g-f','g-g','g-h'];
   const gal=document.getElementById('gal');
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const drawGal=()=>{gal.innerHTML=G.map(([src,c],i)=>`<button class="${CL[i%8]} rv in" data-i="${i}" data-cap="${esc(c)}" aria-label="הגדלת תמונה: ${esc(c)}"><img src="${esc(src)}" alt="${esc(c)}" loading="lazy" width="1000" height="560"></button>`).join('')};
   drawGal();
   const lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p');let cur=0,last=null;
-  const show=i=>{cur=(i+G.length)%G.length;li.src=G[cur][0];li.alt=G[cur][1];lp.textContent=G[cur][1]+' · הדמיה להמחשה'};
+  const show=i=>{cur=(i+G.length)%G.length;li.src=G[cur][0];li.alt=G[cur][1];lp.textContent=G[cur][1]};
   const open=i=>{last=document.activeElement;show(i);lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('on'));lb.querySelector('.x').focus();document.body.style.overflow='hidden'};
   const close=()=>{lb.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{lb.hidden=true},400);last&&last.focus()};
   gal.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)});

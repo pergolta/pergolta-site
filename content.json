@@ -24,36 +24,28 @@
   ],
   "gallery": [
     {
-      "image": "/img/g1.webp",
-      "caption": "פרגולת עץ בחצר עם עץ זית"
+      "image": "/img/real-1.webp",
+      "caption": "פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר"
     },
     {
-      "image": "/img/g5.webp",
-      "caption": "פרגולה עם תאורה בערב"
+      "image": "/img/real-2.webp",
+      "caption": "פרגולה על הגג – מבט מלמעלה בלילה"
     },
     {
-      "image": "/img/g4.webp",
-      "caption": "פרגולה במרפסת עם נוף לעיר"
+      "image": "/img/real-3.webp",
+      "caption": "הפרגולה מוארת – מבט מהרחוב"
     },
     {
-      "image": "/img/g3.webp",
-      "caption": "פרגולה עם תאורת לד"
+      "image": "/img/real-4.webp",
+      "caption": "פסי לד לאורך הקורות"
     },
     {
-      "image": "/img/g2.webp",
-      "caption": "פרגולה עם קיר הצללה"
+      "image": "/img/real-5.webp",
+      "caption": "גג רפפות עץ עם פסי לד"
     },
     {
-      "image": "/img/Screenshot_20261127_124515_Gallery.jpg",
-      "caption": "חיבור קורות בגימור מוקפד"
-    },
-    {
-      "image": "/img/g7.webp",
-      "caption": "פרגולה במרפסת עם שולחן אוכל"
-    },
-    {
-      "image": "/img/night.webp",
-      "caption": "פרגולה עם תאורה בלילה"
+      "image": "/img/real-6.webp",
+      "caption": "פרגולת עץ על הגג – פרט גימור"
     }
   ],
   "extras": {
