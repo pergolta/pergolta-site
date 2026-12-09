@@ -599,7 +599,8 @@ function waText(){
 const PW=1240,PH=1754,MM=PW/210,K=1.5625;
 const C={g:'#21402f',gold:'#c6a04e',ink:'#18231d',mut:'#5b6a61',lt:'#f5f6f2',bd:'#e3e6e1',acc:'#2f5a42',hd:'#d9d3c2'};
 const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
-function newPage(){const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);return{c,x,links:[]}}
+const PSC=2;
+function newPage(){const c=document.createElement('canvas');c.width=PW*PSC;c.height=PH*PSC;const x=c.getContext('2d');x.scale(PSC,PSC);x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,PW,PH);return{c,x,links:[]}}
 function fnt(x,o){x.font=`${o.w||400} ${(o.s||13.5)*K}px ${o.f||'Assistant'}, Heebo, Arial`}
 function txt(x,s,X,Y,o={}){fnt(x,o);x.fillStyle=o.c||C.ink;x.direction=o.ltr?'ltr':'rtl';x.textAlign=o.a||'right';x.fillText(s,X,Y);x.direction='rtl'}
 function wrap(x,s,maxW,o){fnt(x,o);x.direction='rtl';const out=[];String(s).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
@@ -766,7 +767,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  }
 
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
- pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297,undefined,'FAST');p.links.forEach(l=>doc.link(l.x,l.y,l.w,l.h,{url:l.url}))});
+ pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');p.links.forEach(l=>doc.link(l.x,l.y,l.w,l.h,{url:l.url}))});
  const blob=doc.output('blob'),fname=`${SIG?'הזמנה חתומה '+docNo():'הצעת מחיר'} פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
  {const q=upsertQuote();LASTQ=q;if(SIG){q.signed={t:Date.now(),when:SIG.when,iso:SIG.iso,name:SIG.name,phone:SIG.phone,ip:SIG.ip||''};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
  showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId});
