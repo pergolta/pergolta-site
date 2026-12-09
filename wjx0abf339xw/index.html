@@ -212,6 +212,13 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
   <p class="note">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
  </div>
  <div class="lower">
+  <details class="card" id="engCard"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">בדיקה הנדסית</h2> <span id="engBadge" class="note"></span></summary>
+   <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
+   <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
+   <label style="flex-direction:row;align-items:center;gap:8px;margin-top:4px" id="engOkL" hidden><input type="checkbox" id="ENGOK" style="width:auto;min-height:0"> המבנה נבדק ואושר ע"י מהנדס מבנים (מאפשר החתמה)</label>
+   <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
+   <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
+  </details>
   <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
    <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
    <p class="note" id="planNote"></p>
@@ -237,6 +244,22 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
    <label>תושבת לעמוד – מחיר לתושבת אחת (₪)<input id="sPlate" type="number" inputmode="decimal"></label>
   </div>
  </div>
+ <details class="card list" id="engSet"><summary style="cursor:pointer"><h2 style="display:inline">פרופיל הנדסי (מתקדם)</h2></summary>
+  <div class="row" style="margin-top:10px">
+   <label>בחירת חתכים אוטומטית<select id="eOn"><option value="1">פעיל</option><option value="0">כבוי – לפי החתכים בטבלת החומרים</option></select></label>
+   <label>דרגת חוזק עץ גושני<select id="eGrade"><option>C16</option><option>C18</option><option>C24</option></select></label>
+   <label>דרגת חוזק למינציה<select id="eGl"><option>GL24h</option><option>GL28h</option></select></label>
+   <label>מהירות רוח בסיסית vb (מ'/ש)<input id="eVb" type="number" inputmode="decimal"></label>
+   <label>קטגוריית שטח (רוח)<select id="eTer"><option value="II">II – שטח פתוח</option><option value="III">III – פרברי/עירוני</option></select></label>
+   <label>עומס שלג sk לאתר הררי (ק"נ/מ"ר, 0 = לא ידוע)<input id="eSk" type="number" inputmode="decimal" step="0.05"></label>
+  </div>
+  <h2 style="margin-top:14px;font-size:16px">קטלוג חתכים מהספק</h2>
+  <div class="scroll"><table class="stack" id="catT"><thead><tr><th>חתך (ס"מ)</th><th>סוג</th><th>שימוש</th><th>מחיר למטר (₪)</th><th>אורך מקס' (מ')</th><th>זמין</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">מחיר 0 = חסר מחיר (המחשבון יעריך לפי נפח ויסמן ≈). מחירים שסומנו * משוערים לפי מחיר למ"ק – לעדכן מהספק.</p>
+  <h2 style="margin-top:14px;font-size:16px">בסיס החישוב ומקורות</h2>
+  <ul class="note" id="engSrc" style="padding-inline-start:18px;margin:0"></ul>
+  <p class="note">הנחות: סוג שירות 3 (חוץ); קורות על שני תמכים עם שלוחה; עמודים מקובעים בראשם (Lef=H); שקיעה מיידית L/300, סופית L/250, שלוחה L/150; עומס נקודתי 1 ק"נ על קורות (לא על שלבי הצללה – אינם מיועדים לדריכה). חיבורים, עיגון, יסודות ויציבות רוחבית – לתכנון מהנדס.</p>
+ </details>
  <div class="card list"><h2>חבילות ומחירים ללקוח (למ"ר)</h2>
   <div class="row" id="pkgSet"></div>
   <div class="row" style="margin-top:10px"><label>משלוח – מחיר ברירת מחדל ללקוח (₪)<input id="sShip" type="number" inputmode="decimal"></label><label>משלוח / הובלה – עלות לנו (₪)<input id="sShipCost" type="number" inputmode="decimal"></label><label>שם העוסק (להצעה הרשמית)<input id="sOsekName"></label><label>מספר עוסק מורשה<input id="sOsek" inputmode="numeric"></label><label>תנאי תשלום ברירת מחדל<input id="sPay"></label><label>תוקף הצעה ברירת מחדל (ימים)<input id="sValid" type="number" inputmode="numeric"></label><label>מע"מ (%)<input id="sVat" type="number" inputmode="decimal"></label></div>
@@ -398,8 +421,8 @@ function applySettings(x){if(!x)return;x=clone(x);
 const F=['cName','cPhone','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','SHIP','EXTRA','DISC','NOTE'];
 let tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null;
 function blank(){return{cName:'',cPhone:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:5,D:4,H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null}}
-function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;drawSeg()}
-function read(){const o={};F.forEach(k=>o[k]=$(k).value);if(!tbMan)o.TB='';o.mount=mount;o.top=top;o.pm=pm;o.pkg=pkg;o.editId=editId;return o}
+function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;drawSeg()}
+function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.mount=mount;o.top=top;o.pm=pm;o.pkg=pkg;o.editId=editId;return o}
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
 function drawSeg(){
  document.querySelectorAll('#mount button').forEach(b=>b.classList.toggle('on',b.dataset.m===mount));
@@ -427,10 +450,12 @@ function calc(){
  const it=[{k:'post',label:MN('post'),n:cols*postRows+2*sideN,len:H},{k:'beam',label:MN('beam'),n:beamLines,len:lenOut}];
  if(wall)it.push({k:'wall',label:MN('wall'),n:1,len:L});
  it.push({k:'raf',label:MN('raf'),n:r.nRaf,len:depthOut},top==='purl'?{k:'purl',label:MN('purl'),n:r.topN,len:lenOut}:{k:'slat',label:MN('slat'),n:r.nSlat,len:lenOut});
- let mat=0;
- it.forEach(x=>{const m=S.mats[x.k],st=Math.max(num(m.stock),.5);
-  x.sec=m.sec;x.boards=x.len<=st?Math.ceil(x.n/Math.floor(st/x.len+1e-9)):Math.ceil(x.n*x.len/st-1e-9);
-  x.stock=st;x.cost=x.boards*st*num(m.price);x.joined=x.len>st;mat+=x.cost});
+ let mat=0;const EN=engCalc(r,i);r.eng=EN;const ccOf=k=>EN.on&&EN.m[k]&&EN.m[k].c?EN.m[k].c:null;
+ const vol=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?num(m[0])*num(m[1]):0};
+ it.forEach(x=>{const m=S.mats[x.k],cc=ccOf(x.k),st=Math.max(num(cc?cc.len:m.stock),.5);
+  x.sec=cc?cc.s:m.sec;x.boards=x.len<=st?Math.ceil(x.n/Math.floor(st/x.len+1e-9)):Math.ceil(x.n*x.len/st-1e-9);
+  const pr=cc?(cc.p>0?cc.p:(vol(m.sec)>0?num(m.price)*vol(cc.s)/vol(m.sec):0)):num(m.price);x.estP=!!(cc&&!(cc.p>0));
+  x.stock=st;x.cost=x.boards*st*pr;x.joined=x.len>st;x.cc=cc;mat+=x.cost});
  r.area=L*D;
  const col=COLS[i.COL]?i.COL:'walnut';r.col=col;const secA=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?2*(num(m[0])+num(m[1]))/100:0};
  const paintA=it.filter(x=>x.k).reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.paintA=paintA;const lit=Math.ceil(paintA/Math.max(num(S.cover),1));r.paintL=lit;
@@ -454,6 +479,121 @@ function calc(){
  r.price=Math.max(0,r.base+r.roof+r.paint+r.tbp+r.led+r.ship+r.extra-r.disc);
  return r;
 }
+
+/* ==== מנוע הנדסי – בחירת חתכים אוטומטית (EN 1995-1-1 / EN 1990 / EN 1991) ====
+   יחידות פנימיות: N, mm, MPa. כל ערך קבוע מתועד ב-ENG_SRC ובפרופיל ההנדסי בהגדרות.
+   התוצאה היא אומדן תכנוני ואינה מחליפה תכן ואישור של מהנדס מבנים. */
+const GRADES={ // EN 338:2016 Table 1 (C) / EN 14080:2013 (GL) — via Swedish Wood, Design of timber structures Vol.2 (2022) Tables 3.3–3.4
+ C16:{fm:16,fc0:17,fv:3.2,E:8000,E05:5400,rk:310,rm:370,gl:0},
+ C18:{fm:18,fc0:18,fv:3.4,E:9000,E05:6000,rk:320,rm:380,gl:0},
+ C24:{fm:24,fc0:21,fv:4.0,E:11000,E05:7400,rk:350,rm:420,gl:0},
+ GL24h:{fm:24,fc0:24,fv:3.5,E:11500,E05:9600,rk:385,rm:420,gl:1},
+ GL28h:{fm:28,fc0:28,fv:3.5,E:12600,E05:10500,rk:425,rm:460,gl:1}};
+const KMOD3={P:.50,L:.55,M:.65,S:.70,I:.90}; // EN 1995-1-1 Table 3.1, service class 3 (outdoor, unprotected) – solid & glulam
+const ENG_DEF={on:true,grade:'C16',glGrade:'GL24h',sc:3,kdef:2.0,gMs:1.3,gMg:1.25,kcr:.67,
+ gG:1.35,gGf:1.0,gQ:1.5,qk:.4,Qk:1.0,vb:36,terrain:'II',
+ cover:{tarp:.01,santaf:.02,santafBH:.05},lim:{inst:300,fin:250,cant:150},cpA:{dn:.5,up:-.6},cf:{dn:.2,up:-.5},snowSk:0,
+ cat:[ // b×h מ"מ, type: solid/glulam, role: slat/beam/post, price ₪/מ' (0 = חסר מחיר), len = אורך מקסימלי זמין (מ')
+  {s:'2×4',b:20,h:40,t:'solid',r:'slat',p:4,len:5.1},{s:'2×5',b:20,h:50,t:'solid',r:'slat',p:5,len:5.1,e:1},
+  {s:'5×10',avail:false,b:50,h:100,t:'solid',r:'beam',p:12,len:4.8,e:1},{s:'5×15',b:50,h:150,t:'solid',r:'beam',p:18,len:4.8},
+  {s:'5×20',b:50,h:200,t:'solid',r:'beam',p:24,len:4.8,e:1},{s:'7×15',avail:false,b:70,h:150,t:'solid',r:'beam',p:25,len:4.8,e:1},
+  {s:'7×20',b:70,h:200,t:'solid',r:'beam',p:34,len:4.8,e:1},{s:'10×20',avail:false,b:100,h:200,t:'solid',r:'beam',p:48,len:4.8,e:1},
+  {s:'10×10',avail:false,b:100,h:100,t:'solid',r:'post',p:27,len:4.8,e:1},{s:'12×12',avail:false,b:120,h:120,t:'solid',r:'post',p:38,len:4.8,e:1},
+  {s:'15×15',b:150,h:150,t:'solid',r:'post',p:60,len:3.5},{s:'20×20',avail:false,b:200,h:200,t:'solid',r:'post',p:107,len:4.8,e:1},
+  {s:'8×24 למינציה',b:80,h:240,t:'glulam',r:'beam',p:0,len:12},{s:'10×28 למינציה',b:100,h:280,t:'glulam',r:'beam',p:0,len:12},
+  {s:'12×32 למינציה',b:120,h:320,t:'glulam',r:'beam',p:0,len:12},{s:'14×36 למינציה',b:140,h:360,t:'glulam',r:'beam',p:0,len:12},
+  {s:'16×40 למינציה',b:160,h:400,t:'glulam',r:'beam',p:0,len:12},{s:'14×14 למינציה',b:140,h:140,t:'glulam',r:'post',p:0,len:12},
+  {s:'16×16 למינציה',b:160,h:160,t:'glulam',r:'post',p:0,len:12}]};
+const ENG_SRC=[
+ 'EN 1995-1-1:2004+A1 (Eurocode 5) – כפיפה 6.1.6, גזירה 6.1.7 (kcr=0.67), יציבות קורה 6.3.3, קריסת עמוד 6.3.2, שקיעות 7.2',
+ 'EN 338:2016 / EN 14080:2013 – ערכי חוזק וקשיחות לדרגות C16/C18/C24/GL24h/GL28h (Swedish Wood, Design of timber structures Vol.2, 2022, טבלאות 3.3–3.4)',
+ 'EN 1995-1-1 טבלה 3.1 – kmod לסוג שירות 3 (חוץ): קבוע 0.50, בינוני 0.65, קצר 0.70; kdef=2.0; γM=1.3 (גושני) / 1.25 (למינציה)',
+ 'EN 1990 – צירופי עומסים 6.10: 1.35G, 1.35G+1.5Q, 1.0G−1.5W; ψ2=0 לגג קטגוריה H ולרוח',
+ 'ת"י 412 חלק 1.2 (2023) ≡ EN 1991-1-1 – גג קטגוריה H: qk=0.4 ק"נ/מ"ר, Qk=1.0 ק"נ (ערכים מומלצים – לאמת מול השינויים הלאומיים)',
+ 'ת"י 414 (2023) ≡ EN 1991-1-4 – qb=ρvb²/2 (ρ=1.25), ce(z) קטגוריה II; מדריך יישום ת"י 414: vb בישראל ≈24–36 מ\'/ש. גג ללא קירות (טבלה 7.6, φ=0): cf=+0.2/−0.5, cp,net אזור A=+0.5/−0.6',
+ 'משקל כיסוי: סנטף פוליקרבונט ρ=1.2 גר\'/סמ"ק (מפרט ספק) → כ-1.4 ק"ג/מ"ר (1 מ"מ), BH 2.8 מ"מ → כ-3.9 ק"ג/מ"ר; ערכי תכן מעוגלים כלפי מעלה'];
+function engS(){const e=S.eng=Object.assign({},ENG_DEF,S.eng||{});e.cover=Object.assign({},ENG_DEF.cover,e.cover||{});e.lim=Object.assign({},ENG_DEF.lim,e.lim||{});
+ if(!Array.isArray(e.cat)||!e.cat.length){e.cat=ENG_DEF.cat.map(x=>Object.assign({},x));engSync(e)}return e}
+function engSync(e){ // התאמת הקטלוג למחירי הספק שהוזנו בטבלת החומרים: מחיר זהה לחתך זהה, ומחיר למ"ק לחתכים האחרים
+ const dims=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?[num(m[0]),num(m[1])].sort((x,y)=>x-y):null};
+ const rate={},len={},RK={post:'post',beam:'beam',wall:'beam',raf:'beam',purl:'beam',slat:'slat'};
+ for(const k in S.mats){const m=S.mats[k],d=dims(m.sec),rl=RK[k];if(!d||!(num(m.price)>0))continue;const v=d[0]*d[1]/1e4;
+  (rate[rl]=rate[rl]||[]).push(num(m.price)/v);len[rl]=Math.max(len[rl]||0,num(m.stock)||0);
+  for(const c of e.cat){if(c.t!=='solid')continue;const cd=[c.b,c.h].map(x=>x/10).sort((x,y)=>x-y);if(Math.abs(cd[0]-d[0])<.01&&Math.abs(cd[1]-d[1])<.01){c.p=num(m.price);c.len=num(m.stock)||c.len;c.own=1;delete c.e}}}
+ for(const c of e.cat){if(c.t!=='solid'||c.own)continue;const r=rate[c.r];if(r&&r.length){const avg=r.reduce((x,y)=>x+y,0)/r.length;c.p=Math.round(avg*c.b*c.h/1e6*10)/10;c.e=1}if(len[c.r])c.len=len[c.r]}}
+const MOUNTAIN=/ירושלים|מבשרת|גבעת זאב|גוש עציון|אפרת|אלון שבות|ביתר|מעלה אדומים|צפת|בית אל|עפרה|קרית ארבע|חברון|קדומים|הר ברכה|כוכב יעקב|תקוע|נוקדים|קרני שומרון|עמנואל|אריאל|מירון|מעלות/;
+function qpOf(e,z){ // EN 1991-1-4 §4.5: qp=ce(z)·qb
+ const T={0:[.003,1],I:[.01,1],II:[.05,2],III:[.3,5],IV:[1,10]}[e.terrain]||[.05,2],z0=T[0],zz=Math.max(z,T[1]),kr=.19*Math.pow(z0/.05,.07),cr=kr*Math.log(zz/z0),Iv=1/Math.log(zz/z0);
+ return (1+7*Iv)*cr*cr*.5*1.25*e.vb*e.vb/1000} // kN/m²
+function secP(c,e){const g=GRADES[c.t==='glulam'?e.glGrade:e.grade];const b=c.b,h=c.h;
+ const kh=c.t==='glulam'?(h<600?Math.min(Math.pow(600/h,.1),1.1):1):(h<150?Math.min(Math.pow(150/h,.2),1.3):1);
+ return{g,b,h,A:b*h,W:b*h*h/6,I:b*h*h*h/12,kh,gM:c.t==='glulam'?e.gMg:e.gMs,bc:c.t==='glulam'?.1:.2,sw:b*h*1e-9*g.rm*9.81}} // sw N/mm
+function kcritOf(p,lef){const sc=.78*p.b*p.b*p.g.E05/(p.h*Math.max(lef,1)),l=Math.sqrt(p.g.fm/sc);return l<=.75?1:l<=1.4?1.56-.75*l:1/(l*l)}
+/* בדיקת קורה: L מפתח (mm), co שלוחה (mm), עומסים אופייניים N/mm: g,q,wd(down),wu(up, חיובי), P נקודתי (N), lr מרחק ריסון עליון (mm) */
+function beamChk(p,e,L,co,ld,lr){
+ const fm=k=>e.k[k]*p.kh*p.g.fm/p.gM,fv=k=>e.k[k]*p.g.fv/p.gM,g=ld.g+p.sw,Lx=Math.max(L,co),res=[];
+ const M=(w,P)=>Math.max(w*L*L/8+P*L/4,w*co*co/2+P*co),V=(w,P)=>Math.max(w*L/2+P,w*co+P);
+ const kcD=kcritOf(p,.9*Math.min(L,lr||L)+2*p.h),kcU=kcritOf(p,.9*L);
+ const cs=[['P',e.gG*g,0,kcD],['M',e.gG*g+e.gQ*ld.q,0,kcD],['M',e.gG*g,e.gQ*(ld.P||0),kcD],['S',e.gG*g+e.gQ*ld.wd,0,kcD],['S',e.gG*g+e.gQ*(ld.s||0),0,kcD]];
+ let u=0,why='';for(const [d,w,P,kc] of cs){const sm=M(w,P)/p.W/(kc*fm(d)),tv=1.5*V(w,P)/(e.kcr*p.b*p.h)/fv(d);if(sm>u){u=sm;why='כפיפה'}if(tv>u){u=tv;why='גזירה'}}
+ if(ld.wu>0){const w=e.gQ*ld.wu-e.gGf*g;if(w>0){const sm=M(w,0)/p.W/(kcU*fm('S'));if(sm>u){u=sm;why='עילוי רוח'}}}
+ const EI=p.g.E*p.I,d=(w,P,l)=>5*w*l**4/(384*EI)+P*l**3/(48*EI),dc=(w,P,l)=>w*l**4/(8*EI)+P*l**3/(3*EI);
+ const vq=Math.max(ld.q,ld.wd,ld.s||0,ld.wu||0),uI=d(vq,ld.P||0,L)/(L/e.lim.inst),uF=(d(g,0,L)*(1+e.kdef)+d(vq,ld.P||0,L))/(L/e.lim.fin);
+ const uC=co>0?(dc(g,0,co)*(1+e.kdef)+dc(vq,ld.P||0,co))/(co/e.lim.cant):0;
+ for(const [x,n] of [[uI,'שקיעה מיידית'],[uF,'שקיעה סופית'],[uC,'שקיעת שלוחה']])if(x>u){u=x;why=n}
+ return{u,why}}
+function postChk(p,e,H,N){const fc=k=>e.k[k]*p.g.fc0/p.gM,lam=H/(p.b/Math.sqrt(12)),lr=lam/Math.PI*Math.sqrt(p.g.fc0/p.g.E05),k=.5*(1+p.bc*(lr-.3)+lr*lr),kc=lr<=.3?1:1/(k+Math.sqrt(k*k-lr*lr));
+ let u=0;for(const [d,n] of N){const x=(n+e.gG*p.sw*H)/(kc*p.A*fc(d));if(x>u)u=x}return{u,why:lam>150?'תמירות':'קריסה/לחיצה',lam}}
+function engCalc(r,i){
+ const e=engS();e.k=KMOD3;const out={on:e.on,m:{},warn:[],status:'ok',loads:{}};if(!r.ok)return out;
+ const mm=1000,a=r.L/(r.nRaf-1)*mm,b=r.D/(r.lines-1)*mm,o=r.o*mm,H=r.H*mm,rk=r.roofKind,cov=rk!=='none';
+ const mtn=i.MTN==='1'||(i.MTN!=='0'&&MOUNTAIN.test(i.cAddr||''));out.mtn=mtn;
+ const gc=cov?(e.cover[rk]||0):0,qp=qpOf(e,r.H+.3);out.loads={qk:e.qk,Qk:e.Qk,gc,qp:+qp.toFixed(3),vb:e.vb};
+ const wdA=cov?qp*e.cpA.dn:0,wuA=cov?-qp*e.cpA.up:0,wdF=cov?qp*e.cf.dn:0,wuF=cov?-qp*e.cf.up:0,sk=mtn?e.snowSk:0;
+ const cand=role=>e.cat.filter(c=>c.r===role&&c.avail!==false),cost=c=>c.p>0?c.p:1e6+c.b*c.h;
+ const pick=(role,fn,minB)=>{let best=null,bestOk=null;for(const c of cand(role)){if(minB&&c.b<minB)continue;const p=secP(c,e),x=fn(p,c);x.c=c;
+   if(!best||x.u<best.u)best=x;if(x.u<=1&&(!bestOk||cost(c)<cost(bestOk.c)||(cost(c)===cost(bestOk.c)&&c.b*c.h<bestOk.c.b*bestOk.c.h)))bestOk=x}
+  return bestOk?Object.assign(bestOk,{ok:1}):Object.assign(best||{u:9,why:'אין חתך בקטלוג'},{ok:0})};
+ const lenOk=(c,span)=>span/mm<=c.len+1e-9;
+ /* 1. רכיב עליון */
+ const topRole=r.top==='purl'?'beam':'slat',trib=r.top==='purl'?Math.max(num(i.PS),20)*10:(num(S.face)+num(i.G))*10;
+ const top=pick(topRole,(p,c)=>{if(!lenOk(c,a))return{u:9,why:'אורך'};
+  return beamChk(p,e,a,o,{g:gc*trib/mm,q:e.qk*trib/mm,P:r.top==='purl'?e.Qk*1000:0,wd:wdA*trib/mm,wu:wuA*trib/mm,s:sk*trib/mm},0)});
+ out.m[r.top==='purl'?'purl':'slat']=Object.assign(top,{span:a});
+ const topSw=secP(top.c||cand(topRole)[0],e).sw,gTopA=topSw/trib*mm; // kN/m² שווה ערך
+ /* 2. קורות רוחב – מפתח b בין קווי מסגרת, שלוחה o */
+ const gA=gc+gTopA,raf=pick('beam',(p,c)=>{if(!lenOk(c,b))return{u:9,why:'אורך'};
+  return beamChk(p,e,b,o,{g:gA*a/mm,q:e.qk*a/mm,P:e.Qk*1000,wd:wdF*a/mm,wu:wuF*a/mm,s:sk*a/mm},trib)});
+ out.m.raf=Object.assign(raf,{span:b});
+ /* 3. קורות מסגרת – עומס קו מהקורות: (g+raf)·b לכל מ' */
+ const rafSw=secP(raf.c,e).sw,perim=r.perim,s=r.L/(r.cols-1)*mm,sIn=perim?r.L*mm:s;
+ const lineLd=(trb)=>({g:(gA+rafSw/a*mm)*trb/mm,q:e.qk*trb/mm,P:e.Qk*1000,wd:wdF*trb/mm,wu:wuF*trb/mm,s:sk*trb/mm});
+ const tribIn=b,tribEdge=b/2+(r.wall?0:o);
+ const beam=pick('beam',(p,c)=>{const x1=lenOk(c,s)?beamChk(p,e,s,o,lineLd(Math.max(tribEdge,r.lines>2&&!perim?tribIn:0)),a):{u:9,why:'אורך'};
+  if(!perim||r.lines<=2)return x1;const x2=lenOk(c,sIn)?beamChk(p,e,sIn,o,lineLd(tribIn),a):{u:9,why:'אורך – קורה פנימית ללא עמודים'};return x2.u>x1.u?x2:x1});
+ out.m.beam=Object.assign(beam,{span:perim&&r.lines>2?sIn:s});
+ /* 4. קורת קיר – תושבות כל wallSp */
+ if(r.wall){const ws=Math.max(num(S.br.wallSp),20)*10;out.m.wall=Object.assign(pick('beam',(p,c)=>beamChk(p,e,ws,0,lineLd(b/2),a)),{span:ws})}
+ /* 5. עמודים – כוח צירי מתגובות (1.25 לרציפות), כולל קורות פנימיות בהיקפי */
+ const bSw=secP(beam.c,e).sw,wl=t=>lineLd(t),N=[];
+ const R=(trb,span)=>{const l=wl(trb),gg=l.g+bSw;return{g:1.25*gg*span,q:1.25*l.q*span,w:1.25*l.wd*span,s:1.25*(l.s||0)*span,up:1.25*(e.gQ*l.wu-e.gGf*gg)*span}};
+ const Rp=R(r.lines>2&&!perim?tribIn:tribEdge,s),Rs=perim&&r.lines>2?R(tribIn,sIn/2):null;
+ const Nmax=(x,y)=>{const f=k=>x[k]+(y?y[k]:0);return[['P',e.gG*f('g')],['M',e.gG*f('g')+e.gQ*Math.max(f('q'),e.Qk*1000)],['S',e.gG*f('g')+e.gQ*f('w')],['S',e.gG*f('g')+e.gQ*f('s')]]};
+ const NN=Nmax(Rp,Rs);
+ const post=pick('post',(p,c)=>{if(H/mm>c.len)return{u:9,why:'אורך'};return postChk(p,e,H,NN)},beam.c?beam.c.b:0);
+ out.m.post=Object.assign(post,{span:H});
+ out.uplift=cov?Math.max(0,(Rp.up+(Rs?Rs.up:0))/1000):0;out.Nd=Math.max(...NN.map(x=>x[1]))/1000;
+ /* אזהרות */
+ const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
+ for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';out.warn.push(`${NM[k]}: אין חתך זמין שעומד בבדיקה (${x.why||''}). נדרש עמוד ביניים, חתך/למינציה גדולים יותר או מהנדס.`)}
+  else if(x.c&&x.c.p<=0){out.status=out.status==='fail'?'fail':'price';out.warn.push(`${NM[k]}: נבחר ${x.c.s} – חסר מחיר בקטלוג (הגדרות ← פרופיל הנדסי).`)}
+  else if(x.c&&x.c.e)out.est=1}
+ if(cov)out.warn.push(`כיסוי ${ROOFN[rk]}: נבדק לרוח (vb=${e.vb} מ'/ש, qp=${qp.toFixed(2)} ק"נ/מ"ר). כוח עילוי לעמוד עד כ-${out.uplift.toFixed(1)} ק"נ – עיגון וברגי חיבור לתכנון מהנדס.`);
+ if(mtn&&!(e.snowSk>0)){out.status=out.status==='fail'?'fail':'eng';out.warn.push('אתר הררי: נדרש עומס שלג לפי ת"י 412 – לא הוזן (הגדרות ← פרופיל הנדסי). לא ניתן לאשר ללא מהנדס.')}
+ if(!r.wall)out.warn.push('יציבות רוחבית: החישוב מניח מבנה מקובע (חיזוקי זווית/עיגון קשיח). לאישור מהנדס.');
+ if(out.est)out.warn.push('חלק מהמחירים בקטלוג משוערים לפי מחיר למ"ק – לעדכן מול הספק.');
+ out.warn.push(`דרגת חוזק מונחת: ${e.grade}${Object.values(out.m).some(x=>x.c&&x.c.t==='glulam')?' / '+e.glGrade:''} – לאמת מול תעודת הספק.`);
+ return out}
 
 /* ---- 2D plan ---- */
 function drawPlan(r){
@@ -520,19 +660,19 @@ function build3D(r,roofOverride){
  const grp=new T.Group();V.grp=grp;V.sc.add(grp);
  if(!r.ok)return;
  const box=(w,h,d,x,y,z,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;grp.add(b);return b};
- const {L,D,H,o,wall}=r,zOff=-D/2,zs=k=>k*D/(r.lines-1)+zOff,bH=.2,bW=.07;
- for(let k=wall?1:0;k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++)box(.15,H,.15,c*L/(r.cols-1)-L/2,H/2,zs(k),V.mat.post);
- for(let j=0;j<(r.sideN||0);j++)for(const xx of [-L/2,L/2])box(.15,H,.15,xx,H/2,zs(j+1),V.mat.post);
+ const {L,D,H,o,wall}=r,zOff=-D/2,zs=k=>k*D/(r.lines-1)+zOff,EC=k=>r.eng&&r.eng.on&&r.eng.m[k]&&r.eng.m[k].c,bH=EC('beam')?EC('beam').h/1000:.2,bW=EC('beam')?EC('beam').b/1000:.07,pW=EC('post')?EC('post').b/1000:.15,rH=EC('raf')?EC('raf').h/1000:bH,rW=EC('raf')?EC('raf').b/1000:bW;
+ for(let k=wall?1:0;k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++)box(pW,H,pW,c*L/(r.cols-1)-L/2,H/2,zs(k),V.mat.post);
+ for(let j=0;j<(r.sideN||0);j++)for(const xx of [-L/2,L/2])box(pW,H,pW,xx,H/2,zs(j+1),V.mat.post);
  for(let k=0;k<r.lines;k++){if(wall&&k===0)box(L,bH,bW,0,H+bH/2,zOff+bW/2,V.mat.beam);else box(L+2*o,bH,bW,0,H+bH/2,zs(k),V.mat.beam)}
  const Hb=H+bH;
  const z0=wall?zOff+bW:zOff-o,z1=zOff+D+o,dz=z1-z0;
- for(let k=0;k<r.nRaf;k++)box(bW,bH,dz,k*L/(r.nRaf-1)-L/2,Hb+bH/2,(z0+z1)/2,V.mat.raf);
+ for(let k=0;k<r.nRaf;k++)box(rW,rH,dz,k*L/(r.nRaf-1)-L/2,Hb+rH/2,(z0+z1)/2,V.mat.raf);
  const sw=r.topW,tz=k=>z0+r.topFrac(k)*dz-(r.top==='purl'?(r.topFrac(k)-.5)*sw*2:0);
  const im=new T.InstancedMesh(new T.BoxGeometry(L+2*o,.1,sw),V.mat.slat,r.topN);im.castShadow=true;im.receiveShadow=true;
- const mx=new T.Matrix4();for(let k=0;k<r.topN;k++){mx.makeTranslation(0,Hb+bH+.05,tz(k));im.setMatrixAt(k,mx)}
+ const mx=new T.Matrix4();for(let k=0;k<r.topN;k++){mx.makeTranslation(0,Hb+rH+.05,tz(k));im.setMatrixAt(k,mx)}
  im.instanceMatrix.needsUpdate=true;grp.add(im);
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
- if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+bH+.11,(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
+ if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+rH+.11,(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
  if(wall){const w=box(L+3,H+1.5,.25,0,(H+1.5)/2,zOff-.125,V.mat.wall);w.castShadow=false}
  const key=[L,D,H,wall].join();
  V.ct.target.set(0,H*.55,0);
@@ -556,6 +696,13 @@ function snap(name,roof,w,h){
 
 /* ---- render ---- */
 let R=null,pend=0;
+function renderEng(r){const E=r.eng,b=$('engBadge');if(!b)return;
+ if(!r.ok||!E||!E.on){b.textContent=E&&!E.on?'כבוי (בהגדרות)':'';$('engT').innerHTML='';$('engW').innerHTML='';return}
+ const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
+ b.textContent=E.status==='ok'?'✓ כל הרכיבים עומדים בבדיקה (אומדן)':E.status==='fail'?'⚠ יש רכיב שחורג – ראה פירוט':'⚠ דורש השלמה / מהנדס';b.style.color=E.status==='ok'?'':'#b4561e';
+ $('engT').innerHTML=['post','beam','wall','raf','purl','slat'].filter(k=>E.m[k]).map(k=>{const x=E.m[k];return`<div style="border-bottom:1px solid var(--bd,#e3e6e1)"><b>${NM[k]}</b> · ${esc(x.c?x.c.s:'—')} · מפתח ${m2(x.span/1000)} מ' · <span style="color:${x.ok?'':'#b4561e'}">${x.u>=9?'—':'ניצול '+Math.round(x.u*100)+'%'}${x.ok?'':' ⚠'}</span> <span class="note">(${esc(x.why||'')})</span></div>`}).join('');
+ $('engW').innerHTML=E.warn.map(w=>`<li>${esc(w)}</li>`).join('');if($('MTN').dataset.man!=='1')$('MTN').checked=!!E.mtn;$('engOkL').hidden=E.status==='ok'}
+$('MTN').addEventListener('change',()=>{$('MTN').dataset.man='1';render();saveDraft()});
 function render(){
  R=calc();
  $('tot').textContent=ils(R.price);
@@ -563,12 +710,12 @@ function render(){
  $('kCost').textContent=ils(R.mat);
  const p=R.price-R.mat;$('kProfit').textContent=ils(p);$('kProfit').style.color=p<0?'#ff8a7a':'';
  $('bom').tBodies[0].innerHTML=R.items.map(x=>x.extra?`<tr><td>${esc(x.label)}</td><td></td><td class="n">${esc(x.q||'')}</td><td class="n"></td><td class="n"></td><td class="n">${ils(x.cost)}</td></tr>`:
-  `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td class="n">${m2(x.len)} מ'</td><td class="n">${x.n}</td><td class="n">${x.boards} × ${m2(x.stock)} מ'${x.joined?' *':''}</td><td class="n">${ils(x.cost)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">הכנס מידות</td></tr>';
+  `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td class="n">${m2(x.len)} מ'</td><td class="n">${x.n}</td><td class="n">${x.boards} × ${m2(x.stock)} מ'${x.joined?' *':''}</td><td class="n">${ils(x.cost)}${x.estP?' ≈':''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">הכנס מידות</td></tr>';
  $('bom').tFoot.innerHTML=R.ok?`<tr><td colspan="5">סה"כ עלות חומרים</td><td class="n">${ils(R.mat)}</td></tr>`:'';
  $('colNote').textContent=R.ok?($('COL').value==='none'?'ללא צבע – אין עלות צבע.':`צביעת כל הקרשים: ${m2(Math.round(R.paintA))} מ"ר עץ (כ-${R.paintL} ליטר) · עלות לנו: ${ils(R.finCost)} · ללקוח: `+(R.paint?ils(R.paint):'כלול במחיר למ"ר')):'';
  if(!tbMan&&R.ok)$('TB').value=R.nTB;$('TB').placeholder=R.ok?'אוטומטי: '+R.posts:'';$('TB').style.color=tbMan?'':'var(--mut)';
  $('tbNote').textContent=R.ok?`${R.nTB} תושבות – ${tbMan?'מספר ידני (מחק כדי לחזור לאוטומטי)':'אוטומטי, תושבת לכל עמוד'}`+(R.tbp?` · ללקוח: ${ils(R.tbp)}`:' · כלול במחיר למ"ר'):'';
- drawPlan(R);
+ drawPlan(R);renderEng(R);
  if(!pend){pend=requestAnimationFrame(()=>{pend=0;build3D(R)})}
  const ph=$('cPhone').value.replace(/\D/g,''),intl=ph.startsWith('0')?'972'+ph.slice(1):ph;
  $('waLink').href='https://wa.me/'+(intl||'')+'?text='+encodeURIComponent(waText());
@@ -814,7 +961,13 @@ function renderSaved(){
 }
 
 /* ---- settings ---- */
-function renderSet(){
+function renderEngSet(){const e=engS();$('eOn').value=e.on?'1':'0';$('eGrade').value=e.grade;$('eGl').value=e.glGrade;$('eVb').value=e.vb;$('eTer').value=e.terrain;$('eSk').value=e.snowSk;
+ const RL={slat:'שלב',beam:'קורה',post:'עמוד'};
+ $('catT').tBodies[0].innerHTML=e.cat.map((c,k)=>`<tr><td>${esc(c.s)}${c.e?' *':''}</td><td>${c.t==='glulam'?'למינציה':'גושני'}</td><td>${RL[c.r]}</td><td><input data-c="${k}" data-f="p" type="number" inputmode="decimal" value="${c.p}"></td><td><input data-c="${k}" data-f="len" type="number" inputmode="decimal" value="${c.len}"></td><td><input data-c="${k}" data-f="avail" type="checkbox" style="width:auto;min-height:0" ${c.avail===false?'':'checked'}></td></tr>`).join('');
+ $('engSrc').innerHTML=ENG_SRC.map(x=>`<li>${esc(x)}</li>`).join('')}
+function readEngSet(){const e=engS();e.on=$('eOn').value==='1';e.grade=$('eGrade').value;e.glGrade=$('eGl').value;e.vb=num($('eVb').value)||36;e.terrain=$('eTer').value;e.snowSk=num($('eSk').value);
+ document.querySelectorAll('#catT input').forEach(x=>{const c=e.cat[+x.dataset.c];if(x.dataset.f==='avail')c.avail=x.checked;else{const v=num(x.value);if(x.dataset.f==='p'&&v!==c.p)delete c.e;c[x.dataset.f]=v}})}
+function renderSet(){renderEngSet();
  $('matT').tBodies[0].innerHTML=Object.entries(S.mats).map(([k,m])=>`<tr><td>${esc(m.name)}</td><td><input data-k="${k}" data-f="sec" value="${esc(m.sec)}"></td><td><input data-k="${k}" data-f="price" type="number" inputmode="decimal" value="${esc(m.price)}"></td><td><input data-k="${k}" data-f="stock" type="number" inputmode="decimal" step="0.1" value="${esc(m.stock)}"></td></tr>`).join('');
  $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<label>${esc(p.name)} (₪ למ"ר)<input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></label>`).join('');
  $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML='<div class="crow hdr"><span>גוון</span><span>עלות לנו</span><span>ללקוח</span></div>'+Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
@@ -822,7 +975,7 @@ function renderSet(){
  $('sTarp').value=S.roof.tarp;$('sSantaf').value=S.roof.santaf;$('sSantafBH').value=S.roof.santafBH;
  $('dS').value=S.d.S;$('dRS').value=S.d.RS;$('dG').value=S.d.G;$('dO').value=S.d.O;$('dH').value=S.d.H;
 }
-function readSet(){
+function readSet(){readEngSet();
  document.querySelectorAll('#matT input').forEach(e=>{const m=S.mats[e.dataset.k];m[e.dataset.f]=e.dataset.f==='sec'?e.value:num(e.value)});
  document.querySelectorAll('#pkgSet input').forEach(e=>S.pkgs[+e.dataset.p].price=num(e.value));
  S.face=num($('sFace').value)||5;S.hw=num($('sHw').value);S.plate=num($('sPlate').value);document.querySelectorAll('#colSet input[data-col]').forEach(e=>S.colCost[e.dataset.col]=num(e.value));document.querySelectorAll('#colSet input[data-cp]').forEach(e=>S.colPrice[e.dataset.cp]=num(e.value));
@@ -888,7 +1041,7 @@ sigC.addEventListener('pointermove',e=>{if(!sigDraw)return;e.preventDefault();co
 function sigTrim(){const w=sigC.width,h=sigC.height,d=sigC.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,c=0,e=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y}
  if(c<a)return null;const p=6,o=document.createElement('canvas');o.width=c-a+2*p;o.height=e-b+2*p;o.getContext('2d').drawImage(sigC,a-p,b-p,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
 function sigSmall(u){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,500/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r(u);i.src=u})}
-function signMissing(){const i=read(),m=[];if(!i.cName.trim())m.push('שם הלקוח');if(!i.cPhone.trim())m.push('טלפון');if(!i.cAddr.trim())m.push('כתובת העבודה');if(!R.ok||!(R.base>0))m.push('מפרט העבודה');if(!((i.PAY||'').trim()||S.payTerms))m.push('תנאי תשלום');return m}
+function signMissing(){const i=read(),m=[];if(!i.cName.trim())m.push('שם הלקוח');if(!i.cPhone.trim())m.push('טלפון');if(!i.cAddr.trim())m.push('כתובת העבודה');if(!R.ok||!(R.base>0))m.push('מפרט העבודה');if(!((i.PAY||'').trim()||S.payTerms))m.push('תנאי תשלום');if(R.eng&&R.eng.on&&R.eng.status==='fail'&&i.ENGOK!=='1')m.push('בדיקה הנדסית – רכיב חורג (נדרש אישור מהנדס)');return m}
 $('signBtn').onclick=()=>{if(!LAST){toast('הפק הצעה קודם');return}const m=signMissing();
  if(m.length){toast('לא ניתן להחתים. חסר: '+m.join(', '),5000);return}const i=read();
  $('signTxt').textContent=`${i.cName} מאשר/ת את הצעת המחיר והזמנת העבודה. אחרי החתימה המסמך ננעל ונשמר עותק חתום.`;
