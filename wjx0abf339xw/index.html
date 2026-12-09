@@ -810,7 +810,7 @@ function showModal(t,n,html,file){$('mTitle').textContent=t;$('mNote').textConte
 /* ---- saved quotes ---- */
 function renderSaved(){
  const q=[...ST.quotes].sort((a,b)=>b.t-a.t);
- $('qlist').innerHTML=q.length?q.map(x=>`<div class="qitem"><div class="t"><b>${esc(x.f.cName||'ללא שם')}</b> · ${esc(x.f.L)}×${esc(x.f.D)} מ'<br><span class="note">מס' ${esc(qLabel(x))} · ${new Date(x.t).toLocaleDateString('he-IL')}${x.signed?' · ✍️ נחתם '+esc(x.signed.when||'')+' ע"י '+esc(x.signed.name||''):''}${x.pdf?' · PDF הופק'+(x.pdf.roofs&&x.pdf.roofs.length>1?' ('+x.pdf.roofs.map(o=>esc(o.name)).join(', ')+')':''):''}${x.f.cAddr?' · '+esc(x.f.cAddr):''}</span></div><b>${ils(x.price)}</b>${x.signed&&x.signed.fileId?`<button data-sp="${esc(x.id)}">PDF חתום</button>`:x.pdf&&!x.signed?`<button data-p="${esc(x.id)}">PDF</button>`:''}<button data-o="${esc(x.id)}">פתח</button><button data-d="${esc(x.id)}">מחק</button></div>`).join(''):'<p class="empty">עדיין אין הצעות שמורות. בנה הצעה במסך חישוב ולחץ "שמור הצעה".</p>';
+ $('qlist').innerHTML=q.length?q.map(x=>`<div class="qitem"><div class="t"><b>${esc(x.f.cName||'ללא שם')}</b>${(x.ver||1)>1?` <span class="note">(גרסה ${x.ver})</span>`:''}${x.signed?' ✍️':''}</div>${x.signed&&x.signed.fileId?`<button data-sp="${esc(x.id)}">PDF חתום</button>`:x.pdf&&!x.signed?`<button data-p="${esc(x.id)}">PDF</button>`:''}<button data-o="${esc(x.id)}">פתח</button><button data-d="${esc(x.id)}">מחק</button></div>`).join(''):'<p class="empty">עדיין אין הצעות שמורות. בנה הצעה במסך חישוב ולחץ "שמור הצעה".</p>';
 }
 
 /* ---- settings ---- */
