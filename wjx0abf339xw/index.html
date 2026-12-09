@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2c20">
+<title>מחשבון פרגולתא</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: כלי עבודה של קבלן – ברור, מהיר, אצבע אחת בשטח
+   IDEA: פנקס מדידות של נגר עם דגם עץ חי על השולחן
+   PICTURE: דגם תלת-ממדי חי של הפרגולה שמשתנה תוך כדי הקלדה ומסתובב
+   COLOUR and TYPE: ירוק יער עמוק + זהב הלוגו + עץ חם; Secular One לכותרות, Heebo לגוף
+   LAYOUT: טלפון: דגם דביק למעלה, שדות מתחת; מחשב: שדות מימין, דגם משמאל */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ec,#0b1712);--card:light-dark(#fff,#13241c);--ink:light-dark(#18241e,#eef2ea);--mut:light-dark(#5f6b63,#9fb0a5);
+--line:light-dark(#e3ddd0,#24392e);--green:#0f2c20;--gold:#d6a23e;--bad:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;margin:0;line-height:1.1}
+header{background:var(--green);color:#f3ead6;padding:12px max(4vw,14px) 0;box-shadow:0 2px 12px #0004}
+@media(min-width:861px){header{position:sticky;top:0;z-index:6}}
+.top{display:flex;align-items:center;gap:12px;max-width:1180px;margin:auto}
+.top img{width:52px;height:52px;border-radius:50%}
+.top h1{font-size:24px;color:var(--gold)}.top small{display:block;color:#cfc6ae;font-size:13px}
+nav{display:flex;gap:4px;max-width:1180px;margin:10px auto 0}
+nav button{flex:1;background:none;border:0;color:#cfc6ae;font:500 16px Heebo,sans-serif;padding:10px 6px 12px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+nav button.on{color:var(--gold);border-color:var(--gold)}
+main{max-width:1180px;margin:auto;padding:16px max(4vw,12px) 120px}
+.view{display:none}.view.on{display:block}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.calc .inputs{grid-column:1;grid-row:1}.calc .side{grid-column:2;grid-row:1;position:sticky;top:128px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media(max-width:860px){.calc,.lower{grid-template-columns:minmax(0,1fr)}.calc .inputs,.calc .side{grid-column:1;grid-row:auto}
+ .calc .side{top:0;z-index:4;margin:0 calc(-1*max(4vw,12px));padding:0 max(4vw,12px) 8px;background:var(--bg)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:14px;color:var(--mut);font-weight:500}
+input,select{width:100%;font:16px Heebo,sans-serif;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fbfaf6,#0e1c15);color:var(--ink);min-height:44px;margin-top:3px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;font:500 15px Heebo,sans-serif;cursor:pointer}
+.seg button.on{background:var(--green);color:var(--gold);border-color:var(--green)}
+.btn{min-height:48px;padding:10px 16px;border-radius:12px;border:0;font:700 16px Heebo,sans-serif;cursor:pointer;background:var(--gold);color:#1d1606}
+.btn.alt{background:var(--green);color:#f3ead6}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns>*{flex:1 1 180px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.stage{position:relative;height:min(46vh,430px);border-radius:14px 14px 0 0;overflow:hidden;background:linear-gradient(#dfe8ea,#f2efe6)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .msg{position:absolute;inset:0;display:grid;place-items:center;color:#5f6b63;padding:20px;text-align:center}
+.vbar{position:absolute;bottom:8px;inset-inline:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.vbar button{min-height:36px;padding:4px 12px;border-radius:99px;border:0;background:#0f2c20d9;color:#f3ead6;font:500 14px Heebo,sans-serif;cursor:pointer}
+.vbar button.on{background:var(--gold);color:#1d1606}
+.hint{position:absolute;top:8px;inset-inline-start:10px;font-size:13px;color:#3d4a42;background:#ffffffb3;border-radius:8px;padding:2px 8px}
+.big{background:var(--green);color:#f3ead6;border-radius:0 0 14px 14px;padding:12px 16px 14px;margin-bottom:16px}
+.big .l1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.big .tot{font:400 clamp(30px,7vw,44px)/1 "Secular One",sans-serif;color:var(--gold);white-space:nowrap}
+.big .sub{font-size:14px;color:#cfc6ae}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpis div{background:#ffffff12;border-radius:10px;padding:6px 10px}.kpis b{display:block;font-size:18px;white-space:nowrap}.kpis span{font-size:13px;color:#cfc6ae}
+.mini{background:none;border:1px solid #ffffff40;color:#f3ead6;border-radius:8px;min-height:36px;padding:0 10px;font:500 13px Heebo,sans-serif;cursor:pointer}
+.side.small .stage{height:0}.side.small .big{border-radius:14px}
+@media(max-width:860px){.stage{height:25vh;min-height:170px}.big{padding:8px 12px 10px}.big .tot{font-size:30px}.kpis{gap:6px;margin-top:6px}.kpis div{padding:3px 8px}.kpis span{font-size:12px}.kpis b{font-size:15px!important}.vbar button{min-height:32px;padding:2px 10px;font-size:13px}.kpis{margin-top:8px}.kpis b{font-size:16px}}
+.fig{position:relative;background:light-dark(#fbf7ee,#0e1c15);border-radius:12px;border:1px solid var(--line);aspect-ratio:4/3}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;border:0}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.qitem{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.qitem .t{flex:1}.qitem b{white-space:nowrap}
+.qitem button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:500 14px Heebo,sans-serif;cursor:pointer;padding:0 10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#f3ead6;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px #0006;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:#000b;display:none;z-index:15;padding:16px;overflow:auto}
+.modal.on{display:block}
+.modal .box{max-width:560px;margin:auto;background:var(--card);border-radius:14px;padding:14px}
+.modal img{width:100%;border-radius:8px;display:block;margin:10px 0;border:1px solid var(--line)}
+.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pages img{margin:0}
+.scroll{overflow-x:auto}
+.list .row{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0!important}
+.list label:has(input,select){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);margin-top:0!important;color:var(--ink);font-size:15px}
+.list label:has(input,select)>input,.list label:has(input,select)>select{width:46%;max-width:210px;flex:none;margin:0}
+.list{padding:10px 12px;margin-bottom:10px}
+@media(min-width:861px){header{padding-top:6px}.top img{width:40px;height:40px}.top h1{font-size:20px}nav{margin-top:4px}nav button{padding:6px 6px 8px;min-height:36px;font-size:15px}
+ main{padding-top:10px}.calc{gap:12px}.calc .side{top:96px}.stage{height:min(40vh,380px)}.big{padding:10px 14px;margin-bottom:10px}.big .tot{font-size:36px}.kpis{margin-top:8px}.kpis b{font-size:16px}
+ .list .row{grid-template-columns:minmax(0,1fr)}.list label:has(input,select){padding:1px 0!important;font-size:13px!important;line-height:1.3}.list .seg button{min-height:28px!important;padding:2px 8px!important}
+ .list label:has(input,select)>input,.list label:has(input,select)>select{min-height:28px!important;height:28px;padding:2px 8px!important;font-size:13.5px;width:34%!important;border-radius:7px}
+ .list .seg button{min-height:28px;padding:2px 8px;font-size:13px}.list .note{margin:2px 0 0;font-size:11.5px}.list label:not(:has(input,select)){margin-top:6px!important;font-size:12.5px}.list h2{font-size:16px!important;margin-bottom:2px!important}.list{padding:8px 12px!important;margin-bottom:8px!important}.card{padding:12px 14px;margin-bottom:12px}.card h2{font-size:18px;margin-bottom:8px}
+ table{font-size:14px}th,td{padding:5px 6px}.btn{min-height:42px;padding:8px 14px;font-size:15px}}.list h2{font-size:18px;margin-bottom:4px}
+.list label:has(input,select){padding:3px 0;font-size:14px;gap:8px}
+.list label:has(input,select)>input,.list label:has(input,select)>select{min-height:36px;padding:5px 9px;width:40%}
+.list .seg button{min-height:36px;padding:4px 8px;font-size:14px}.list .seg{gap:4px;margin-top:2px}
+.list label:not(:has(input,select)){margin-top:8px!important;font-size:13px}
+.list .note{margin:4px 0 0;font-size:12px}
+.list .seg{margin-bottom:6px}.list .seg+label,.list .note+label{margin-top:4px!important}
+.list label:not(:has(input,select)){margin-top:14px!important}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;padding:0;vertical-align:middle;accent-color:#0f2c20}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 30% 30%;gap:8px;align-items:center;padding:1px 0;border-bottom:1px solid var(--line);font-size:13.5px}.crow input{min-height:30px;padding:2px 8px;margin:0}.crow.hdr{color:var(--mut);font-size:12px}
+#saveSet{position:sticky;bottom:8px;box-shadow:0 4px 16px #0003}
+#matT input{min-height:30px;padding:2px 6px;margin:0;font-size:14px}#matT td,#matT th{padding:3px 4px}
+.list h2+.row,.list .note+.row{margin-top:0}
+@media(min-width:861px){#v-settings.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}#v-settings>.card{margin:0}#v-settings>.btns,#v-settings>.note{grid-column:1/-1}#v-settings .card:first-child{grid-column:1/-1}
+ #v-settings .list h2[style]{margin-top:8px!important}}
+[hidden]{display:none!important}
+.empty{color:var(--mut);padding:24px 0;text-align:center}
+.lock{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#1b4532,#0b2018);display:grid;place-items:center;padding:20px;color:#f3ead6;text-align:center}
+.lock img{width:120px;height:120px;border-radius:50%;box-shadow:0 8px 30px #0008}
+.lock h2{font-size:26px;color:var(--gold);margin:18px 0 6px}.lock p{margin:0;color:#cfc6ae;font-size:15px;min-height:1.4em}
+.lock input{width:220px;margin:16px auto 6px;display:block;text-align:center;font:700 34px Heebo,sans-serif;letter-spacing:.5em;padding:10px 0 10px .5em;border-radius:14px;border:2px solid #d6a23e;background:#0b2018;color:#f3ead6}
+.lock .err{color:#ff9a8a;font-weight:700}
+.lock.shake input{animation:sh .35s}@keyframes sh{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.top .lk{margin-inline-start:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="top"><img id="logoTop" alt="פרגולתא" src="data:image/webp;base64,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"><div><h1>מחשבון פרגולתא</h1><small>כמויות חומר, תמחור ודגם תלת-ממדי</small></div><button class="mini lk" id="lockBtn">נעל</button></div>
+ <nav><button data-v="calc" class="on">חישוב</button><button data-v="saved">הצעות שמורות</button><button data-v="settings">הגדרות</button></nav>
+</header>
+<div class="lock" id="lock"><div><img id="lockLogo" alt=""><h2 id="lockT">הכנס קוד</h2><p id="lockN"></p><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="קוד כניסה"><p class="err" id="lockE"></p></div></div>
+<main>
+<section class="view on" id="v-calc">
+ <div class="calc">
+  <div class="side" id="side">
+   <div class="stage" id="stage"><div class="msg" id="msg3d">טוען דגם תלת-ממדי…</div><span class="hint">גרור לסיבוב · צבוט להגדלה</span>
+    <div class="vbar"><button id="vRot" class="on">סיבוב</button><button data-vp="iso">אלכסון</button><button data-vp="front">חזית</button><button data-vp="side">צד</button><button data-vp="top">למעלה</button></div>
+   </div>
+   <div class="big">
+    <div class="l1"><div><div class="sub">מחיר ללקוח · לא כולל מע"מ</div><div class="tot" id="tot">0 ₪</div></div><button class="mini" id="tg3d">הסתר דגם</button></div>
+    <div class="kpis">
+     <div><span>שטח</span><b id="kArea">0 מ"ר</b></div>
+     <div><span>עלות חומרים</span><b id="kCost">0 ₪</b></div>
+     <div><span>רווח</span><b id="kProfit">0 ₪</b></div>
+    </div>
+   </div>
+  </div>
+  <div class="inputs">
+   <div class="card list"><h2>פרטי הלקוח</h2>
+    <div class="row">
+     <label>שם הלקוח<input id="cName" autocomplete="off"></label>
+     <label>טלפון<input id="cPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+     <label>כתובת / עיר<input id="cAddr" autocomplete="off"></label>
+     <label>מייל הלקוח<input id="cMail" type="email" inputmode="email" autocomplete="off" dir="ltr"></label>
+    </div>
+   </div>
+   <div class="card list"><h2>מידות</h2>
+    <div class="row">
+     <label>אורך – לאורך הקיר (מ')<input id="L" type="number" inputmode="decimal" step="0.1" min="0"></label>
+     <label>עומק – יציאה מהקיר (מ')<input id="D" type="number" inputmode="decimal" step="0.1" min="0"></label>
+     <label>גובה עמוד (מ')<input id="H" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    </div>
+    <label style="margin-top:12px">סוג הפרגולה</label>
+    <div class="seg" id="mount"><button data-m="wall">צמודה לקיר</button><button data-m="free">עומדת חופשית</button></div>
+    <label style="margin-top:12px">מה מניחים למעלה</label>
+    <div class="seg" id="top"><button data-t="slats">שלבי הצללה</button><button data-t="purl">קורות אורך לסנטף</button></div>
+    <label style="margin-top:12px">איפה שמים עמודים</label>
+    <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
+    <label style="margin-top:12px">צבע העץ<select id="COL"><option value="none">ללא צבע – עץ טבעי</option><option value="clear">לכה שקופה</option><option value="walnut">אגוז</option><option value="teak">טיק</option><option value="mahogany">מהגוני</option><option value="anthracite">אנתרציט</option><option value="white">לבן</option></select></label>
+    <p class="note" id="colNote"></p>
+    <p class="note" id="pmNote" hidden>כל מסגרת באמצע עומדת על 2 עמודים בקצוות בלבד, והקורה שלה מחזיקה את כל האורך. המחשבון לא בודק חוזק – וודא שהחתך מתאים.</p>
+    <div class="row" style="margin-top:12px">
+     <label>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
+     <label>מרווח בין קורות רוחב (ס"מ)<input id="RS" type="number" inputmode="decimal" step="5" min="20"></label>
+     <label id="lblG">מרווח בין שלבי הצללה (ס"מ)<input id="G" type="number" inputmode="decimal" step="0.5" min="0"></label>
+     <label id="lblPS" hidden>מרווח בין קורות אורך (ס"מ)<input id="PS" type="number" inputmode="decimal" step="5" min="20"></label>
+     <label>בליטה מעבר לקורות (ס"מ)<input id="O" type="number" inputmode="decimal" step="5" min="0"></label>
+    </div>
+   </div>
+   <div class="card list"><h2>מחיר ללקוח</h2>
+    <label>חבילה</label>
+    <div class="seg" id="pkgs"></div>
+    <div class="row" style="margin-top:12px">
+     <label>מחיר למ"ר (₪)<input id="PPM" type="number" inputmode="decimal" step="10" min="0"></label>
+     <label>כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
+     <label>מחיר כיסוי ללקוח למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
+     <label>מספר תושבות<input id="TB" type="number" inputmode="numeric" step="1" min="0"></label>
+     <label>מחיר לתושבת ללקוח (₪)<input id="TBP" type="number" inputmode="decimal" step="10" min="0"></label>
+     <p class="note" id="tbNote"></p>
+    </div>
+    <div class="row" style="margin-top:10px">
+     <label>תאורה – מחיר ללקוח (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0"></label>
+     <label>אורך פסי לד (מ')<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
+     <label>משלוח (₪)<input id="SHIP" type="number" inputmode="decimal" step="50" min="0"></label>
+     <label>תוספות אחרות (₪)<input id="EXTRA" type="number" inputmode="decimal" step="50" min="0"></label>
+     <label>הנחה (₪)<input id="DISC" type="number" inputmode="decimal" step="50" min="0"></label>
+    </div>
+    <label style="margin-top:10px">הערה להצעה (לא חובה)<input id="NOTE" autocomplete="off"></label>
+   </div>
+  </div>
+ </div>
+ <div class="card"><h2>שליחה ושמירה</h2>
+  <div class="btns">
+   <button class="btn" id="mkPdf">הצעת מחיר PDF</button>
+   <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
+   <a class="btn alt" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">הודעה בוואטסאפ ללקוח</a>
+   <button class="btn ghost" id="saveQ">שמור הצעה</button>
+   <button class="btn ghost" id="newQ">הצעה חדשה</button>
+  </div>
+  <p class="note">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
+ </div>
+ <div class="lower">
+  <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
+   <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
+   <p class="note" id="planNote"></p>
+  </div>
+  <div class="card"><h2>רשימת חומרים לספק</h2>
+   <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th class="n">אורך חתיכה</th><th class="n">חתיכות</th><th class="n">לקנות</th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+   <p class="note">הכמויות מעוגלות למעלה לפי אורך הקורות אצל הספק. כוכבית = חתיכה ארוכה מהקורה, צריך חיבור. המחירים מתעדכנים במסך הגדרות.</p>
+   <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-saved">
+ <div class="card"><h2>הצעות שמורות</h2><div id="qlist"></div></div>
+</section>
+
+<section class="view" id="v-settings">
+ <div class="card list"><h2>חומרים – מחירי ספק</h2>
+  <div class="scroll"><table class="stack" id="matT"><thead><tr><th>פריט</th><th>חתך (ס"מ)</th><th>מחיר למטר רץ (₪)</th><th>אורך קורה אצל הספק (מ')</th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:12px">
+   <label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label>
+   <label>ברגים ופרזול – לכל מ"ר (₪)<input id="sHw" type="number" inputmode="decimal"></label>
+   <label>תושבת לעמוד – מחיר לתושבת אחת (₪)<input id="sPlate" type="number" inputmode="decimal"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>חבילות ומחירים ללקוח (למ"ר)</h2>
+  <div class="row" id="pkgSet"></div>
+  <div class="row" style="margin-top:10px"><label>משלוח – מחיר ברירת מחדל ללקוח (₪)<input id="sShip" type="number" inputmode="decimal"></label><label>משלוח / הובלה – עלות לנו (₪)<input id="sShipCost" type="number" inputmode="decimal"></label><label>מספר עוסק (להצעה הרשמית)<input id="sOsek" inputmode="numeric"></label><label>מע"מ (%)<input id="sVat" type="number" inputmode="decimal"></label></div>
+  <h2 style="margin-top:16px">כיסוי לחורף (למ"ר)</h2>
+  <div class="row">
+   <label>ברזנט (₪)<input id="sTarp" type="number" inputmode="decimal"></label>
+   <label>סנטף רגיל (₪)<input id="sSantaf" type="number" inputmode="decimal"></label>
+   <label>סנטף BH (₪)<input id="sSantafBH" type="number" inputmode="decimal"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>תושבות – עלות לנו ליחידה</h2>
+  <p class="note" style="margin:0 0 10px">הכמויות מחושבות אוטומטית: לעמודים – תושבת לכל עמוד · לקורות מסגרת – תושבת על ראש כל עמוד · לקורת קיר – תושבת לקיר לפי המרווח · לקורות רוחב – תושבת בכל מקום שקורת רוחב יושבת על קורת מסגרת או קורת קיר.</p>
+  <div class="row">
+   <label>תושבת לקורות מסגרת (₪)<input id="brFrame" type="number" inputmode="decimal"></label>
+   <label>תושבת לקורת קיר (₪)<input id="brWall" type="number" inputmode="decimal"></label>
+   <label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label>
+   <label>תושבת לקורות רוחב (₪)<input id="brRaf" type="number" inputmode="decimal"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>צבע – מחיר למ"ר עץ</h2>
+  <p class="note" style="margin:0 0 10px">המחשבון מחשב לבד את שטח כל הקרשים ומכפיל. "ללקוח" 0 = כלול במחיר למ"ר. "ללא צבע" = 0.</p>
+  <div id="colSet"></div>
+  <div class="row" style="margin-top:10px"><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
+
+ </div>
+ <div class="card list"><h2>כמה זה עולה לנו – כיסוי ותאורה</h2>
+  <p class="note" style="margin:0 0 10px">העלויות האלה נכנסות לעלות החומרים ולחישוב הרווח. הלקוח לא רואה אותן.</p>
+  <div class="row">
+   <label>ברזנט – עלות למ"ר (₪)<input id="cTarp" type="number" inputmode="decimal"></label>
+   <label>סנטף רגיל – עלות למ"ר (₪)<input id="cSantaf" type="number" inputmode="decimal"></label>
+   <label>סנטף BH – עלות למ"ר (₪)<input id="cSantafBH" type="number" inputmode="decimal"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <label>פס לד – עלות למטר (₪)<input id="cLedM" type="number" inputmode="decimal"></label>
+   <label>תאורה – עלות קבועה לפרגולה (₪)<input id="cLedFix" type="number" inputmode="decimal"></label>
+  </div>
+  <p class="note">עלות קבועה = שנאי, כבלים וחיבורים. נספרת רק כשיש תאורה בהצעה.</p>
+ </div>
+ <div class="card list"><h2>ברירות מחדל להצעה חדשה</h2>
+  <div class="row">
+   <label>מרחק מקס' בין עמודים (מ')<input id="dS" type="number" inputmode="decimal" step="0.1"></label>
+   <label>מרווח בין קורות רוחב (ס"מ)<input id="dRS" type="number" inputmode="decimal"></label>
+   <label>מרווח בין שלבים (ס"מ)<input id="dG" type="number" inputmode="decimal" step="0.5"></label>
+   <label>בליטה (ס"מ)<input id="dO" type="number" inputmode="decimal"></label>
+   <label>גובה עמוד (מ')<input id="dH" type="number" inputmode="decimal" step="0.1"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>קוד כניסה</h2><p class="note" style="margin:0 0 10px">קוד של 6 ספרות שנדרש בכל פתיחה של המחשבון. כל ההצעות וההגדרות מגובות בגוגל דרייב של פרגולתא, מוצפנות בקוד הזה.</p><div class="btns"><button class="btn ghost" id="chPin">שנה קוד</button></div></div>
+ <div class="card list"><h2>גיבוי</h2><p class="note" id="bkSt" style="margin:0 0 10px">…</p><div class="btns"><button class="btn ghost" id="bkNow">גבה עכשיו</button></div></div>
+ <div class="btns"><button class="btn" id="saveSet">שמור הגדרות</button></div>
+ <p class="note">מחירי החומרים שמופיעים כרגע הם לדוגמה בלבד – עדכן אותם לפי המחירון של הספק שלך.</p>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+ <h2 id="mTitle">הצעת מחיר ללקוח</h2>
+ <p class="note" id="mNote"></p>
+ <div id="mHelp" class="note" hidden style="background:#fff4d6;color:#5a4300;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px"></div>
+ <div id="mBody"></div>
+ <div class="btns" id="signRow" style="margin-top:10px"><button class="btn" id="signBtn" style="background:#2f4a35;color:#fff">✍️ החתמת הלקוח בטלפון</button></div>
+  <div id="mailBox" class="list" style="border:0;padding:0;margin:10px 0 0">
+  <label>שלח את ה-PDF למייל<input id="mailTo" type="email" inputmode="email" value="p0533618553@gmail.com"></label>
+  <div class="btns" style="margin-top:8px"><button class="btn alt" id="mailBtn">שלח PDF למייל (Gmail)</button></div>
+  <p class="note">המייל נשלח מה-Gmail שלך. בטלפון פותחים את המייל, ומהקובץ המצורף אפשר להוריד או לשתף בוואטסאפ.</p>
+ </div>
+ <div class="btns" style="margin-top:10px"><button class="btn" id="shBtn">שלח ללקוח (וואטסאפ / מייל)</button><button class="btn alt" id="dlBtn">הורד לטלפון</button><button class="btn ghost" id="closeM">סגור</button></div>
+</div></div>
+<div class="modal" id="sign" style="z-index:30"><div class="box">
+ <h2>חתימת הלקוח</h2>
+ <p class="note" id="signTxt"></p>
+ <canvas id="sigC" style="width:100%;height:220px;background:#fff;border:2px dashed #b8913a;border-radius:12px;touch-action:none;display:block"></canvas>
+ <p class="note" style="text-align:center;margin:4px 0 8px">הלקוח חותם כאן עם האצבע</p>
+ <div class="list" style="border:0;padding:0">
+  <label hidden>מייל הלקוח<input id="sigMail" type="email" inputmode="email" dir="ltr"></label>
+  <label hidden style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sigCc" style="width:auto;min-height:0"> שלח העתק גם אליי</label>
+ </div>
+ <div class="btns" style="margin-top:10px"><button class="btn" id="sigOk">אישור החתימה</button><button class="btn ghost" id="sigClr">נקה</button><button class="btn ghost" id="sigX">ביטול</button></div>
+</div></div>
+<div class="modal" id="ask"><div class="box">
+ <h2>איזה סוג הצעה?</h2>
+ <div class="seg" id="fmtSeg" style="margin:6px 0 12px"><button data-f="sketch" class="on">הצעה עם סקיצה</button><button data-f="formal">הצעת מחיר רשמית (טופס)</button></div>
+ <h2 style="font-size:17px">אילו אפשרויות כיסוי לחורף להכניס?</h2>
+ <p class="note">אפשר לסמן כמה. כשמסמנים יותר מאחת, בעמוד הראשון יופיע מחיר בלי כיסוי, ולכל אפשרות כרטיס עם מחיר כולל.</p>
+ <div class="list" style="border:0;padding:0;margin:10px 0">
+  <label><span><input type="checkbox" id="ak_tarp"> ברזנט – ₪ למ"ר</span><input id="ap_tarp" type="number" inputmode="decimal"></label>
+  <label><span><input type="checkbox" id="ak_santaf"> סנטף רגיל – ₪ למ"ר</span><input id="ap_santaf" type="number" inputmode="decimal"></label>
+  <label><span><input type="checkbox" id="ak_santafBH"> סנטף BH – ₪ למ"ר</span><input id="ap_santafBH" type="number" inputmode="decimal"></label>
+ </div>
+ <p class="note" id="askNote"></p>
+ <div class="btns" style="margin-top:10px"><button class="btn" id="askGo">הפק PDF</button><button class="btn ghost" id="askX">ביטול</button></div>
+</div></div>
+<div class="modal" id="cfm"><div class="box" style="max-width:420px;margin-top:20vh">
+ <h2 id="cfmT">למחוק את ההצעה?</h2>
+ <p class="note">אחרי מחיקה אי אפשר לשחזר את ההצעה.</p>
+ <div class="btns" style="margin-top:14px"><button class="btn" id="cfmNo">לא, להשאיר</button><button class="btn ghost" id="cfmYes" style="color:var(--bad);border-color:var(--bad)">כן, למחוק</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script id="state" type="application/json">{}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const ils=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
+const m2=n=>(Math.round(n*100)/100).toLocaleString('he-IL');
+const COLS={none:['ללא צבע',0xcfa875],clear:['לכה שקופה',0xc4924f],walnut:['אגוז',0x6b4423],teak:['טיק',0x9a6232],mahogany:['מהגוני',0x6e2f1f],anthracite:['אנתרציט',0x3a3c3e],white:['לבן',0xe6e2da]};
+const RK=['tarp','santaf','santafBH'];
+const ROOFN={tarp:'ברזנט',santaf:'סנטף רגיל',santafBH:'סנטף BH'};
+
+const DEF={
+ mats:{post:{name:'עמודים',sec:'15×15',price:90,stock:3},beam:{name:'קורות מסגרת (על העמודים)',sec:'7×20',price:60,stock:6},wall:{name:'קורת קיר',sec:'7×20',price:60,stock:6},raf:{name:'קורות רוחב',sec:'7×20',price:60,stock:6},slat:{name:'שלבי הצללה',sec:'5×10',price:15,stock:6},purl:{name:'קורות אורך לסנטף',sec:'5×10',price:60,stock:6}},
+ face:5,hw:25,plate:60,fin:35,cover:10,ship:0,shipCost:0,
+ pkgs:[{name:'קלאסיק',price:699},{name:'פרימיום',price:899},{name:'לוקסוס',price:1099}],
+ roof:{tarp:150,santaf:250,santafBH:480},
+ costs:{tarp:0,santaf:0,santafBH:0,ledM:0,ledFix:0},
+ d:{S:3.5,RS:60,G:5,O:20,H:2.7}
+};
+let ST={settings:null,quotes:[]};
+try{ST=Object.assign(ST,JSON.parse($('state').textContent))}catch(e){}
+try{const ls=JSON.parse(localStorage.getItem('pg_state')||'null');if(ls&&(ls.t||0)>(ST.t||0))ST=ls}catch(e){}
+const S=ST.settings=Object.assign(structuredClone(DEF),ST.settings||{});
+{const src=S.mats||{};S.mats={};for(const k in DEF.mats)S.mats[k]=Object.assign({},DEF.mats[k],(k==='wall'&&!src[k]?src.beam:k==='purl'&&!src.purl?src.raf:src[k])||{},{name:DEF.mats[k].name})}
+S.roof=Object.assign({},DEF.roof,S.roof);S.d=Object.assign({},DEF.d,S.d);S.costs=Object.assign({},DEF.costs,S.costs);S.br=Object.assign({frame:0,wall:0,wallSp:80,raf:0},S.br);S.colCost=Object.assign(Object.fromEntries(Object.keys(COLS).filter(k=>k!=='none').map(k=>[k,S.fin])),S.colCost);S.colPrice=Object.assign(Object.fromEntries(Object.keys(COLS).filter(k=>k!=='none').map(k=>[k,0])),S.colPrice);
+ST.quotes=ST.quotes||[];
+
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+let downloads=null,db=null,base=null,artifact=null;
+if(window.claude&&claude.use){claude.use('artifact').then(a=>artifact=a).catch(()=>{});claude.use('downloads').then(d=>downloads=d).catch(()=>{})}
+
+const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2600)};
+
+const lsSave=()=>{try{localStorage.setItem('pg_state',JSON.stringify(ST))}catch(e){}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function dbw(fn,msg){ST.t=Date.now();lsSave();saveDraft();cloudPut();toast(msg);return;
+ if(!db){
+  if(!artifact&&window.claude&&claude.use){try{artifact=await claude.use('artifact')}catch(e){}}
+  if(!artifact){toast(msg+' (במכשיר הזה בלבד)',3500);return}
+  const json=JSON.stringify(ST).replace(/</g,'\\u003c');
+  const html=SRC.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  try{await artifact.publish(html);toast(msg)}catch(e){toast('השמירה נכשלה – נסה שוב',4000)}return}
+ try{await fn();toast(msg)}catch(e){try{await new Promise(r=>setTimeout(r,800));await fn();toast(msg)}catch(e2){toast('השמירה נכשלה – בדוק חיבור ונסה שוב',4000)}}}
+const saveMain=msg=>dbw(()=>db.doc(base+'/main').set({settings:clone(S),pin:ST.pin||null,t:Date.now()}),msg);
+const saveQuote=(q,msg)=>dbw(()=>db.doc(base+'/'+q.id).set(clone(q)),msg);
+const delQuote=id=>dbw(()=>db.doc(base+'/'+id).delete(),'ההצעה נמחקה');
+const nextNo=()=>Math.max(1000,...ST.quotes.map(q=>+q.no||0))+1;
+function applySettings(x){if(!x)return;x=clone(x);
+ {const src=x.mats||{};S.mats={};for(const k in DEF.mats)S.mats[k]=Object.assign({},DEF.mats[k],(k==='wall'&&!src[k]?src.beam:k==='purl'&&!src.purl?src.raf:src[k])||{},{name:DEF.mats[k].name})}
+ if(Array.isArray(x.pkgs)&&x.pkgs.length===3)S.pkgs=x.pkgs;
+ S.roof=Object.assign({},DEF.roof,x.roof);S.d=Object.assign({},DEF.d,x.d);S.costs=Object.assign({},DEF.costs,x.costs);S.br=Object.assign({frame:0,wall:0,wallSp:80,raf:0},x.br);if(x.fin!=null)S.fin=x.fin;S.colCost=Object.assign(Object.fromEntries(Object.keys(COLS).filter(k=>k!=='none').map(k=>[k,S.fin])),x.colCost);S.colPrice=Object.assign(Object.fromEntries(Object.keys(COLS).filter(k=>k!=='none').map(k=>[k,0])),x.colPrice);
+ ['face','hw','plate','fin','ship','shipCost','cover','osek','vat'].forEach(k=>{if(x[k]!=null)S[k]=x[k]})}
+
+/* ---- form ---- */
+const F=['cName','cPhone','cAddr','cMail','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','SHIP','EXTRA','DISC','NOTE'];
+let tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null;
+function blank(){return{cName:'',cPhone:'',cAddr:'',cMail:'',L:5,D:4,H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null}}
+function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;drawSeg()}
+function read(){const o={};F.forEach(k=>o[k]=$(k).value);if(!tbMan)o.TB='';o.mount=mount;o.top=top;o.pm=pm;o.pkg=pkg;o.editId=editId;return o}
+function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
+function drawSeg(){
+ document.querySelectorAll('#mount button').forEach(b=>b.classList.toggle('on',b.dataset.m===mount));
+ document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));$('lblG').hidden=top!=='slats';$('lblPS').hidden=top==='slats';
+ document.querySelectorAll('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.p===pm));$('pmNote').hidden=pm!=='perim';
+ $('pkgs').innerHTML=S.pkgs.map((p,i)=>`<button data-i="${i}" class="${i===pkg?'on':''}">${esc(p.name)}</button>`).join('')+`<button data-i="-1" class="${pkg===-1?'on':''}">מחיר ידני</button>`;
+}
+
+/* ---- calculation ---- */
+function calc(){
+ const i=read(),L=num(i.L),D=num(i.D),H=num(i.H)||2.7,wall=mount==='wall';
+ const Sp=Math.max(num(i.S),.5),rs=Math.max(num(i.RS),15)/100,o=num(i.O)/100,gap=num(i.G),face=Math.max(num(S.face),1);
+ const r={L,D,H,wall,o,ok:L>0&&D>0&&L<=40&&D<=40,face,roofKind:'none'};
+ {const ar=L*D;r.roofOpts=(i.roof&&i.roof!=='none'&&ROOFN[i.roof])?[{k:i.roof,name:ROOFN[i.roof],v:ar*num(i.RPM),cost:ar*num(S.costs[i.roof])}]:[];r.roofKind=r.roofOpts.length?r.roofOpts[0].k:'none'}
+ if(!r.ok){r.items=[];r.area=0;r.mat=0;r.price=0;r.base=0;r.roof=0;return r}
+ const perim=pm==='perim',cols=Math.ceil(L/Sp-1e-9)+1, lines=Math.ceil(D/Sp-1e-9)+1, beamLines=wall?lines-1:lines, postRows=perim?(wall?1:2):beamLines;
+ const sideN=perim?Math.max(0,lines-2):0;r.sideN=sideN;r.perim=perim;r.isPostRow=k=>!perim||k===lines-1||(!wall&&k===0);
+ const depthOut=D+(wall?o:2*o), lenOut=L+2*o;
+ Object.assign(r,{cols,lines,postRows,depthOut,lenOut});
+ r.nRaf=Math.ceil(L/rs-1e-9)+1;
+ r.top=top;
+ if(top==='purl'){const ps=Math.max(num(i.PS),20)/100;r.nSlat=0;r.topN=Math.max(2,Math.ceil(depthOut/ps-1e-9)+1);r.topFrac=k=>k/(r.topN-1);r.topW=.05}
+ else{r.nSlat=Math.max(1,Math.ceil(depthOut*100/(face+gap)));r.topN=r.nSlat;r.topFrac=k=>(k+.5)/r.topN;r.topW=face/100}
+ const MN=k=>S.mats[k].name;
+ const it=[{k:'post',label:MN('post'),n:cols*postRows+2*sideN,len:H},{k:'beam',label:MN('beam'),n:beamLines,len:lenOut}];
+ if(wall)it.push({k:'wall',label:MN('wall'),n:1,len:L});
+ it.push({k:'raf',label:MN('raf'),n:r.nRaf,len:depthOut},top==='purl'?{k:'purl',label:MN('purl'),n:r.topN,len:lenOut}:{k:'slat',label:MN('slat'),n:r.nSlat,len:lenOut});
+ let mat=0;
+ it.forEach(x=>{const m=S.mats[x.k],st=Math.max(num(m.stock),.5);
+  x.sec=m.sec;x.boards=x.len<=st?Math.ceil(x.n/Math.floor(st/x.len+1e-9)):Math.ceil(x.n*x.len/st-1e-9);
+  x.stock=st;x.cost=x.boards*st*num(m.price);x.joined=x.len>st;mat+=x.cost});
+ r.area=L*D;
+ const col=COLS[i.COL]?i.COL:'walnut';r.col=col;const secA=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?2*(num(m[0])+num(m[1]))/100:0};
+ const paintA=it.filter(x=>x.k).reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.paintA=paintA;const lit=Math.ceil(paintA/Math.max(num(S.cover),1));r.paintL=lit;
+ const nPosts=cols*postRows+2*sideN,nTB=String(i.TB).trim()===''?nPosts:Math.max(0,Math.round(num(i.TB)));r.nTB=nTB;
+ const hw=r.area*num(S.hw),tbc=nTB*num(S.plate),fin=col==='none'?0:paintA*num(S.colCost[col]??S.fin);
+ it.push({label:'תושבות לעמודים',extra:true,q:nTB+' יח\'',cost:tbc},{label:'ברגים ופרזול',extra:true,q:m2(r.area)+' מ"ר',cost:hw});if(fin)it.push({label:'צבע – '+COLS[col][0],extra:true,q:`${m2(Math.round(paintA))} מ"ר עץ · כ-${lit} ליטר`,cost:fin});
+ mat+=hw+tbc+fin;
+ {const nFB=nPosts,nWB=wall?Math.ceil(L/(Math.max(num(S.br.wallSp),20)/100)-1e-9)+1:0,nRB=r.nRaf*lines;
+  r.br={nFB,nWB,nRB};
+  const add=(label,n,p)=>{if(n>0){const c=n*num(p);it.push({label,extra:true,q:n+" יח'",cost:c});mat+=c}};
+  add('תושבות לקורות מסגרת',nFB,S.br.frame);add('תושבות לקורת קיר',nWB,S.br.wall);add('תושבות לקורות רוחב',nRB,S.br.raf)}
+ const ledM=num(i.LEDM),rk=r.roofKind;
+ if(rk!=='none'){const c=r.area*num(S.costs[rk]);it.push({label:'כיסוי '+ROOFN[rk],extra:true,q:m2(r.area)+' מ"ר',cost:c});mat+=c}
+ {const sc=num(S.shipCost);if(sc>0||num(i.SHIP)>0){it.push({label:'משלוח / הובלה',extra:true,q:'',cost:sc});mat+=sc}}
+ if(ledM>0||num(i.LED)>0){const c=ledM*num(S.costs.ledM)+num(S.costs.ledFix);it.push({label:'תאורת לד',extra:true,q:ledM?m2(ledM)+" מ'":'',cost:c});mat+=c}
+ r.items=it;r.mat=mat;r.posts=cols*postRows+2*sideN;
+ r.base=r.area*num(i.PPM);r.roof=r.roofOpts.length?r.roofOpts[0].v:0;
+ r.led=num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
+ r.paint=col==='none'?0:paintA*num(S.colPrice[col]);r.finCost=fin;
+ r.tbp=r.nTB*num(i.TBP);r.ship=num(i.SHIP);
+ r.price=Math.max(0,r.base+r.roof+r.paint+r.tbp+r.led+r.ship+r.extra-r.disc);
+ return r;
+}
+
+/* ---- 2D plan ---- */
+function drawPlan(r){
+ const svg=$('plan');
+ if(!r.ok){svg.innerHTML='';$('planNote').textContent='הכנס אורך ועומק כדי לראות שרטוט.';return}
+ const o=r.o,W=r.L+2*o,Dd=r.depthOut,pad=Math.max(W,Dd)*.14;
+ const vw=W+pad*2,vh=Dd+pad*2+(r.wall?pad*.4:0),fs=Math.max(vw,vh)*.035;
+ const x0=pad,y0=pad+(r.wall?pad*.4:0),X=v=>x0+o+v,Y=v=>y0+v,bw=Math.max(vw,vh)*.012;
+ let s=`<svg viewBox="0 0 ${vw} ${vh}" xmlns="http://www.w3.org/2000/svg">`;
+ if(r.wall)s+=`<rect x="${x0-pad*.3}" y="${y0-pad*.45}" width="${W+pad*.6}" height="${pad*.4}" fill="#8a8f8b" opacity=".55"/><text x="${vw/2}" y="${y0-pad*.18}" font-size="${fs*.8}" text-anchor="middle" fill="#fff" font-family="Heebo">קיר</text>`;
+ const slatH=Dd/r.topN,sw=r.top==='purl'?bw*1.3:Math.min(slatH*.55,bw*1.2),draw=r.topN<=160;
+ if(draw)for(let k=0;k<r.topN;k++){const y=y0+r.topFrac(k)*Dd;s+=`<rect x="${x0}" y="${y-sw/2}" width="${W}" height="${sw}" fill="#d9a26a"/>`}
+ else s+=`<rect x="${x0}" y="${y0}" width="${W}" height="${Dd}" fill="#d9a26a" opacity=".6"/>`;
+ for(let k=0;k<r.nRaf;k++){const x=X(k*r.L/(r.nRaf-1));s+=`<rect x="${x-bw/2}" y="${y0}" width="${bw}" height="${Dd}" fill="#a8693a" opacity=".9"/>`}
+ const lineY=k=>r.wall?Y(k*r.D/(r.lines-1)):Y(o+k*r.D/(r.lines-1));
+ for(let k=0;k<r.lines;k++){const y=lineY(k),led=k===0&&r.wall;s+=`<rect x="${led?X(0):x0}" y="${y-bw*.8}" width="${led?r.L:W}" height="${bw*1.6}" fill="#6b3f1f"/>`}
+ const ps=bw*2.6;
+ for(let j=0;j<r.sideN;j++)for(const xx of [X(0),X(r.L)]){const y=lineY(j+1);s+=`<rect x="${xx-ps/2}" y="${y-ps/2}" width="${ps}" height="${ps}" fill="#0f2c20" stroke="#d6a23e" stroke-width="${bw*.35}"/>`}
+ for(let k=(r.wall?1:0);k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++){const x=X(c*r.L/(r.cols-1)),y=lineY(k);s+=`<rect x="${x-ps/2}" y="${y-ps/2}" width="${ps}" height="${ps}" fill="#0f2c20" stroke="#d6a23e" stroke-width="${bw*.35}"/>`}
+ const yb=y0+Dd+pad*.45;
+ s+=`<line x1="${X(0)}" y1="${yb}" x2="${X(r.L)}" y2="${yb}" stroke="currentColor" stroke-width="${bw*.4}"/><text x="${X(r.L/2)}" y="${yb+fs*1.2}" font-size="${fs}" text-anchor="middle" fill="currentColor" font-family="Heebo" font-weight="700">${m2(r.L)} מ'</text>`;
+ const xb=x0+W+pad*.35,ya=r.wall?Y(0):Y(o),yz=r.wall?Y(r.D):Y(o+r.D);
+ s+=`<line x1="${xb}" y1="${ya}" x2="${xb}" y2="${yz}" stroke="currentColor" stroke-width="${bw*.4}"/><text x="${xb+fs*.4}" y="${(ya+yz)/2}" font-size="${fs}" text-anchor="middle" fill="currentColor" font-family="Heebo" font-weight="700" transform="rotate(-90 ${xb+fs*.4} ${(ya+yz)/2})" dy="-.2em">${m2(r.D)} מ'</text></svg>`;
+ svg.outerHTML=s.replace('<svg ','<svg id="plan" role="img" aria-label="שרטוט הפרגולה" style="color:var(--ink)" ');
+ $('planNote').textContent=`${r.posts} עמודים · ${r.nRaf} קורות רוחב · `+(r.top==='purl'?`${r.topN} קורות אורך לסנטף`:`${r.nSlat} שלבי הצללה${draw?'':' (השלבים מוצגים כמשטח)'}`);
+}
+
+/* ---- 3D model ---- */
+const V={};
+function init3D(){
+ const T=window.THREE;
+ if(!T||!T.OrbitControls){$('msg3d').textContent='הדגם התלת-ממדי לא נטען. בדוק חיבור לאינטרנט ורענן.';return}
+ try{
+  const st=$('stage');
+  const rd=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
+  st.prepend(rd.domElement);$('msg3d').remove();
+  const sc=new T.Scene();sc.background=new T.Color(0xe7ece9);
+  const cam=new T.PerspectiveCamera(38,1,.1,200);
+  sc.add(new T.HemisphereLight(0xffffff,0x8d7b62,.95));
+  const sun=new T.DirectionalLight(0xfff3df,.95);sun.position.set(7,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});sun.shadow.bias=-.0005;sc.add(sun);
+  const g=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0xd9d4c7,roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);
+  const grid=new T.GridHelper(40,67,0xc5bfae,0xc5bfae);grid.position.y=.003;grid.material.opacity=.5;grid.material.transparent=true;sc.add(grid);
+  const ct=new T.OrbitControls(cam,rd.domElement);
+  Object.assign(ct,{enableDamping:true,dampingFactor:.08,autoRotate:true,autoRotateSpeed:1.4,maxPolarAngle:Math.PI/2-.04,enablePan:false});
+  ct.addEventListener('start',()=>{ct.autoRotate=false;$('vRot').classList.remove('on')});
+  const M=c=>new T.MeshStandardMaterial({color:c,roughness:.72,metalness:0});
+  V.mat={post:M(0x8a4f27),beam:M(0x93552b),raf:M(0x9e5e31),slat:M(0xad6c3b),wall:new T.MeshStandardMaterial({color:0xcac7c0,roughness:.95}),
+   santaf:new T.MeshStandardMaterial({color:0xe8f2f6,transparent:true,opacity:.22,roughness:.15,side:T.DoubleSide,depthWrite:false}),
+   santafBH:new T.MeshStandardMaterial({color:0xb89a66,transparent:true,opacity:.5,roughness:.35,side:T.DoubleSide,depthWrite:false}),
+   tarp:new T.MeshStandardMaterial({color:0xefe8da,transparent:true,opacity:.93,roughness:.9,side:T.DoubleSide})};
+  Object.assign(V,{T,rd,sc,cam,ct,st,first:true});
+  const size=()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  V.size=size;new ResizeObserver(size).observe(st);size();
+  const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!st.clientHeight)return;ct.update();rd.render(sc,cam)};loop();
+  if(R)build3D(R);
+ }catch(e){const m=document.createElement('div');m.className='msg';m.textContent='הדגם התלת-ממדי לא נתמך במכשיר הזה.';$('stage').append(m)}
+}
+function build3D(r,roofOverride){
+ if(!V.T)return;const T=V.T;
+ if(r.col&&V.mat){const c=new T.Color(COLS[r.col][1]);[['post',.86],['beam',.92],['raf',.96],['slat',1]].forEach(([k,f])=>V.mat[k].color.copy(c).multiplyScalar(f))}
+ if(V.grp){V.sc.remove(V.grp);V.grp.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ const grp=new T.Group();V.grp=grp;V.sc.add(grp);
+ if(!r.ok)return;
+ const box=(w,h,d,x,y,z,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;grp.add(b);return b};
+ const {L,D,H,o,wall}=r,zOff=-D/2,zs=k=>k*D/(r.lines-1)+zOff,bH=.2,bW=.07;
+ for(let k=wall?1:0;k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++)box(.15,H,.15,c*L/(r.cols-1)-L/2,H/2,zs(k),V.mat.post);
+ for(let j=0;j<(r.sideN||0);j++)for(const xx of [-L/2,L/2])box(.15,H,.15,xx,H/2,zs(j+1),V.mat.post);
+ for(let k=0;k<r.lines;k++){if(wall&&k===0)box(L,bH,bW,0,H+bH/2,zOff+bW/2,V.mat.beam);else box(L+2*o,bH,bW,0,H+bH/2,zs(k),V.mat.beam)}
+ const Hb=H+bH;
+ const z0=wall?zOff+bW:zOff-o,z1=zOff+D+o,dz=z1-z0;
+ for(let k=0;k<r.nRaf;k++)box(bW,bH,dz,k*L/(r.nRaf-1)-L/2,Hb+bH/2,(z0+z1)/2,V.mat.raf);
+ const sw=r.topW,tz=k=>z0+r.topFrac(k)*dz-(r.top==='purl'?(r.topFrac(k)-.5)*sw*2:0);
+ const im=new T.InstancedMesh(new T.BoxGeometry(L+2*o,.1,sw),V.mat.slat,r.topN);im.castShadow=true;im.receiveShadow=true;
+ const mx=new T.Matrix4();for(let k=0;k<r.topN;k++){mx.makeTranslation(0,Hb+bH+.05,tz(k));im.setMatrixAt(k,mx)}
+ im.instanceMatrix.needsUpdate=true;grp.add(im);
+ const rk=roofOverride!==undefined?roofOverride:r.roofKind;
+ if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+bH+.11,(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
+ if(wall){const w=box(L+3,H+1.5,.25,0,(H+1.5)/2,zOff-.125,V.mat.wall);w.castShadow=false}
+ const key=[L,D,H,wall].join();
+ V.ct.target.set(0,H*.55,0);
+ if(V.first||V.key!==key){fit(V.first?'iso':null);V.first=false}
+ V.key=key;
+}
+function vp(name,r){r=r||R;const R0=Math.max(r.L,r.D*1.3,r.H*1.4)*1.15+3;
+ return{iso:[R0*.62,r.H+R0*.5,R0*.82],front:[0,r.H*.75+.4,R0*1.05],side:[R0*1.05,r.H*.75+.4,0],top:[.001,R0*1.45,.02]}[name]}
+function fit(name){const {T,cam,ct}=V;if(!T||!R||!R.ok)return;
+ if(name){const p=vp(name);cam.position.set(p[0]+ct.target.x,p[1],p[2]+ct.target.z)}
+ else{const d=new T.Vector3().subVectors(cam.position,ct.target).normalize(),R0=Math.max(R.L,R.D*1.3,R.H*1.4)*1.15+3;cam.position.copy(ct.target).addScaledVector(d,R0*1.15)}
+ ct.update()}
+function snap(name,roof,w,h){
+ const {rd,cam,ct,sc,st}=V;if(!rd)return null;
+ const pos=cam.position.clone(),tg=ct.target.clone();
+ build3D(R,roof);rd.setPixelRatio(1);rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ const p=vp(name),kz=Math.max(1,1.0/(w/h));cam.position.set(p[0]*kz,R.H*.5+(p[1]-R.H*.5)*kz,p[2]*kz);ct.target.set(0,R.H*(name==='top'?0:.5),0);cam.lookAt(ct.target);
+ rd.render(sc,cam);const url=rd.domElement.toDataURL('image/jpeg',.9);
+ cam.position.copy(pos);ct.target.copy(tg);rd.setPixelRatio(Math.min(devicePixelRatio||1,2));build3D(R);V.size();cam.lookAt(tg);
+ return url}
+
+/* ---- render ---- */
+let R=null,pend=0;
+function render(){
+ R=calc();
+ $('tot').textContent=ils(R.price);
+ $('kArea').textContent=m2(R.area)+' מ"ר';
+ $('kCost').textContent=ils(R.mat);
+ const p=R.price-R.mat;$('kProfit').textContent=ils(p);$('kProfit').style.color=p<0?'#ff8a7a':'';
+ $('bom').tBodies[0].innerHTML=R.items.map(x=>x.extra?`<tr><td>${esc(x.label)}</td><td></td><td class="n">${esc(x.q||'')}</td><td class="n"></td><td class="n"></td><td class="n">${ils(x.cost)}</td></tr>`:
+  `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td class="n">${m2(x.len)} מ'</td><td class="n">${x.n}</td><td class="n">${x.boards} × ${m2(x.stock)} מ'${x.joined?' *':''}</td><td class="n">${ils(x.cost)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">הכנס מידות</td></tr>';
+ $('bom').tFoot.innerHTML=R.ok?`<tr><td colspan="5">סה"כ עלות חומרים</td><td class="n">${ils(R.mat)}</td></tr>`:'';
+ $('colNote').textContent=R.ok?($('COL').value==='none'?'ללא צבע – אין עלות צבע.':`צביעת כל הקרשים: ${m2(Math.round(R.paintA))} מ"ר עץ (כ-${R.paintL} ליטר) · עלות לנו: ${ils(R.finCost)} · ללקוח: `+(R.paint?ils(R.paint):'כלול במחיר למ"ר')):'';
+ if(!tbMan&&R.ok)$('TB').value=R.nTB;$('TB').placeholder=R.ok?'אוטומטי: '+R.posts:'';$('TB').style.color=tbMan?'':'var(--mut)';
+ $('tbNote').textContent=R.ok?`${R.nTB} תושבות – ${tbMan?'מספר ידני (מחק כדי לחזור לאוטומטי)':'אוטומטי, תושבת לכל עמוד'}`+(R.tbp?` · ללקוח: ${ils(R.tbp)}`:' · כלול במחיר למ"ר'):'';
+ drawPlan(R);
+ if(!pend){pend=requestAnimationFrame(()=>{pend=0;build3D(R)})}
+ const ph=$('cPhone').value.replace(/\D/g,''),intl=ph.startsWith('0')?'972'+ph.slice(1):ph;
+ $('waLink').href='https://wa.me/'+(intl||'')+'?text='+encodeURIComponent(waText());
+ saveDraft();
+}
+function lines(roofKind){
+ const i=read(),r=R,rk=roofKind||r.roofKind,pk=pkg>=0&&S.pkgs[pkg]?` – חבילת ${S.pkgs[pkg].name}`:'';
+ const rv=rk==='none'?0:((r.roofOpts.find(q=>q.k===rk)||{}).v||0);
+ const L=[{t:`פרגולת עץ ${r.wall?'צמודה לקיר':'עומדת חופשית'}, ${m2(r.L)} × ${m2(r.D)} מ'`+(r.col==='none'?', ללא צבע':`, בגוון ${COLS[r.col][0]}`)+pk,v:r.base}];
+ if(rv)L.push({t:`כיסוי ${ROOFN[rk]} לחורף`,v:rv});
+ if(r.paint)L.push({t:`צבע בגוון ${COLS[r.col][0]}`,v:r.paint});
+ if(r.tbp)L.push({t:`${r.nTB} תושבות לעמודים`,v:r.tbp});
+ if(r.ship)L.push({t:'משלוח',v:r.ship});
+ if(r.led)L.push({t:'תאורת פסי לד',v:r.led});
+ if(r.extra)L.push({t:'תוספות',v:r.extra});
+ if(r.disc)L.push({t:'הנחה',v:-r.disc});
+ return L;
+}
+function waText(){
+ if(!R||!R.ok)return'';const i=read();
+ let t=`*פרגולתא – הצעת מחיר*\n`+(i.cName?`לכבוד: ${i.cName}\n`:'')+(i.cAddr?`כתובת: ${i.cAddr}\n`:'')+'\n';
+ t+=lines().map(l=>`• ${l.t}: ${ils(l.v)}`).join('\n');
+ t+=`\n\n*סה"כ: ${ils(R.price)}*`+(R.roofOpts.length>1?'\n\nאפשרויות קירוי:\n'+R.roofOpts.map(q=>`• עם ${q.name}: ${ils(R.price-R.roof+q.v)}`).join('\n'):'')+`\nהמחיר אינו כולל מע"מ`+(i.NOTE?`\n\n${i.NOTE}`:'')+`\n\nפרגולתא – פרגולות עץ בהתאמה אישית\n053-3618553`;
+ return t;
+}
+
+/* ---- canvas helpers (PDF + image) ---- */
+const PW=1240,PH=1754,MM=PW/210,K=1.5625;
+const C={g:'#21402f',gold:'#c6a04e',ink:'#18231d',mut:'#5b6a61',lt:'#f5f6f2',bd:'#e3e6e1',acc:'#2f5a42',hd:'#d9d3c2'};
+const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+function newPage(){const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);return{c,x,links:[]}}
+function fnt(x,o){x.font=`${o.w||400} ${(o.s||13.5)*K}px ${o.f||'Assistant'}, Heebo, Arial`}
+function txt(x,s,X,Y,o={}){fnt(x,o);x.fillStyle=o.c||C.ink;x.direction=o.ltr?'ltr':'rtl';x.textAlign=o.a||'right';x.fillText(s,X,Y);x.direction='rtl'}
+function wrap(x,s,maxW,o){fnt(x,o);x.direction='rtl';const out=[];String(s).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
+function para(x,s,X,Y,maxW,o={},lh){const ls=wrap(x,s,maxW,o);lh=lh||(o.s||13.5)*K*1.55;ls.forEach((l,k)=>txt(x,l,X,Y+k*lh,o));return Y+ls.length*lh}
+function rr(x,X,Y,W,H,r,fill,stroke,lw){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}}
+function cover(x,img,X,Y,W,H,r){if(!img){rr(x,X,Y,W,H,r,'#eef0ea');return}x.save();rr(x,X,Y,W,H,r);x.clip();const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
+function money(x,v,X,Y,o){txt(x,ils(v),X,Y,Object.assign({ltr:true,a:'left'},o))}
+function logoAt(x,X,Y,d){const img=$('logoTop');x.save();x.beginPath();x.arc(X+d/2,Y+d/2,d/2,0,7);x.clip();try{x.drawImage(img,X,Y,d,d)}catch(e){}x.restore()}
+function miniHead(P,who){const x=P.x;x.fillStyle=C.g;x.fillRect(0,0,PW,17*MM);x.fillStyle=C.gold;x.fillRect(0,17*MM,PW,3*K);
+ logoAt(x,PW-14*MM-11*MM,3*MM,11*MM);txt(x,'פרגולתא',PW-14*MM-14*MM,11.5*MM,{f:'Rubik',w:700,s:18,c:C.gold});txt(x,who,14*MM,11*MM,{s:12,c:C.hd,a:'left'});return 26*MM}
+function footLine(P){txt(P.x,'פרגולתא · 053-3618553 · p0533618553@gmail.com',PW/2,PH-8*MM,{s:10.5,c:C.mut,a:'center'})}
+async function fontsReady(){try{await Promise.all(['700 30px Rubik','500 30px Rubik','400 20px Assistant','700 20px Assistant','600 20px Assistant','400 20px "Secular One"'].map(f=>document.fonts.load(f)));await document.fonts.ready}catch(e){}}
+
+/* ---- PDF ---- */
+function askPdf(){
+ if(!R.ok){toast('הכנס מידות קודם');return}
+ const i=read();RK.forEach(k=>{$('ak_'+k).checked=i.roof===k;$('ap_'+k).value=i.roof===k?i.RPM:S.roof[k]});askNote();$('ask').classList.add('on')}
+function askSel(){return RK.filter(k=>$('ak_'+k).checked).map(k=>({k,name:ROOFN[k],v:R.area*num($('ap_'+k).value)})).sort((a,b)=>a.v-b.v)}
+function askNote(){const o=askSel(),base=R.price-R.roof;$('askNote').textContent=!o.length?`בלי כיסוי לחורף: ${ils(base)}`:o.length===1?`מחיר כולל עם ${o[0].name}: ${ils(base+o[0].v)}`:`בעמוד הראשון: ${ils(base)} בלי כיסוי · `+o.map(q=>`עם ${q.name}: ${ils(base+q.v)}`).join(' · ')}
+let LAST=null;
+async function makePdf(OP,fmt,SIG){let ok=false;
+ if(!R.ok){toast('הכנס מידות קודם');return}
+ if(!window.jspdf){toast('רכיב ה-PDF לא נטען. בדוק חיבור ורענן.');return}
+ const btn=$('mkPdf');btn.disabled=true;btn.textContent='מכין PDF…';
+ try{
+ await fontsReady();
+ const i=read(),r=R,name=i.cName.trim()||'הלקוח',who=`הצעת מחיר עבור ${name}`;
+ OP=OP||r.roofOpts;LAST={OP,fmt};const both=OP.length>1,base=r.price-r.roof,one=OP.length===1?OP[0]:null,pRoof=both?'none':(one?one.k:'none');
+ const img=fmt==='formal'?{}:{iso:await loadImg(snap('iso',pRoof,1600,1000)),front:await loadImg(snap('front',pRoof,1400,900)),side:await loadImg(snap('side',pRoof,1400,900))};
+ if(both&&fmt!=='formal'){img.opt={};for(const q of OP)img.opt[q.k]=await loadImg(snap('iso',q.k,900,1150))}
+ const no=editId?(ST.quotes.find(q=>q.id===editId)||{}).no:nextNo();
+ const date=new Date().toLocaleDateString('he-IL');
+ const pk=pkg>=0&&S.pkgs[pkg]?S.pkgs[pkg].name:'';
+ const mountT=r.wall?'צמודת קיר':'עומדת חופשית';
+ const pages=[],RX=PW-14*MM,LX=14*MM,BW=182*MM;
+
+ /* prices */
+ const rest=base,showP=both?base:base+(one?one.v:0);
+ const totLbl=both?'מחיר ללא כיסוי חורף, לא כולל מע"מ':one?`מחיר כולל עם ${one.name}, לא כולל מע"מ`:'מחיר כולל, לא כולל מע"מ';
+ const ledNote=r.led?'המחיר כולל תאורת פסי לד.':'תאורה מתומחרת בנפרד.';
+
+ if(fmt==='formal'){
+ const P=newPage(),x=P.x;pages.push(P);const vat=num(S.vat??18);
+ const G='#2f4a35',GD='#b8913a',L0=16*MM,R1=PW-16*MM,W1=R1-L0;
+ /* header */
+ logoAt(x,R1-34*MM,14*MM,34*MM);
+ txt(x,'פרגולתא',R1-40*MM,30*MM,{f:'Rubik',w:700,s:30,c:G});
+ txt(x,'פרגולות עץ בהתאמה אישית',R1-40*MM,39*MM,{s:13,c:'#7a6125'});
+ [['טלפון / וואטסאפ: ','053-3618553'],['','pergolta.co.il'],['','p0533618553@gmail.com'],['אינסטגרם: ','@pergolta']].forEach((l,k)=>{const yy=22*MM+k*6.2*MM;txt(x,l[1],L0,yy,{s:10.5,ltr:true,a:'left'});if(l[0]){fnt(x,{s:10.5});const w=x.measureText(l[1]).width;txt(x,l[0],L0+w+2*MM,yy,{s:10.5,a:'left',c:'#555'})}});
+ x.fillStyle=GD;x.fillRect(L0,50*MM,W1,2.5*K);
+ let y=58*MM;
+ if(S.osek)txt(x,`ע.מ / ע.פ: ${S.osek}`,R1,y,{s:12});
+ y+=S.osek?13*MM:5*MM;txt(x,'הצעת מחיר',R1,y,{f:'Rubik',w:700,s:22,c:G});txt(x,`תאריך: ${date}`,L0,y,{s:12,a:'left'});
+ y+=6*MM;rr(x,L0,y,W1,22*MM,3*MM,'#fbf8f0','#cdbb8f',1.5);
+ txt(x,'לכבוד: ',R1-5*MM,y+8.5*MM,{s:12,w:700});fnt(x,{s:12,w:700});let lw=x.measureText('לכבוד: ').width;txt(x,i.cName||'',R1-5*MM-lw,y+8.5*MM,{s:12});
+ if(i.cPhone){txt(x,'טלפון: ',L0+60*MM,y+8.5*MM,{s:12,w:700,a:'left'});fnt(x,{s:12,w:700});txt(x,i.cPhone,L0+5*MM,y+8.5*MM,{s:12,a:'left',ltr:true})}
+ txt(x,'כתובת העבודה: ',R1-5*MM,y+17*MM,{s:12,w:700});fnt(x,{s:12,w:700});lw=x.measureText('כתובת העבודה: ').width;txt(x,i.cAddr||'',R1-5*MM-lw,y+17*MM,{s:12});
+ /* rows */
+ const rows=[];
+ rows.push({t:`פרגולת עץ ${mountT}`+(pk?`, חבילת ${pk}`:'')+(r.col==='none'?'':`, בגוון ${COLS[r.col][0]}`),q:`${m2(r.L)} × ${m2(r.D)} מ' (${m2(r.area)} מ"ר)`,v:r.base});
+ if(r.paint)rows.push({t:`צבע בגוון ${COLS[r.col][0]}`,q:'',v:r.paint});
+ if(r.tbp)rows.push({t:'תושבות לעמודים',q:`${r.nTB} יח'`,v:r.tbp});
+ if(r.led)rows.push({t:'תאורת פסי לד',q:num(i.LEDM)?`${m2(num(i.LEDM))} מ'`:'',v:r.led});
+ if(one)rows.push({t:`כיסוי ${one.name} לחורף`,q:`${m2(r.area)} מ"ר`,v:one.v});
+ if(r.ship)rows.push({t:'משלוח',q:'',v:r.ship});
+ if(r.extra)rows.push({t:'תוספות',q:'',v:r.extra});
+ if(r.disc)rows.push({t:'הנחה',q:'',v:-r.disc});
+ const optRows=both?OP.map(q=>({t:`אופציה: כיסוי ${q.name} לחורף`,q:`${m2(r.area)} מ"ר`,v:q.v,opt:true})):[];
+ const all=rows.concat(optRows);
+ y+=30*MM;const cW=[10*MM,0,38*MM,32*MM];cW[1]=W1-cW[0]-cW[2]-cW[3];const hd=['#','תיאור העבודה','כמות / מידות','מחיר'];
+ x.fillStyle=G;x.fillRect(L0,y,W1,10*MM);let X=R1;hd.forEach((h,k)=>{txt(x,h,k===0?X-cW[0]/2:X-3*MM,y+6.8*MM,{s:11,w:700,c:'#fff',a:k===0?'center':'right'});X-=cW[k]});
+ y+=10*MM;const rh=10*MM,nR=Math.max(6,all.length);
+ for(let k=0;k<nR;k++){const Y=y+k*rh,row=all[k];x.strokeStyle='#c9c9c9';x.lineWidth=1.5;x.strokeRect(L0,Y,W1,rh);let XX=R1;cW.forEach((w,j)=>{XX-=w;if(j<3){x.beginPath();x.moveTo(XX,Y);x.lineTo(XX,Y+rh);x.stroke()}});
+  txt(x,String(k+1),R1-cW[0]/2,Y+6.6*MM,{s:11,a:'center',c:'#666'});
+  if(row){let t=row.t;fnt(x,{s:11.5});while(x.measureText(t).width>cW[1]-6*MM&&t.length>4)t=t.slice(0,-2);if(t!==row.t)t+='…';
+   txt(x,t,R1-cW[0]-3*MM,Y+6.6*MM,{s:11.5,c:row.opt?'#7a6125':C.ink});txt(x,row.q,R1-cW[0]-cW[1]-3*MM,Y+6.6*MM,{s:11});money(x,row.v,L0+3*MM,Y+6.6*MM,{s:11.5,w:600})}}
+ y+=nR*rh+8*MM;
+ const sub=rows.reduce((a,q)=>a+q.v,0),vv=Math.round(sub*vat)/100;
+ [[`סה"כ לפני מע"מ:`,sub,false],[`מע"מ (${vat}%):`,vv,false],['סה"כ לתשלום:',sub+vv,true]].forEach((t,k)=>{const Y=y+k*9*MM;txt(x,t[0],L0+75*MM,Y,{s:12,w:700,a:'right'});money(x,t[1],L0,Y,{s:t[2]?14:12,w:700,c:t[2]?G:C.ink});x.fillStyle='#999';x.fillRect(L0,Y+2*MM,40*MM,1)});
+ y+=30*MM;
+ if(both){y=para(x,'האופציות לכיסוי חורף אינן כלולות בסה"כ. המחיר יתעדכן לפי האפשרות שתבחר.',R1,y,W1,{s:11,c:'#7a6125'})+2*MM}
+ txt(x,'הערות:',R1,y,{s:12,w:700});y+=7*MM;
+ if(i.NOTE)y=para(x,i.NOTE,R1,y,W1,{s:11.5})+1*MM;
+ for(let k=0;k<2;k++){x.fillStyle='#999';x.fillRect(L0,y+k*8*MM,W1,1)}
+ y=Math.max(y+(SIG?30:24)*MM,PH-46*MM);
+ [['חתימה – פרגולתא',R1-W1*.21],['חתימת הלקוח',L0+W1*.21]].forEach(([t,cx])=>{x.fillStyle='#777';x.fillRect(cx-W1*.21,y,W1*.42,1.5);txt(x,t,cx,y+7*MM,{s:11.5,a:'center'})});
+ if(SIG){const si=await loadImg(SIG.img);if(si){const mw=W1*.4,mh=20*MM,sc=Math.min(mw/si.width,mh/si.height),w=si.width*sc,h=si.height*sc,cx=L0+W1*.21;x.drawImage(si,cx-w/2,y-h-1*MM,w,h)}
+  txt(x,`נחתם דיגיטלית ע"י ${SIG.name||name} · ${SIG.when}`,L0+W1*.21,y+13*MM,{s:9.5,a:'center',c:'#2f4a35'})}
+ x.fillStyle=GD;x.fillRect(L0,PH-20*MM,W1,2*K);
+ txt(x,'פרגולתא – פרגולות עץ בהתאמה אישית · 053-3618553 · pergolta.co.il',PW/2,PH-13*MM,{s:10,c:'#555',a:'center'});
+ }else{
+ /* page 1 */
+ let P=newPage(),x=P.x;pages.push(P);
+ x.fillStyle=C.g;x.fillRect(0,0,PW,72*MM);x.fillStyle=C.gold;x.fillRect(0,72*MM,PW,3*K);
+ logoAt(x,RX-22*MM,8*MM,22*MM);
+ txt(x,'פרגולתא',RX-26*MM,17*MM,{f:'Rubik',w:700,s:26,c:C.gold});
+ txt(x,'פרגולות עץ בהתאמה אישית',RX-26*MM,24*MM,{s:12,c:C.hd});
+ let y=para(x,`סקיצה לפרגולה עבור ${name}`,RX,43*MM,BW,{f:'Rubik',w:700,s:28,c:'#fff'},30*K);
+ txt(x,`פרגולת עץ ${mountT}, ${r.L.toFixed(2)} × ${r.D.toFixed(2)} מ'`+(r.col==='none'?'':`, בגוון ${COLS[r.col][0]}`)+(both?', עם אפשרויות כיסוי לחורף':one?`, עם ${one.name}`:''),RX,y+1*MM,{s:14,c:C.hd});
+ let cx=RX;[pk&&`חבילת ${pk}`,date].filter(Boolean).forEach(t=>{fnt(x,{s:12});const w=x.measureText(t).width+24*K;rr(x,cx-w,y+5*MM,w,8*MM,4*MM,null,'rgba(198,160,78,.75)',1.5);txt(x,t,cx-12*K,y+10.6*MM,{s:12,c:'#f3e6c4'});cx-=w+3*MM});
+ cover(x,img.iso,LX,84*MM,BW,140*MM,10*K);
+ const kp=[[`${r.L.toFixed(2)} × ${r.D.toFixed(2)} מ'`,'אורך לאורך הקיר × עומק'],[`${m2(r.area)} מ"ר`,'שטח מקורה'],[ils(showP),totLbl]];
+ const kw=BW/3,ky=232*MM;rr(x,LX,ky,BW,25*MM,10*K,null,C.bd,2);
+ kp.forEach((k,j)=>{const X=RX-j*kw;if(j){x.fillStyle=C.bd;x.fillRect(X,ky,2,25*MM)}txt(x,k[0],X-5*MM,ky+11*MM,{f:'Rubik',w:700,s:20,c:C.acc,ltr:j===2});para(x,k[1],X-5*MM,ky+18*MM,kw-9*MM,{s:11,c:C.mut},4.6*MM)});
+ txt(x,(both?`בעמוד הבא: ${OP.length===2?'שתי':'שלוש'} אפשרויות הכיסוי לחורף והמחיר הסופי של כל אחת. `:'')+ledNote,RX,268*MM,{s:12.5,c:C.mut});
+ footLine(P);
+
+ /* page 2: roof options */
+ if(both){
+  P=newPage();x=P.x;pages.push(P);y=miniHead(P,`סקיצה עבור ${name}`);
+  txt(x,'בחר את הקירוי שמתאים לך',RX,y+8*MM,{f:'Rubik',w:700,s:24});
+  txt(x,'המבנה זהה בכל האפשרויות. ההבדל הוא רק בכיסוי שמעל.',RX,y+16*MM,{s:13.5,c:C.mut});y+=23*MM;
+  const nO=OP.length,ch=(PH-y-30*MM-6*MM*(nO-1))/nO,small=nO>2;
+  const INFO={tarp:{b:['יריעה אטומה למים','האפשרות הזולה ביותר','אפשר להסיר בקיץ','פחות עמיד לאורך שנים'],fit:'מי שרוצה פתרון חורף פשוט וחסכוני.'},
+   santaf:{b:['לוח פוליקרבונט גלי שקוף','מכניס הרבה אור טבעי','עמיד לגשם ולשמש','הגשם נשמע עליו יותר'],fit:'מי שרוצה הרבה אור טבעי במחיר נמוך יותר.'},
+   santafBH:{b:['לוח עבה יותר, עם מרקם כוורת בצד התחתון','שקט הרבה יותר בזמן גשם','חזק יותר מול ברד, ולא מצהיב בשמש','מסנן קרינת UV, ולכן קצת פחות אור'],fit:'מי שרוצה שקט בחורף ועמידות לאורך שנים.'}};
+  const TAGS=["אפשרות א'","אפשרות ב'","אפשרות ג'"];
+  const opts=OP.map((q,j)=>({img:img.opt[q.k],tag:TAGS[j],h:ROOFN[q.k],b:small?INFO[q.k].b.slice(0,3):INFO[q.k].b,fit:small?null:INFO[q.k].fit,tot:rest+q.v,up:null,bh:j===nO-1}));
+  opts.forEach((op,j)=>{const Y=y+j*(ch+6*MM),iw=BW*.46,TX=RX-iw-7*MM,tw=BW-iw-12*MM;
+   x.save();rr(x,LX,Y,BW,ch,12*K);x.clip();x.fillStyle='#fff';x.fill();cover(x,op.img,RX-iw,Y,iw,ch,0);x.restore();
+   rr(x,LX,Y,BW,ch,12*K,null,op.bh?C.gold:C.bd,op.bh?4:2);
+   let yy=Y+(small?10:12)*MM;fnt(x,{s:11});const tg=x.measureText(op.tag).width+20*K;rr(x,TX-tg,yy-5*MM,tg,7*MM,3.5*MM,C.lt);txt(x,op.tag,TX-10*K,yy,{s:11,c:'#9a7a2e'});
+   yy+=(small?9:11)*MM;txt(x,op.h,TX,yy,{f:'Rubik',w:700,s:small?19:22});yy+=(small?7:9)*MM;
+   op.b.forEach(t=>{x.fillStyle=C.acc;x.beginPath();x.arc(TX-1.5*MM,yy-1.6*MM,1*MM,0,7);x.fill();const e=para(x,t,TX-5*MM,yy,tw-6*MM,{s:small?12.5:13.5},small?5.4*MM:6*MM);yy=e+1*MM});
+   if(op.fit){yy+=2*MM;const fh=wrap(x,'מתאים ל: '+op.fit,tw-10*MM,{s:12.5}).length*5.4*MM+6*MM;rr(x,TX-tw,yy-4.5*MM,tw,fh,8*K,C.lt);
+   txt(x,'מתאים ל:',TX-4*MM,yy+1*MM,{s:12.5,w:700,c:C.acc});fnt(x,{s:12.5,w:700});const lw=x.measureText('מתאים ל: ').width;para(x,op.fit,TX-4*MM-lw,yy+1*MM,tw-10*MM-lw,{s:12.5},5.4*MM)}
+   const by=Y+ch-8*MM;
+   if(op.up!=null){const lb=`תוספת לשדרוג ל${op.h}:`;txt(x,lb,TX,by-9*MM,{s:13.5,c:C.mut});fnt(x,{s:13.5});const lw2=x.measureText(lb+' ').width;txt(x,ils(op.up),TX-lw2,by-9*MM,{s:13.5,c:C.mut,ltr:true})}
+   txt(x,'מחיר כולל:',TX,by,{f:'Rubik',w:700,s:19,c:C.acc});fnt(x,{f:'Rubik',w:700,s:19});const l1=x.measureText('מחיר כולל: ').width;txt(x,ils(op.tot),TX-l1,by,{f:'Rubik',w:700,s:19,c:C.acc,ltr:true});const pw=l1+x.measureText(ils(op.tot)).width;txt(x,'(לא כולל מע"מ)',TX-pw-2*MM,by,{s:11.5,c:C.mut})});
+  txt(x,'המחירים לא כוללים מע"מ. '+ledNote,RX,PH-20*MM,{s:12.5,c:C.mut});
+  footLine(P);
+ }
+
+ /* last page */
+ P=newPage();x=P.x;pages.push(P);y=miniHead(P,`סקיצה עבור ${name}`);
+ const vw=(BW-5*MM)/2;cover(x,img.front,RX-vw,y,vw,70*MM,8*K);cover(x,img.side,LX,y,vw,70*MM,8*K);
+ txt(x,'מבט מהחזית',RX,y+76*MM,{s:12,c:C.mut});txt(x,'מבט מהצד',LX+vw,y+76*MM,{s:12,c:C.mut});
+ y+=90*MM;txt(x,'מה אנחנו בונים בשבילך',RX,y,{f:'Rubik',w:700,s:24});y+=10*MM;
+ const about=(r.wall?'פרגולת עץ שנבנית במיוחד למקום שלך. צד אחד מחובר לקיר הבית והצד השני עומד על עמודים, כך שנשאר מקום פתוח ונוח מתחת.':'פרגולת עץ עומדת שנבנית במיוחד למקום שלך, על עמודים מכל הצדדים, כך שאפשר להציב אותה בכל מקום בחצר או במרפסת.')
+  +(both?' מעליה כיסוי לחורף לבחירה, כדי שאפשר יהיה לשבת בחוץ גם בשמש וגם בגשם.':one?` מעליה ${one.name}, כדי שאפשר יהיה לשבת בחוץ גם בשמש וגם בגשם.`:' השלבים מעל נותנים צל נעים ומשאירים את המקום מאוורר.');
+ y=para(x,about,RX,y,BW,{s:14,c:C.mut});y+=6*MM;
+ const steps=[['מדידה ותכנון','מגיעים אליך, מודדים בדיוק ומתאימים את הפרגולה למקום, לגובה ולכניסות. העמודים ממוקמים כך שלא יפריעו למעבר ולישיבה.'],
+  ['בנייה בעבודת יד',`אנחנו בונים את הפרגולה בעצמנו, מעץ איכותי שמוכן לעמוד בחוץ שנים. מעגנים היטב ${r.wall?'לקיר ולרצפה':'לרצפה'}, כדי שתהיה יציבה וחזקה.`],
+  (both||one)?['קירוי וגימור',`מתקינים ${both?'את הכיסוי שבחרת':one.name} בשיפוע קל, כדי שמי הגשם יזרמו החוצה. `+(r.col==='none'?'בסוף מנקים ומשאירים מקום מוכן לשימוש.':`בסוף צובעים בגוון ${COLS[r.col][0]}, מנקים ומשאירים מקום מוכן לשימוש.`)]:['גימור ומסירה',r.col==='none'?'מסיימים את העץ, מנקים ומשאירים מקום מוכן לשימוש.':`צובעים ומגינים על העץ בגוון ${COLS[r.col][0]}, מנקים ומשאירים מקום מוכן לשימוש.`]];
+ const sw3=(BW-8*MM)/3,sh=52*MM;steps.forEach((s,j)=>{const X=RX-j*(sw3+4*MM)-sw3;rr(x,X,y,sw3,sh,10*K,null,C.bd,2);txt(x,s[0],X+sw3-5*MM,y+10*MM,{f:'Rubik',w:700,s:15});para(x,s[1],X+sw3-5*MM,y+18*MM,sw3-10*MM,{s:12.5},6.2*MM)});
+ const fy=PH-62*MM;x.fillStyle=C.g;x.fillRect(0,fy,PW,62*MM);
+ txt(x,'הצעד הבא',RX,fy+13*MM,{f:'Rubik',w:700,s:22,c:C.gold});
+ txt(x,'נשמח לתאם מדידה במקום, לבחור יחד את גוון העץ ולהתחיל לבנות.',RX,fy+22*MM,{s:13.5,c:'#e9e4d6'});
+ const pill=(t,X,fill,url)=>{fnt(x,{s:13,w:700});const w=x.measureText(t).width+32*K;rr(x,X-w,fy+27*MM,w,10*MM,9*K,fill,fill?null:'rgba(198,160,78,.75)',2);txt(x,t,X-16*K,fy+33.6*MM,{s:13,w:700,c:fill?'#1b1a12':'#f3e6c4'});P.links.push({x:(X-w)/MM,y:(fy+27*MM)/MM,w:w/MM,h:10,url});return X-w-3*MM};
+ pill('וואטסאפ: 053-3618553',RX,C.gold,'https://wa.me/972533618553');
+ txt(x,'טלפון: 053-3618553 · מייל: p0533618553@gmail.com',RX,fy+46*MM,{s:13,c:'#e9e4d6'});
+ txt(x,`ההצעה מבוססת על המידות שנמסרו (${m2(r.L)} × ${m2(r.D)} מ'). המידות הסופיות ייקבעו במדידה בשטח. ההדמיה להמחשה בלבד.`,RX,fy+55*MM,{s:10.5,c:'#bfc7bd'});
+ }
+
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+ pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297,undefined,'FAST');p.links.forEach(l=>doc.link(l.x,l.y,l.w,l.h,{url:l.url}))});
+ const blob=doc.output('blob'),fname=`${SIG?'הצעה חתומה':'הצעת מחיר'} פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
+ {const q=upsertQuote();if(SIG){q.signed={t:Date.now(),when:SIG.when};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
+ showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId});
+ ok=true}catch(e){console.error(e);toast('משהו השתבש ביצירת ה-PDF')}
+ btn.disabled=false;btn.textContent='הצעת מחיר PDF';return ok
+}
+
+/* ---- quote image ---- */
+async function makeImg(){
+ if(!R.ok){toast('הכנס מידות קודם');return}
+ await fontsReady();
+ const i=read(),ls=lines(),Wd=1080,Hh=1180+ls.length*138+(i.NOTE?90:0);
+ const c=document.createElement('canvas');c.width=Wd;c.height=Hh;const x=c.getContext('2d');x.direction='rtl';
+ x.fillStyle='#f7f2e6';x.fillRect(0,0,Wd,Hh);x.fillStyle='#0f2c20';x.fillRect(0,0,Wd,360);
+ logoAt(x,Wd/2-120,40,240);
+ x.textAlign='center';x.fillStyle='#d6a23e';x.font='44px "Secular One",Heebo';x.fillText('הצעת מחיר',Wd/2,335);x.fillRect(0,360,Wd,8);
+ const R0=Wd-80;let y=440;x.textAlign='right';
+ const no=editId?(ST.quotes.find(q=>q.id===editId)||{}).no:nextNo();
+ x.fillStyle='#5f6b63';x.font='30px Heebo';x.fillText(`תאריך: ${new Date().toLocaleDateString('he-IL')}`,R0,y);y+=70;
+ x.fillStyle='#18241e';x.font='bold 42px Heebo';x.fillText(i.cName?`לכבוד: ${i.cName}`:'לכבוד הלקוח',R0,y);y+=54;
+ x.font='32px Heebo';x.fillStyle='#3d4a42';if(i.cAddr){x.fillText(i.cAddr,R0,y);y+=48}if(i.cPhone){x.fillText(i.cPhone,R0,y);y+=48}
+ y+=30;x.fillStyle='#e3ddd0';x.fillRect(80,y,Wd-160,3);y+=70;
+ ls.forEach(l=>{x.fillStyle='#18241e';x.font='34px Heebo';x.textAlign='right';
+  const w=l.t.split(' '),rows=[''];w.forEach(p=>{const t=(rows[rows.length-1]+' '+p).trim();if(x.measureText(t).width>640&&rows[rows.length-1])rows.push(p);else rows[rows.length-1]=t});
+  rows.forEach((t,k)=>x.fillText(t,R0,y+k*46));
+  x.textAlign='left';x.font='bold 34px Heebo';x.direction='ltr';x.fillText(ils(l.v),80,y);x.direction='rtl';y+=92+(rows.length-1)*46});
+ y+=10;x.fillStyle='#0f2c20';x.fillRect(60,y,Wd-120,190);
+ x.textAlign='right';x.fillStyle='#f3ead6';x.font='36px Heebo';x.fillText('סה"כ לתשלום',R0-10,y+80);
+ x.font='26px Heebo';x.fillStyle='#cfc6ae';x.fillText('המחיר אינו כולל מע"מ',R0-10,y+130);
+ x.textAlign='left';x.direction='ltr';x.fillStyle='#d6a23e';x.font='76px "Secular One",Heebo';x.fillText(ils(R.price),100,y+122);x.direction='rtl';
+ y+=260;if(i.NOTE){x.textAlign='right';x.fillStyle='#3d4a42';x.font='30px Heebo';x.fillText(i.NOTE.slice(0,60),R0,y)}
+ x.textAlign='center';x.fillStyle='#0f2c20';x.font='34px "Secular One",Heebo';x.fillText('פרגולתא – פרגולות עץ בהתאמה אישית',Wd/2,Hh-120);
+ x.font='32px Heebo';x.fillStyle='#5f6b63';x.fillText('053-3618553  ·  טיקטוק @pergolata7',Wd/2,Hh-70);
+ const url=c.toDataURL('image/png');
+ c.toBlob(b=>showModal('הצעת מחיר כתמונה','בטלפון: לחיצה ארוכה על התמונה ← שתף / שמור, ואז שלח בוואטסאפ.',`<img alt="הצעת מחיר" src="${url}">`,{blob:b,fname:`הצעת מחיר פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.png`}),'image/png');
+}
+let FILE=null;
+function showModal(t,n,html,file){$('mTitle').textContent=t;$('mNote').textContent=n;$('mBody').innerHTML=html;FILE=file;$('dlBtn').hidden=false;$('mHelp').hidden=true;$('mailBox').hidden=!(file&&/\.pdf$/.test(file.fname));$('signRow').hidden=!(file&&/\.pdf$/.test(file.fname))||/חתומה/.test(file.fname);$('mailBox').hidden=true;$('modal').classList.add('on')}
+
+/* ---- saved quotes ---- */
+function renderSaved(){
+ const q=[...ST.quotes].sort((a,b)=>b.t-a.t);
+ $('qlist').innerHTML=q.length?q.map(x=>`<div class="qitem"><div class="t"><b>${esc(x.f.cName||'ללא שם')}</b> · ${esc(x.f.L)}×${esc(x.f.D)} מ'<br><span class="note">מס' ${esc(x.no)} · ${new Date(x.t).toLocaleDateString('he-IL')}${x.signed?' · ✍️ נחתם':''}${x.pdf?' · PDF הופק'+(x.pdf.roofs&&x.pdf.roofs.length>1?' ('+x.pdf.roofs.map(o=>esc(o.name)).join(', ')+')':''):''}${x.f.cAddr?' · '+esc(x.f.cAddr):''}</span></div><b>${ils(x.price)}</b>${x.pdf?`<button data-p="${esc(x.id)}">PDF</button>`:''}<button data-o="${esc(x.id)}">פתח</button><button data-d="${esc(x.id)}">מחק</button></div>`).join(''):'<p class="empty">עדיין אין הצעות שמורות. בנה הצעה במסך חישוב ולחץ "שמור הצעה".</p>';
+}
+
+/* ---- settings ---- */
+function renderSet(){
+ $('matT').tBodies[0].innerHTML=Object.entries(S.mats).map(([k,m])=>`<tr><td>${esc(m.name)}</td><td><input data-k="${k}" data-f="sec" value="${esc(m.sec)}"></td><td><input data-k="${k}" data-f="price" type="number" inputmode="decimal" value="${esc(m.price)}"></td><td><input data-k="${k}" data-f="stock" type="number" inputmode="decimal" step="0.1" value="${esc(m.stock)}"></td></tr>`).join('');
+ $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<label>${esc(p.name)} (₪ למ"ר)<input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></label>`).join('');
+ $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML='<div class="crow hdr"><span>גוון</span><span>עלות לנו</span><span>ללקוח</span></div>'+Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
+ $('sShip').value=S.ship||0;$('sOsek').value=S.osek||'';$('sVat').value=S.vat??18;$('sCover').value=S.cover||10;$('brFrame').value=S.br.frame;$('brWall').value=S.br.wall;$('brWallSp').value=S.br.wallSp;$('brRaf').value=S.br.raf;$('sShipCost').value=S.shipCost||0;$('cTarp').value=S.costs.tarp;$('cSantaf').value=S.costs.santaf;$('cSantafBH').value=S.costs.santafBH;$('cLedM').value=S.costs.ledM;$('cLedFix').value=S.costs.ledFix;
+ $('sTarp').value=S.roof.tarp;$('sSantaf').value=S.roof.santaf;$('sSantafBH').value=S.roof.santafBH;
+ $('dS').value=S.d.S;$('dRS').value=S.d.RS;$('dG').value=S.d.G;$('dO').value=S.d.O;$('dH').value=S.d.H;
+}
+function readSet(){
+ document.querySelectorAll('#matT input').forEach(e=>{const m=S.mats[e.dataset.k];m[e.dataset.f]=e.dataset.f==='sec'?e.value:num(e.value)});
+ document.querySelectorAll('#pkgSet input').forEach(e=>S.pkgs[+e.dataset.p].price=num(e.value));
+ S.face=num($('sFace').value)||5;S.hw=num($('sHw').value);S.plate=num($('sPlate').value);document.querySelectorAll('#colSet input[data-col]').forEach(e=>S.colCost[e.dataset.col]=num(e.value));document.querySelectorAll('#colSet input[data-cp]').forEach(e=>S.colPrice[e.dataset.cp]=num(e.value));
+ S.ship=num($('sShip').value);S.osek=$('sOsek').value.trim();S.vat=$('sVat').value===''?18:num($('sVat').value);S.cover=num($('sCover').value)||10;S.br={frame:num($('brFrame').value),wall:num($('brWall').value),wallSp:num($('brWallSp').value)||80,raf:num($('brRaf').value)};S.shipCost=num($('sShipCost').value);
+ S.costs={tarp:num($('cTarp').value),santaf:num($('cSantaf').value),santafBH:num($('cSantafBH').value),ledM:num($('cLedM').value),ledFix:num($('cLedFix').value)};
+ S.roof={tarp:num($('sTarp').value),santaf:num($('sSantaf').value),santafBH:num($('sSantafBH').value)};
+ S.d={S:num($('dS').value)||3.5,RS:num($('dRS').value)||60,G:num($('dG').value),O:num($('dO').value),H:num($('dH').value)||2.7};
+}
+
+/* ---- events ---- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+ if(b.dataset.v==='saved')renderSaved();if(b.dataset.v==='settings')renderSet();window.scrollTo(0,0)});
+F.forEach(k=>$(k).addEventListener('input',()=>{if(k==='PPM'){pkg=-1;drawSeg()}render()}));
+$('roof').addEventListener('change',()=>{const v=$('roof').value;$('RPM').value=v==='none'?0:S.roof[v];render()});
+$('TB').addEventListener('input',()=>{tbMan=$('TB').value.trim()!==''},true);
+$('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.p;drawSeg();render()};
+$('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
+$('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
+$('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)$('PPM').value=S.pkgs[pkg].price;drawSeg();render();if(pkg<0)$('PPM').focus()};
+$('vRot').onclick=()=>{if(!V.ct)return;V.ct.autoRotate=!V.ct.autoRotate;$('vRot').classList.toggle('on',V.ct.autoRotate)};
+document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{if(!V.ct)return;V.ct.autoRotate=false;$('vRot').classList.remove('on');fit(b.dataset.vp)});
+$('tg3d').onclick=()=>{const s=$('side'),sm=s.classList.toggle('small');$('tg3d').textContent=sm?'הצג דגם':'הסתר דגם'};
+$('copyBom').onclick=async()=>{if(!R.ok)return;
+ const t='רשימת חומרים – פרגולתא\n'+R.items.map(x=>x.extra?`${x.label}${x.q?': '+x.q:''}`:`${x.label} ${x.sec}: ${x.boards} קורות × ${m2(x.stock)} מ' (${x.n} חתיכות של ${m2(x.len)} מ')`).join('\n');
+ try{await navigator.clipboard.writeText(t);toast('הרשימה הועתקה')}catch(e){toast('לא הצלחתי להעתיק')}};
+$('mkPdf').onclick=askPdf;
+$('askX').onclick=()=>$('ask').classList.remove('on');
+RK.forEach(k=>{$('ak_'+k).addEventListener('change',askNote);$('ap_'+k).addEventListener('input',askNote)});
+let fmtSel='sketch';$('fmtSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fmtSel=b.dataset.f;document.querySelectorAll('#fmtSeg button').forEach(x=>x.classList.toggle('on',x===b))};
+$('askGo').onclick=()=>{const o=askSel();$('ask').classList.remove('on');makePdf(o,fmtSel)};$('mkImg').onclick=makeImg;
+$('closeM').onclick=()=>{$('modal').classList.remove('on');flushPend()};
+$('modal').onclick=e=>{if(e.target.id==='modal'){$('modal').classList.remove('on');flushPend()}};
+const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+$('mailBtn').onclick=async()=>{if(!FILE||!FILE.blob)return;const to=$('mailTo').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){toast('כתובת המייל לא תקינה');return}
+ const btn=$('mailBtn');btn.disabled=true;btn.textContent='שולח…';
+ try{const m=await claude.use('mcp');if(!m)throw{code:'na'};
+  const i=read();
+  await m.callTool('Gmail','send_message',{to:[to],subject:'הצעת מחיר פרגולתא'+(i.cName?' – '+i.cName:''),body:'מצורפת הצעת מחיר מפרגולתא – פרגולות עץ בהתאמה אישית.\n053-3618553',attachments:[{content:await b64(FILE.blob),filename:FILE.fname,mimeType:'application/pdf'}]});
+  toast('נשלח! פתח את המייל בטלפון ושתף משם',4000)}
+ catch(e){toast(e&&e.code==='na'?'שליחה במייל לא זמינה כאן – צריך חיבור Gmail':'השליחה נכשלה – נסה שוב',4500)}
+ btn.disabled=false;btn.textContent='שלח PDF למייל (Gmail)'};
+const noSave=()=>{const h=$('mHelp');h.hidden=false;h.textContent='באפליקציה של Claude בטלפון הזה אי אפשר לשמור קובץ ישירות. הדרך הכי פשוטה: לחץ "שלח PDF למייל" למעלה, פתח את המייל בטלפון ושתף את הקובץ משם. אפשר גם לפתוח את המחשבון בדפדפן כרום (claude.ai/artifact/UtG9A4Hagz1dZAu7VKCL7H) – שם השמירה עובדת.';h.scrollIntoView({block:'nearest'})};
+const dlFile=()=>{const u=URL.createObjectURL(FILE.blob),a=document.createElement('a');a.href=u;a.download=FILE.fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('dlBtn').onclick=()=>{if(!FILE||!FILE.blob)return;dlFile();toast('הקובץ ירד לתיקיית ההורדות')};
+$('shBtn').onclick=async()=>{if(!FILE||!FILE.blob)return;
+ try{const f=new File([FILE.blob],FILE.fname,{type:FILE.blob.type||'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){const i=read();await navigator.share({files:[f],title:FILE.fname,text:i.cName?`הצעת מחיר מפרגולתא עבור ${i.cName}`:'הצעת מחיר מפרגולתא'});return}}
+ catch(e){if(e&&e.name==='AbortError')return}
+ dlFile();toast('בדפדפן הזה אין שיתוף – הקובץ ירד, אפשר לשלוח אותו משם',4000)};
+/* ---- email auto-complete: Enter adds @gmail.com ---- */
+function mailFix(e){const v=e.value.trim();if(!v)return;if(!v.includes('@'))e.value=v+'@gmail.com';else if(v.endsWith('@'))e.value=v+'gmail.com';e.dispatchEvent(new Event('input',{bubbles:true}))}
+['cMail','sigMail','mailTo'].forEach(id=>{const e=$(id);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.keyCode===13){ev.preventDefault();mailFix(e);e.blur()}});e.addEventListener('blur',()=>mailFix(e))});
+/* ---- digital signature ---- */
+const sigC=$('sigC');let sigDraw=false,sigHas=false,sigLast=null;
+function sigInit(){const r=sigC.getBoundingClientRect(),d=window.devicePixelRatio||1;sigC.width=r.width*d;sigC.height=r.height*d;const x=sigC.getContext('2d');x.setTransform(d,0,0,d,0,0);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0d2a5c';sigHas=false}
+const sigP=e=>{const r=sigC.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+sigC.addEventListener('pointerdown',e=>{e.preventDefault();sigC.setPointerCapture(e.pointerId);sigDraw=true;sigLast=sigP(e);const x=sigC.getContext('2d');x.beginPath();x.arc(sigLast.x,sigLast.y,1.2,0,7);x.fillStyle='#0d2a5c';x.fill();sigHas=true});
+sigC.addEventListener('pointermove',e=>{if(!sigDraw)return;e.preventDefault();const p=sigP(e),x=sigC.getContext('2d');x.beginPath();x.moveTo(sigLast.x,sigLast.y);x.lineTo(p.x,p.y);x.stroke();sigLast=p;sigHas=true});
+['pointerup','pointercancel','pointerleave'].forEach(t=>sigC.addEventListener(t,()=>sigDraw=false));
+function sigTrim(){const w=sigC.width,h=sigC.height,d=sigC.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,c=0,e=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y}
+ if(c<a)return null;const p=6,o=document.createElement('canvas');o.width=c-a+2*p;o.height=e-b+2*p;o.getContext('2d').drawImage(sigC,a-p,b-p,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
+function sigSmall(u){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,500/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r(u);i.src=u})}
+$('signBtn').onclick=()=>{if(!LAST){toast('הפק הצעה קודם');return}const i=read();
+ $('signTxt').textContent=`${i.cName||'הלקוח'} מאשר/ת את הצעת המחיר. אחרי החתימה תיווצר הצעה רשמית חתומה, ואפשר לשלוח אותה ללקוח בווטסאפ או במייל.`;
+ $('sigMail').value=i.cMail||'';$('sign').classList.add('on');requestAnimationFrame(sigInit)};
+$('sigClr').onclick=sigInit;$('sigX').onclick=()=>$('sign').classList.remove('on');
+$('sigOk').onclick=async()=>{if(!sigHas){toast('הלקוח צריך לחתום קודם');return}
+ const to=$('sigMail').value.trim(),okMail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to);
+ if(to&&!okMail){toast('כתובת המייל לא תקינה');return}
+ if(to&&$('cMail').value.trim()!==to){$('cMail').value=to;try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
+ const img=await sigSmall(sigTrim()),d=new Date(),when=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+ $('sign').classList.remove('on');$('modal').classList.remove('on');
+ const ok=await makePdf(LAST.OP,'formal',{img,when,name:read().cName});if(!ok)return;
+ toast('ההצעה נחתמה ונשמרה ✓ לחץ "שלח ללקוח"',5000);return;const mine='',cc=false;
+ if(!to&&!cc){toast('ההצעה נחתמה ונשמרה',3500);return}
+ toast('שולח את ההצעה החתומה…',6000);
+ try{const m=await claude.use('mcp');if(!m)throw{code:'na'};const i=read();
+  const arg={to:[to||mine],subject:'הצעת מחיר חתומה – פרגולתא'+(i.cName?' – '+i.cName:''),body:`שלום ${i.cName||''},\n\nמצורפת הצעת המחיר החתומה מפרגולתא.\nתודה שבחרת בנו!\n\nפרגולתא – פרגולות עץ בהתאמה אישית\n053-3618553 · pergolta.co.il`,attachments:[{content:await b64(FILE.blob),filename:FILE.fname,mimeType:'application/pdf'}]};
+  if(to&&cc)arg.bcc=[mine];
+  await m.callTool('Gmail','send_message',arg);
+  toast(to?`ההצעה החתומה נשלחה ל-${to}`:'ההצעה החתומה נשלחה אליך למייל',5000)}
+ catch(e){toast(e&&e.code==='na'?'שליחה במייל לא זמינה כאן – צריך חיבור Gmail':'השליחה נכשלה – לחץ "שלח PDF למייל"',5000);$('mailTo').value=to||mine}};
+function upsertQuote(){const f=read();delete f.editId;
+ let q=editId&&ST.quotes.find(x=>x.id===editId);
+ if(q){q.f=f;q.price=R.price;q.mat=R.mat;q.t=Date.now()}
+ else{editId='q'+Date.now();q={id:editId,no:nextNo(),t:Date.now(),f,price:R.price,mat:R.mat};ST.quotes.push(q)}
+ return q}
+let pendQ=null;
+function flushPend(){if(pendQ){const q=pendQ;pendQ=null;saveQuote(q,'ההצעה נשמרה בהצעות השמורות')}}
+$('saveQ').onclick=()=>{if(!R.ok){toast('הכנס מידות קודם');return}saveQuote(upsertQuote(),'ההצעה נשמרה')};
+$('newQ').onclick=()=>{fill(blank());render();window.scrollTo(0,0)};
+$('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){const q=ST.quotes.find(x=>x.id===b.dataset.p);if(!q||!q.pdf)return;fill(Object.assign({},q.f,{editId:q.id}));render();b.disabled=true;b.textContent='…';makePdf(q.pdf.roofs&&q.pdf.roofs.length?q.pdf.roofs:null,q.sig?'formal':q.pdf.fmt,q.sig||null).finally(()=>{b.disabled=false;b.textContent='PDF'});return}
+ if(b.dataset.o){const q=ST.quotes.find(x=>x.id===b.dataset.o);if(!q)return;fill(Object.assign({},q.f,{editId:q.id}));render();document.querySelector('nav button[data-v=calc]').click()}
+ if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
+$('cfmNo').onclick=()=>$('cfm').classList.remove('on');
+$('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
+$('saveSet').onclick=()=>{readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
+
+/* ---- start ---- */
+let start=blank();
+try{const d=JSON.parse(localStorage.getItem('pg_draft')||'null');if(d)start=Object.assign(start,d)}catch(e){}
+fill(start);render();init3D();
+
+/* ---- PIN lock ---- */
+$('lockLogo').src=$('logoTop').src;
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+async function hp(p){const t='pergolta:'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let x=7;for(const c of t)x=(x*31+c.charCodeAt(0))|0;return 'h'+x}}
+let first=null,bad=0,waitTill=0;
+function showLock(){const L=$('lock');L.hidden=false;first=null;$('pin').value='';$('lockE').textContent='';
+ $('lockT').textContent='הכנס קוד';$('lockN').textContent='מחשבון פרגולתא'
+ setTimeout(()=>$('pin').focus(),50)}
+function unlock(){$('lock').hidden=true;if(V.size)V.size()}
+function err(t){const L=$('lock');$('lockE').textContent=t;$('pin').value='';L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake')}
+/* ---- cloud backup (encrypted) ---- */
+const CLOUD='https://script.google.com/macros/s/AKfycbwYUpfcXNlQhApg1wKJGnJ64x232ZEuvN7CTWCG2yeXbxap-ccO2yn7hTK9WH0L88v4CA/exec';let PIN=ss.get('pg_pin'),pushT=null,pushing=false,lastOk=+(localStorage.getItem('pg_bk')||0);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64e=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function kOf(p){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pgl-k1:'+p)))}
+async function keyOf(p){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('pergolta-calc-v1'),iterations:300000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(p,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(p),new TextEncoder().encode(JSON.stringify(o)));return JSON.stringify({v:1,iv:b64e(iv),c:b64e(c)})}
+async function dec(p,t){const o=JSON.parse(t),pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},await keyOf(p),b64d(o.c));return JSON.parse(new TextDecoder().decode(pl))}
+async function cloudGet(p){const r=await fetch(CLOUD+'?k='+await kOf(p),{cache:'no-store'});const j=await r.json();if(!j.ok)throw 0;return j.d?await dec(p,j.d):null}
+function bkShow(t){const e=$('bkSt');if(e)e.textContent=t||(lastOk?'☁️ מגובה בגוגל דרייב · '+new Date(lastOk).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'עדיין לא גובה')}
+function cloudPut(now){if(!PIN)return;clearTimeout(pushT);pushT=setTimeout(doPush,now?0:1200)}
+async function doPush(){if(pushing){cloudPut();return}pushing=true;bkShow('מגבה…');
+ try{const d=await enc(PIN,ST),r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:await kOf(PIN),d})});const j=await r.json();if(!j.ok)throw 0;lastOk=Date.now();try{localStorage.setItem('pg_bk',lastOk)}catch(e){}bkShow()}
+ catch(e){bkShow('⚠️ הגיבוי נכשל (אין אינטרנט?) – ינסה שוב');setTimeout(()=>cloudPut(),30000)}
+ pushing=false}
+async function cloudSync(){if(!PIN)return;bkShow('בודק גיבוי…');
+ try{const rm=await cloudGet(PIN);
+  if(rm&&(rm.t||0)>(ST.t||0)){localStorage.setItem('pg_state',JSON.stringify(rm));location.reload();return}
+  if(!rm||(ST.t||0)>(rm.t||0))cloudPut(true);else{lastOk=lastOk||Date.now();bkShow()}}
+ catch(e){bkShow('⚠️ אין חיבור לגיבוי כרגע')}}
+$('bkNow').onclick=()=>cloudPut(true);
+window.addEventListener('online',()=>cloudPut(true));
+$('pin').addEventListener('input',async()=>{
+ const e=$('pin');e.value=e.value.replace(/\D/g,'').slice(0,6);if(e.value.length<6)return;const v=e.value;
+ if(Date.now()<waitTill){err('יותר מדי ניסיונות. חכה חצי דקה');return}
+ if(ST.pin){
+  if(await hp(v)===ST.pin){bad=0;PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();cloudSync()}
+  else{bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי')}
+  return}
+ if(first===null){e.disabled=true;$('lockE').textContent='בודק גיבוי…';let rm=null,fail=false;
+  try{rm=await cloudGet(v)}catch(x){fail=true}e.disabled=false;
+  if(rm){rm.pin=await hp(v);rm.t=Math.max(rm.t||0,1);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return}
+  if(fail){err('אין חיבור לאינטרנט. נסה שוב');return}
+  first=v;e.value='';$('lockT').textContent='קוד חדש';$('lockN').textContent='לא נמצא גיבוי עם הקוד הזה. אם זה קוד חדש – הקלד אותו שוב לאישור.';$('lockE').textContent='';setTimeout(()=>e.focus(),50);return}
+ if(v!==first){first=null;$('lockT').textContent='הכנס קוד';$('lockN').textContent='';err('הקודים לא תואמים, נסה שוב');return}
+ ST.pin=await hp(v);PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();saveMain('הקוד נשמר והגיבוי פעיל');
+});
+$('lockBtn').onclick=()=>{ss.set('pg_ok',null);ss.set('pg_pin',null);PIN=null;showLock()};
+$('chPin').onclick=()=>{ST.pin=null;ss.set('pg_ok',null);ss.set('pg_pin',null);PIN=null;showLock()};
+function lockReady(){$('pin').disabled=false;if(ST.pin&&PIN&&ss.get('pg_ok')===ST.pin){unlock();cloudSync()}else showLock()}
+$('pin').disabled=true;$('lockT').textContent='טוען…';$('lockN').textContent='';
+function boot(){drawSeg();render();bkShow();lockReady()}
+boot();
+}
+</script>
+</body>
+</html>
