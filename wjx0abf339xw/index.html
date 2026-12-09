@@ -500,10 +500,10 @@ const ENG_DEF={on:true,grade:'C16',glGrade:'GL24h',sc:3,kdef:2.0,gMs:1.3,gMg:1.2
   {s:'7×20',b:70,h:200,t:'solid',r:'beam',p:34,len:4.8,e:1},{s:'10×20',avail:false,b:100,h:200,t:'solid',r:'beam',p:48,len:4.8,e:1},
   {s:'10×10',avail:false,b:100,h:100,t:'solid',r:'post',p:27,len:4.8,e:1},{s:'12×12',avail:false,b:120,h:120,t:'solid',r:'post',p:38,len:4.8,e:1},
   {s:'15×15',b:150,h:150,t:'solid',r:'post',p:60,len:3.5},{s:'20×20',avail:false,b:200,h:200,t:'solid',r:'post',p:107,len:4.8,e:1},
-  {s:'8×24 למינציה',b:80,h:240,t:'glulam',r:'beam',p:0,len:12},{s:'10×28 למינציה',b:100,h:280,t:'glulam',r:'beam',p:0,len:12},
-  {s:'12×32 למינציה',b:120,h:320,t:'glulam',r:'beam',p:0,len:12},{s:'14×36 למינציה',b:140,h:360,t:'glulam',r:'beam',p:0,len:12},
-  {s:'16×40 למינציה',b:160,h:400,t:'glulam',r:'beam',p:0,len:12},{s:'14×14 למינציה',b:140,h:140,t:'glulam',r:'post',p:0,len:12},
-  {s:'16×16 למינציה',b:160,h:160,t:'glulam',r:'post',p:0,len:12}]};
+  {s:'8×24 למינציה',b:80,h:240,t:'glulam',avail:false,r:'beam',p:0,len:12},{s:'10×28 למינציה',b:100,h:280,t:'glulam',avail:false,r:'beam',p:0,len:12},
+  {s:'12×32 למינציה',b:120,h:320,t:'glulam',avail:false,r:'beam',p:0,len:12},{s:'14×36 למינציה',b:140,h:360,t:'glulam',avail:false,r:'beam',p:0,len:12},
+  {s:'16×40 למינציה',b:160,h:400,t:'glulam',avail:false,r:'beam',p:0,len:12},{s:'14×14 למינציה',b:140,h:140,t:'glulam',avail:false,r:'post',p:0,len:12},
+  {s:'16×16 למינציה',b:160,h:160,t:'glulam',avail:false,r:'post',p:0,len:12}]};
 const ENG_SRC=[
  'EN 1995-1-1:2004+A1 (Eurocode 5) – כפיפה 6.1.6, גזירה 6.1.7 (kcr=0.67), יציבות קורה 6.3.3, קריסת עמוד 6.3.2, שקיעות 7.2',
  'EN 338:2016 / EN 14080:2013 – ערכי חוזק וקשיחות לדרגות C16/C18/C24/GL24h/GL28h (Swedish Wood, Design of timber structures Vol.2, 2022, טבלאות 3.3–3.4)',
@@ -513,7 +513,9 @@ const ENG_SRC=[
  'ת"י 414 (2023) ≡ EN 1991-1-4 – qb=ρvb²/2 (ρ=1.25), ce(z) קטגוריה II; מדריך יישום ת"י 414: vb בישראל ≈24–36 מ\'/ש. גג ללא קירות (טבלה 7.6, φ=0): cf=+0.2/−0.5, cp,net אזור A=+0.5/−0.6',
  'משקל כיסוי: סנטף פוליקרבונט ρ=1.2 גר\'/סמ"ק (מפרט ספק) → כ-1.4 ק"ג/מ"ר (1 מ"מ), BH 2.8 מ"מ → כ-3.9 ק"ג/מ"ר; ערכי תכן מעוגלים כלפי מעלה'];
 function engS(){const e=S.eng=Object.assign({},ENG_DEF,S.eng||{});e.cover=Object.assign({},ENG_DEF.cover,e.cover||{});e.lim=Object.assign({},ENG_DEF.lim,e.lim||{});
- if(!Array.isArray(e.cat)||!e.cat.length){e.cat=ENG_DEF.cat.map(x=>Object.assign({},x));engSync(e)}return e}
+ if(!Array.isArray(e.cat)||!e.cat.length){e.cat=ENG_DEF.cat.map(x=>Object.assign({},x));engSync(e)}
+ if(!(e.v>=2)){e.cat.forEach(c=>{if(c.t==='glulam')c.avail=false});e.v=2} // יהודה עובד רק עם עץ גושני
+ return e}
 function engSync(e){ // התאמת הקטלוג למחירי הספק שהוזנו בטבלת החומרים: מחיר זהה לחתך זהה, ומחיר למ"ק לחתכים האחרים
  const dims=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?[num(m[0]),num(m[1])].sort((x,y)=>x-y):null};
  const rate={},len={},RK={post:'post',beam:'beam',wall:'beam',raf:'beam',purl:'beam',slat:'slat'};
@@ -585,7 +587,7 @@ function engCalc(r,i){
  out.uplift=cov?Math.max(0,(Rp.up+(Rs?Rs.up:0))/1000):0;out.Nd=Math.max(...NN.map(x=>x[1]))/1000;
  /* אזהרות */
  const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
- for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';out.warn.push(`${NM[k]}: אין חתך זמין שעומד בבדיקה (${x.why||''}). נדרש עמוד ביניים, חתך/למינציה גדולים יותר או מהנדס.`)}
+ for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';const HINT={beam:perim?'הוסף עמודים בקווים הפנימיים (רשת במקום "רק בהיקף") או הקטן את המרווח בין העמודים':'הקטן את המרווח בין העמודים',post:'הקטן את המרווח בין העמודים',raf:'הקטן את המרווח בין העמודים לעומק (יותר קווי מסגרת)',wall:'הקטן את המרווח בין התושבות',slat:'הקטן את המרווח בין קורות הרוחב',purl:'הקטן את המרווח בין קורות הרוחב'};out.warn.push(`${NM[k]}: אין קורה רגילה זמינה שמחזיקה (${x.why||''}). פתרון: ${HINT[k]}.`)}
   else if(x.c&&x.c.p<=0){out.status=out.status==='fail'?'fail':'price';out.warn.push(`${NM[k]}: נבחר ${x.c.s} – חסר מחיר בקטלוג (הגדרות ← פרופיל הנדסי).`)}
   else if(x.c&&x.c.e)out.est=1}
  if(cov)out.warn.push(`כיסוי ${ROOFN[rk]}: נבדק לרוח (vb=${e.vb} מ'/ש, qp=${qp.toFixed(2)} ק"נ/מ"ר). כוח עילוי לעמוד עד כ-${out.uplift.toFixed(1)} ק"נ – עיגון וברגי חיבור לתכנון מהנדס.`);
