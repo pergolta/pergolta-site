@@ -223,8 +223,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
    <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
    <p class="note" id="planNote"></p>
   </div>
-  <div class="card"><h2>רשימת חומרים לספק</h2>
-   <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th class="n">אורך חתיכה</th><th class="n">חתיכות</th><th class="n">לקנות</th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <div class="card" style="grid-column:1/-1"><h2>רשימת חומרים לספק</h2>
+   <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>חתיכות</th><th>לקנות מהספק</th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
    <p class="note">הכמויות מעוגלות למעלה לפי אורך הקורות אצל הספק. כוכבית = חתיכה ארוכה מהקורה, צריך חיבור. המחירים מתעדכנים במסך הגדרות.</p>
    <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
   </div>
@@ -711,9 +711,9 @@ function render(){
  $('kArea').textContent=m2(R.area)+' מ"ר';
  $('kCost').textContent=ils(R.mat);
  const p=R.price-R.mat;$('kProfit').textContent=ils(p);$('kProfit').style.color=p<0?'#ff8a7a':'';
- $('bom').tBodies[0].innerHTML=R.items.map(x=>x.extra?`<tr><td>${esc(x.label)}</td><td></td><td class="n">${esc(x.q||'')}</td><td class="n"></td><td class="n"></td><td class="n">${ils(x.cost)}</td></tr>`:
-  `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td class="n">${m2(x.len)} מ'</td><td class="n">${x.n}</td><td class="n">${x.boards} × ${m2(x.stock)} מ'${x.joined?' *':''}</td><td class="n">${ils(x.cost)}${x.estP?' ≈':''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">הכנס מידות</td></tr>';
- $('bom').tFoot.innerHTML=R.ok?`<tr><td colspan="5">סה"כ עלות חומרים</td><td class="n">${ils(R.mat)}</td></tr>`:'';
+ $('bom').tBodies[0].innerHTML=R.items.map(x=>x.extra?`<tr><td>${esc(x.label)}</td><td></td><td>${esc(x.q||'')}</td><td></td><td class="n">${ils(x.cost)}</td></tr>`:
+  `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td>${x.n} × ${m2(x.len)} מ'</td><td>${x.boards} × ${m2(x.stock)} מ'${x.joined?' *':''}</td><td class="n">${ils(x.cost)}${x.estP?' ≈':''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">הכנס מידות</td></tr>';
+ $('bom').tFoot.innerHTML=R.ok?`<tr><td colspan="4">סה"כ עלות חומרים</td><td class="n">${ils(R.mat)}</td></tr>`:'';
  $('colNote').textContent=R.ok?($('COL').value==='none'?'ללא צבע – אין עלות צבע.':`צביעת כל הקרשים: ${m2(Math.round(R.paintA))} מ"ר עץ (כ-${R.paintL} ליטר) · עלות לנו: ${ils(R.finCost)} · ללקוח: `+(R.paint?ils(R.paint):'כלול במחיר למ"ר')):'';
  if(!tbMan&&R.ok)$('TB').value=R.nTB;$('TB').placeholder=R.ok?'אוטומטי: '+R.posts:'';$('TB').style.color=tbMan?'':'var(--mut)';
  $('tbNote').textContent=R.ok?`${R.nTB} תושבות – ${tbMan?'מספר ידני (מחק כדי לחזור לאוטומטי)':'אוטומטי, תושבת לכל עמוד'}`+(R.tbp?` · ללקוח: ${ils(R.tbp)}`:' · כלול במחיר למ"ר'):'';
