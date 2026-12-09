@@ -1128,7 +1128,9 @@ $('pin').addEventListener('input',async()=>{
  if(Date.now()<waitTill){err('יותר מדי ניסיונות. חכה חצי דקה');return}
  if(ST.pin){
   if(await hp(v)===ST.pin){bad=0;PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();cloudSync()}
-  else{bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי')}
+  else{e.disabled=true;$('lockE').textContent='בודק…';let rm=null;try{rm=await cloudGet(v)}catch(x){}e.disabled=false;$('lockE').textContent='';
+   if(rm){rm.pin=await hp(v);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return} // הקוד שונה במכשיר אחר
+   bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי')}
   return}
  if(first===null){e.disabled=true;$('lockE').textContent='בודק גיבוי…';let rm=null,fail=false;
   try{rm=await cloudGet(v)}catch(x){fail=true}e.disabled=false;
