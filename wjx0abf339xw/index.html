@@ -387,7 +387,7 @@ async function dbw(fn,msg){ST.t=Date.now();lsSave();saveDraft();cloudPut();toast
 const saveMain=msg=>dbw(()=>db.doc(base+'/main').set({settings:clone(S),pin:ST.pin||null,t:Date.now()}),msg);
 const saveQuote=(q,msg)=>dbw(()=>db.doc(base+'/'+q.id).set(clone(q)),msg);
 const delQuote=id=>dbw(()=>db.doc(base+'/'+id).delete(),'ההצעה נמחקה');
-const nextNo=()=>Math.max(1000,...ST.quotes.map(q=>+q.no||0))+1;
+const nextNo=()=>Math.max(1000,+ST.lastNo||0,...ST.quotes.map(q=>+q.no||0))+1;
 function applySettings(x){if(!x)return;x=clone(x);
  {const src=x.mats||{};S.mats={};for(const k in DEF.mats)S.mats[k]=Object.assign({},DEF.mats[k],(k==='wall'&&!src[k]?src.beam:k==='purl'&&!src.purl?src.raf:src[k])||{},{name:DEF.mats[k].name})}
  if(Array.isArray(x.pkgs)&&x.pkgs.length===3)S.pkgs=x.pkgs;
@@ -912,7 +912,7 @@ function upsertQuote(){const f=read();delete f.editId;
  let q=editId&&ST.quotes.find(x=>x.id===editId);
  if(q&&q.signed){const n={id:'q'+Date.now(),no:q.no,ver:(q.ver||1)+1,prev:q.id,t:Date.now(),f,price:R.price,mat:R.mat};ST.quotes.push(n);editId=n.id;return n}
  if(q){q.f=f;q.price=R.price;q.mat=R.mat;q.t=Date.now()}
- else{editId='q'+Date.now();q={id:editId,no:nextNo(),t:Date.now(),f,price:R.price,mat:R.mat};ST.quotes.push(q)}
+ else{editId='q'+Date.now();const nn=nextNo();ST.lastNo=nn;q={id:editId,no:nn,t:Date.now(),f,price:R.price,mat:R.mat};ST.quotes.push(q)}
  return q}
 let pendQ=null;
 function flushPend(){if(pendQ){const q=pendQ;pendQ=null;saveQuote(q,'ההצעה נשמרה בהצעות השמורות')}}
