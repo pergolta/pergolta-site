@@ -869,7 +869,7 @@ function askPdf(){
 function askSel(){return RK.filter(k=>$('ak_'+k).checked).map(k=>({k,name:ROOFN[k],v:R.area*num($('ap_'+k).value)})).sort((a,b)=>a.v-b.v)}
 function askNote(){const o=askSel(),base=R.price-R.roof;$('askNote').textContent=!o.length?`בלי כיסוי לחורף: ${ils(base)}`:o.length===1?`מחיר כולל עם ${o[0].name}: ${ils(base+o[0].v)}`:`בעמוד הראשון: ${ils(base)} בלי כיסוי · `+o.map(q=>`עם ${q.name}: ${ils(base+q.v)}`).join(' · ')}
 let LAST=null,LASTQ=null;
-async function makePdf(OP,fmt,SIG){let ok=false;
+async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  if(!R.ok){toast('הכנס מידות קודם');return}
  if(!window.jspdf){toast('רכיב ה-PDF לא נטען. בדוק חיבור ורענן.');return}
  const btn=$('mkPdf');btn.disabled=true;btn.textContent='מכין PDF…';
@@ -878,7 +878,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  const i=read(),r=R,name=i.cName.trim()||'הלקוח',who=`הצעת מחיר עבור ${name}`;
  OP=OP||r.roofOpts;LAST={OP,fmt};const both=OP.length>1,base=r.price-r.roof,one=OP.length===1?OP[0]:null,pRoof=both?'none':(one?one.k:'none');
  const img=fmt==='formal'?{}:{iso:await loadImg(snap('iso',pRoof,1600,1000)),front:await loadImg(snap('front',pRoof,1400,900)),side:await loadImg(snap('side',pRoof,1400,900))};
- if(both&&fmt!=='formal'){img.opt={};for(const q of OP)img.opt[q.k]=await loadImg(snap('iso',q.k,900,1150))}
+ if(both&&fmt==='legacy'){img.opt={};for(const q of OP)img.opt[q.k]=await loadImg(snap('iso',q.k,900,1150))}
  const no=editId?(ST.quotes.find(q=>q.id===editId)||{}).no:nextNo();
  const date=new Date().toLocaleDateString('he-IL');
  const pk=pkg>=0&&S.pkgs[pkg]?S.pkgs[pkg].name:'';
@@ -890,7 +890,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  const totLbl=both?'מחיר ללא כיסוי חורף, לא כולל מע"מ':one?`מחיר כולל עם ${one.name}, לא כולל מע"מ`:'מחיר כולל, לא כולל מע"מ';
  const ledNote=r.led?'המחיר כולל תאורת פסי לד.':'תאורה מתומחרת בנפרד.';
 
- if(fmt==='formal'){
+ if(fmt==='formal'||fmt==='sketch'){
  const P=newPage(),x=P.x;pages.push(P);const vat=num(S.vat??18);
  const G='#2f4a35',GD='#b8913a',L0=16*MM,R1=PW-16*MM,W1=R1-L0;
  /* header */
@@ -951,7 +951,20 @@ async function makePdf(OP,fmt,SIG){let ok=false;
   txt(x,`נחתם דיגיטלית ע"י ${SIG.name}${SIG.idn?' · ת.ז. '+SIG.idn:''} · טל' ${SIG.phone} · ${SIG.when}${SIG.ip?' · IP '+SIG.ip:''}`,PW/2,y+11.5*MM,{s:8.5,a:'center',c:'#2f4a35'})}
  x.fillStyle=GD;x.fillRect(L0,PH-20*MM,W1,2*K);
  txt(x,'פרגולתא – פרגולות עץ בהתאמה אישית · 053-3618553 · pergolta.co.il',PW/2,PH-13*MM,{s:10,c:'#555',a:'center'});
- }else{
+ if(fmt==='sketch'){ /* עמוד סקיצה – נספח להצעה */
+  const P2=newPage(),x2=P2.x;pages.push(P2);let yy=miniHead(P2,`סקיצה – נספח להצעה מס' ${docNo()} · ${name}`);
+  txt(x2,'סקיצת הפרגולה',RX,yy+9*MM,{f:'Rubik',w:700,s:22,c:G});
+  txt(x2,`פרגולת עץ ${mountT}`+(pk?`, חבילת ${pk}`:'')+(r.col==='none'?'':`, בגוון ${COLS[r.col][0]}`)+(one?`, עם ${one.name}`:''),RX,yy+16*MM,{s:12.5,c:C.mut});
+  yy+=22*MM;cover(x2,img.iso,LX,yy,BW,118*MM,10*K);yy+=122*MM;
+  const hw=(BW-4*MM)/2;cover(x2,img.front,RX-hw,yy,hw,58*MM,8*K);cover(x2,img.side,LX,yy,hw,58*MM,8*K);
+  txt(x2,'מבט חזית',RX-hw/2,yy+63*MM,{s:11,c:C.mut,a:'center'});txt(x2,'מבט צד',LX+hw/2,yy+63*MM,{s:11,c:C.mut,a:'center'});yy+=70*MM;
+  const kp=[[`${m2(r.L)} × ${m2(r.D)} מ'`,'אורך לאורך הקיר × עומק'],[`${m2(r.area)} מ"ר`,'שטח מקורה'],[`${m2(r.H)} מ'`,'גובה עמוד']],kw=BW/3;
+  rr(x2,LX,yy,BW,20*MM,10*K,null,C.bd,2);kp.forEach((k,j)=>{const X=RX-j*kw;if(j){x2.fillStyle=C.bd;x2.fillRect(X,yy,2,20*MM)}txt(x2,k[0],X-5*MM,yy+9*MM,{f:'Rubik',w:700,s:17,c:C.acc,ltr:true});txt(x2,k[1],X-5*MM,yy+15.5*MM,{s:10.5,c:C.mut})});
+  txt(x2,'הסקיצה להמחשה. המידות הסופיות ייקבעו במדידה בשטח.',RX,PH-24*MM,{s:10.5,c:C.mut});
+  x2.fillStyle=GD;x2.fillRect(L0,PH-20*MM,W1,2*K);
+  txt(x2,'פרגולתא – פרגולות עץ בהתאמה אישית · 053-3618553 · pergolta.co.il',PW/2,PH-13*MM,{s:10,c:'#555',a:'center'});
+ }
+ }else if(fmt==='legacy'){
  /* page 1 */
  let P=newPage(),x=P.x;pages.push(P);
  x.fillStyle=C.g;x.fillRect(0,0,PW,72*MM);x.fillStyle=C.gold;x.fillRect(0,72*MM,PW,3*K);
@@ -1158,7 +1171,7 @@ $('sigOk').onclick=async()=>{if(!sigHas){toast('הלקוח צריך לחתום �
  const img=await sigSmall(sigTrim()),d=new Date(),when=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),ip=await getIP();
  btn.disabled=false;btn.textContent='אישור החתימה';
  $('sign').classList.remove('on');$('modal').classList.remove('on');
- const ok=await makePdf(LAST.OP,'formal',{img,when,iso:d.toISOString(),name:nm,phone:ph,idn:$('sigIdn').value.trim(),ip});if(!ok)return;
+ const ok=await makePdf(LAST.OP,LAST.fmt==='sketch'?'sketch':'formal',{img,when,iso:d.toISOString(),name:nm,phone:ph,idn:$('sigIdn').value.trim(),ip});if(!ok)return;
  const q=LASTQ;q.locked=true;q.signed.hash=await sha(FILE.blob);q.signed.file=FILE.fname;
  ST.t=Date.now();lsSave();toast('נחתם ✓ שומר עותק חתום בגוגל דרייב…',6000);
  try{const id=await cloudPdf(FILE.blob,FILE.fname);q.signed.fileId=id;ST.t=Date.now();lsSave();cloudPut(true);toast('נחתם ✓ העותק החתום נשמר. לחץ "שליחה"',5000)}
