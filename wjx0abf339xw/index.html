@@ -120,6 +120,14 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
 .top .lk{margin-inline-start:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.szSeg{position:absolute;top:8px;left:8px;z-index:3;display:flex;gap:2px;background:rgba(15,44,32,.75);border-radius:9px;padding:2px}
+.szSeg button{border:0;background:none;color:#e9e2cf;font:600 12px Heebo,sans-serif;padding:4px 9px;border-radius:7px;cursor:pointer}
+.szSeg button.on{background:var(--gold);color:#13271b}
+body.sz-s .stage{height:16vh!important;min-height:110px!important}
+body.sz-m .stage{height:26vh!important;min-height:150px!important}
+body.sz-l .stage{height:46vh!important;min-height:220px!important}
+body.sz-s .big{padding:6px 10px!important}body.sz-s .big .tot{font-size:24px!important}body.sz-s .kpis{margin-top:4px!important}body.sz-s .kpis b{font-size:13px!important}
+@media(min-width:861px){body.sz-s .calc{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}body.sz-m .calc{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}}
 .card h2,details.card summary h2{font-weight:800}
 .card.cl>h2:first-child{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
 .card.cl>h2:first-child::after{content:'▾';font-size:.75em;color:var(--mut);transition:transform .2s}
@@ -139,7 +147,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
 <section class="view on" id="v-calc">
  <div class="calc">
   <div class="side" id="side">
-   <div class="stage" id="stage"><div class="msg" id="msg3d">טוען דגם תלת-ממדי…</div><span class="hint">גרור לסיבוב · צבוט להגדלה</span>
+   <div class="stage" id="stage"><div class="szSeg" id="szSeg"><button data-z="s">קטן</button><button data-z="m">בינוני</button><button data-z="l">גדול</button></div><div class="msg" id="msg3d">טוען דגם תלת-ממדי…</div><span class="hint">גרור לסיבוב · צבוט להגדלה</span>
     <div class="vbar"><button id="vRot" class="on">סיבוב</button><button data-vp="iso">אלכסון</button><button data-vp="front">חזית</button><button data-vp="side">צד</button><button data-vp="top">למעלה</button></div>
    </div>
    <div class="big">
@@ -705,6 +713,11 @@ function snap(name,roof,w,h){
 
 /* ---- render ---- */
 let R=null,pend=0;
+/* ---- גודל אזור הדגם והמחיר ---- */
+function setSz(z){document.body.classList.remove('sz-s','sz-m','sz-l');document.body.classList.add('sz-'+z);document.querySelectorAll('#szSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));try{localStorage.setItem('pg_sz',z)}catch(e){}}
+$('szSeg').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setSz(b.dataset.z)}};
+['pointerdown','touchstart'].forEach(t=>$('szSeg').addEventListener(t,e=>e.stopPropagation()));
+setSz((()=>{try{return localStorage.getItem('pg_sz')}catch(e){}})()||(matchMedia('(min-width:861px)').matches?'m':'m'));
 /* ---- כרטיסיות מתקפלות ---- */
 const COLK='pg_col';let COLS2=[];try{COLS2=JSON.parse(localStorage.getItem(COLK)||'[]')}catch(e){}
 const colCards=()=>[...document.querySelectorAll('main .card')].filter(c=>c.firstElementChild&&c.firstElementChild.tagName==='H2');
