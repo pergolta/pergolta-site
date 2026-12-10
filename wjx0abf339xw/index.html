@@ -120,6 +120,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
 .top .lk{margin-inline-start:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.inputs .lower{margin-top:0}.inputs>.card:last-child{margin-bottom:0}
 @media(max-width:600px){.stack td{display:grid!important;grid-template-columns:minmax(6.5em,42%) minmax(0,1fr);align-items:center;gap:8px;padding:4px 0!important}.stack td::before{float:none!important;width:auto!important;margin:0!important}.stack td>input,.stack td>select{width:100%!important;max-width:none!important;margin:0!important}.stack td:first-child{font-weight:800}}
 .szSeg{position:absolute;top:8px;left:8px;z-index:3;display:flex;gap:2px;background:rgba(15,44,32,.75);border-radius:9px;padding:2px}
 .szSeg button{border:0;background:none;color:#e9e2cf;font:600 12px Heebo,sans-serif;padding:4px 9px;border-radius:7px;cursor:pointer}
@@ -216,35 +217,35 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     </div>
     <label style="margin-top:10px">הערה להצעה (לא חובה)<input id="NOTE" autocomplete="off"></label>
    </div>
+   <div class="lower">
+    <details class="card" id="engCard"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">בדיקה הנדסית</h2> <span id="engBadge" class="note"></span></summary>
+     <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
+     <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
+     <label style="flex-direction:row;align-items:center;gap:8px;margin-top:4px" id="engOkL" hidden><input type="checkbox" id="ENGOK" style="width:auto;min-height:0"> המבנה נבדק ואושר ע"י מהנדס מבנים (מאפשר החתמה)</label>
+     <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
+     <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
+    </details>
+    <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
+     <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
+     <p class="note" id="planNote"></p>
+    </div>
+    <div class="card" style="grid-column:1/-1"><h2>רשימת חומרים לספק</h2>
+     <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>חתיכות</th><th>לקנות מהספק</th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+     <p class="note">הכמויות מעוגלות למעלה לפי אורך הקורות אצל הספק. כוכבית = חתיכה ארוכה מהקורה, צריך חיבור. המחירים מתעדכנים במסך הגדרות.</p>
+     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
+    </div>
+   </div>
+   <div class="card"><h2>שליחה ושמירה</h2>
+    <div class="btns">
+     <button class="btn" id="mkPdf">הצעת מחיר PDF</button>
+     <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
+     <a class="btn alt" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">הודעה בוואטסאפ ללקוח</a>
+     <button class="btn ghost" id="saveQ">שמור הצעה</button>
+     <button class="btn ghost" id="newQ">הצעה חדשה</button>
+    </div>
+    <p class="note">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
+   </div>
   </div>
- </div>
- <div class="lower">
-  <details class="card" id="engCard"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">בדיקה הנדסית</h2> <span id="engBadge" class="note"></span></summary>
-   <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
-   <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
-   <label style="flex-direction:row;align-items:center;gap:8px;margin-top:4px" id="engOkL" hidden><input type="checkbox" id="ENGOK" style="width:auto;min-height:0"> המבנה נבדק ואושר ע"י מהנדס מבנים (מאפשר החתמה)</label>
-   <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
-   <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
-  </details>
-  <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
-   <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
-   <p class="note" id="planNote"></p>
-  </div>
-  <div class="card" style="grid-column:1/-1"><h2>רשימת חומרים לספק</h2>
-   <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>חתיכות</th><th>לקנות מהספק</th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-   <p class="note">הכמויות מעוגלות למעלה לפי אורך הקורות אצל הספק. כוכבית = חתיכה ארוכה מהקורה, צריך חיבור. המחירים מתעדכנים במסך הגדרות.</p>
-   <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
-  </div>
- </div>
- <div class="card"><h2>שליחה ושמירה</h2>
-  <div class="btns">
-   <button class="btn" id="mkPdf">הצעת מחיר PDF</button>
-   <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
-   <a class="btn alt" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">הודעה בוואטסאפ ללקוח</a>
-   <button class="btn ghost" id="saveQ">שמור הצעה</button>
-   <button class="btn ghost" id="newQ">הצעה חדשה</button>
-  </div>
-  <p class="note">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
  </div>
 </section>
 
