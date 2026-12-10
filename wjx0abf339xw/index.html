@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=0.5,minimum-scale=0.5,maximum-scale=4,user-scalable=yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f2c20">
@@ -134,7 +134,8 @@ body.sz-s .big{padding:6px 10px!important}body.sz-s .big .tot{font-size:24px!imp
 .card.col>h2:first-child::after{transform:rotate(90deg)}
 .card.col>:not(h2:first-child){display:none!important}
 .card.col>h2:first-child{margin-bottom:0!important}
-@media(hover:hover) and (pointer:fine){html{zoom:.5}} /* מחשב: חצי גודל (במובייל – דרך ה-viewport) */
+html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טלפון) */
+#sign .box{zoom:calc(1 / var(--uz,.5))} /* מסך החתימה ללקוח – תמיד בגודל מלא */
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -713,6 +714,15 @@ function snap(name,roof,w,h){
 
 /* ---- render ---- */
 let R=null,pend=0;
+/* ---- צביטה משנה את גודל הטקסט והתצוגה (בלי להזיז את המסך) ---- */
+(()=>{let z=.5;try{z=+localStorage.getItem('pg_uz')||.5}catch(e){}const H=document.documentElement,set=v=>{z=Math.min(1.6,Math.max(.35,v));H.style.setProperty('--uz',z.toFixed(3))};set(z);
+ let d0=0,z0=z,raf=0,nz=z;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const skip=e=>e.target.closest&&e.target.closest('#stage,#sigC');
+ document.addEventListener('touchstart',e=>{if(e.touches.length===2&&!skip(e)){d0=dist(e.touches);z0=z}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0&&!skip(e)){e.preventDefault();nz=z0*dist(e.touches)/d0;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(nz)})}},{passive:false});
+ document.addEventListener('touchend',e=>{if(d0&&e.touches.length<2){d0=0;try{localStorage.setItem('pg_uz',z.toFixed(3))}catch(x){}}},{passive:true});
+ document.addEventListener('gesturestart',e=>{if(!skip(e))e.preventDefault()}); // iOS
+})();
 /* ---- גודל אזור הדגם והמחיר ---- */
 function setSz(z){document.body.classList.remove('sz-s','sz-m','sz-l');document.body.classList.add('sz-'+z);document.querySelectorAll('#szSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));try{localStorage.setItem('pg_sz',z)}catch(e){}}
 $('szSeg').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setSz(b.dataset.z)}};
