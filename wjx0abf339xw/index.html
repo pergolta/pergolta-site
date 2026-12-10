@@ -355,7 +355,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
  <p class="note" id="mNote"></p>
  <div id="mHelp" class="note" hidden style="background:#fff4d6;color:#5a4300;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px"></div>
  <div id="mBody"></div>
- <div class="btns" id="signRow" style="margin-top:10px"><button class="btn" id="signBtn" style="background:#2f4a35;color:#fff">✍️ החתמת הלקוח בטלפון</button></div>
+ <div class="btns" id="signRow" style="margin-top:10px"><button class="btn" id="signBtn" style="background:#2f4a35;color:#fff">✍️ החתמה כאן במכשיר</button><button class="btn alt" id="remBtn">📲 שליחה ללקוח לחתימה בטלפון שלו</button></div>
+ <div id="remBox" hidden style="margin-top:10px"><p class="note" id="remTxt"></p><div class="btns"><a class="btn" id="remWa" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="btn ghost" id="remCopy">העתקת הקישור</button></div></div>
   <div id="mailBox" class="list" style="border:0;padding:0;margin:10px 0 0">
   <label>שלח את ה-PDF למייל<input id="mailTo" type="email" inputmode="email" value="p0533618553@gmail.com"></label>
   <div class="btns" style="margin-top:8px"><button class="btn alt" id="mailBtn">שלח PDF למייל (Gmail)</button></div>
@@ -868,7 +869,7 @@ function askPdf(){
  const i=read();RK.forEach(k=>{$('ak_'+k).checked=i.roof===k;$('ap_'+k).value=i.roof===k?i.RPM:S.roof[k]});askNote();$('ask').classList.add('on')}
 function askSel(){return RK.filter(k=>$('ak_'+k).checked).map(k=>({k,name:ROOFN[k],v:R.area*num($('ap_'+k).value)})).sort((a,b)=>a.v-b.v)}
 function askNote(){const o=askSel(),base=R.price-R.roof;$('askNote').textContent=!o.length?`בלי כיסוי לחורף: ${ils(base)}`:o.length===1?`מחיר כולל עם ${o[0].name}: ${ils(base+o[0].v)}`:`בעמוד הראשון: ${ils(base)} בלי כיסוי · `+o.map(q=>`עם ${q.name}: ${ils(base+q.v)}`).join(' · ')}
-let LAST=null,LASTQ=null;
+let LAST=null,LASTQ=null,FPOS=null;
 async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  if(!R.ok){toast('הכנס מידות קודם');return}
  if(!window.jspdf){toast('רכיב ה-PDF לא נטען. בדוק חיבור ורענן.');return}
@@ -945,7 +946,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  txt(x,'אישור הזמנת עבודה:',R1,y,{s:10.5,w:700,c:G});y+=5*MM;
  y=para(x,'חתימת הלקוח על מסמך זה ומסירתו לפרגולתא מהוות אישור למפרט העבודה, למחיר ולתנאי התשלום והזמנת עבודה מחייבת לשני הצדדים, ללא צורך בחתימה נוספת מטעם פרגולתא. שינויים ותוספות יתומחרו בנפרד בכפוף לאישור הלקוח בכתב. אין באמור כדי לגרוע מזכויות הצדדים על פי דין.',R1,y,W1,{s:11.5,c:'#555'},16*K);
  y=Math.min(Math.max(y+(SIG?22:17)*MM,PH-44*MM),SIG?PH-36*MM:PH-29*MM);
- const cw3=W1*.29,gp=(W1-3*cw3)/2,sc3=[R1-cw3/2,R1-cw3-gp-cw3/2,L0+cw3/2];
+ const cw3=W1*.29,gp=(W1-3*cw3)/2,sc3=[R1-cw3/2,R1-cw3-gp-cw3/2,L0+cw3/2];FPOS={y,cols:sc3,cw:cw3,mm:MM,k:K,pw:PW,ph:PH,psc:PSC};
  [['שם הלקוח',SIG?(SIG.name||name):''],['תאריך',SIG?SIG.when.split(' ')[0]:''],['חתימת הלקוח','']].forEach(([t,v],k)=>{const cx=sc3[k];x.fillStyle='#777';x.fillRect(cx-cw3/2,y,cw3,1.5);txt(x,t,cx,y+6.5*MM,{s:11.5,a:'center'});if(v)txt(x,v,cx,y-2*MM,{s:12,a:'center'})});
  if(SIG){const si=await loadImg(SIG.img);if(si){const mw=cw3,mh=13*MM,sc=Math.min(mw/si.width,mh/si.height),w=si.width*sc,h=si.height*sc,cx=sc3[2];x.drawImage(si,cx-w/2,y-h-1*MM,w,h)}
   txt(x,`נחתם דיגיטלית ע"י ${SIG.name}${SIG.idn?' · ת.ז. '+SIG.idn:''} · טל' ${SIG.phone} · ${SIG.when}${SIG.ip?' · IP '+SIG.ip:''}`,PW/2,y+11.5*MM,{s:8.5,a:'center',c:'#2f4a35'})}
@@ -1032,7 +1033,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');p.links.forEach(l=>doc.link(l.x,l.y,l.w,l.h,{url:l.url}))});
  const blob=doc.output('blob'),fname=`${SIG?'הזמנה חתומה '+docNo():'הצעת מחיר'} פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
  {const q=upsertQuote();LASTQ=q;if(SIG){q.signed={t:Date.now(),when:SIG.when,iso:SIG.iso,name:SIG.name,phone:SIG.phone,idn:SIG.idn||'',ip:SIG.ip||''};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
- showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId});
+ showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId,pages:SIG?null:pages,sp:SIG?null:FPOS,fmt});
  ok=true}catch(e){console.error(e);toast('משהו השתבש ביצירת ה-PDF')}
  btn.disabled=false;btn.textContent='הצעת מחיר PDF';return ok
 }
@@ -1067,12 +1068,12 @@ async function makeImg(){
  c.toBlob(b=>showModal('הצעת מחיר כתמונה','בטלפון: לחיצה ארוכה על התמונה ← שתף / שמור, ואז שלח בוואטסאפ.',`<img alt="הצעת מחיר" src="${url}">`,{blob:b,fname:`הצעת מחיר פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.png`}),'image/png');
 }
 let FILE=null;
-function showModal(t,n,html,file){$('mTitle').textContent=t;$('mNote').textContent=n;$('mBody').innerHTML=html;FILE=file;$('dlBtn').hidden=false;$('mHelp').hidden=true;$('mailBox').hidden=!(file&&/\.pdf$/.test(file.fname));$('signRow').hidden=!(file&&/\.pdf$/.test(file.fname))||/חתומה/.test(file.fname);$('mailBox').hidden=true;$('modal').classList.add('on')}
+function showModal(t,n,html,file){$('mTitle').textContent=t;$('mNote').textContent=n;$('mBody').innerHTML=html;FILE=file;$('dlBtn').hidden=false;$('mHelp').hidden=true;$('mailBox').hidden=!(file&&/\.pdf$/.test(file.fname));$('signRow').hidden=!(file&&/\.pdf$/.test(file.fname))||/חתומה/.test(file.fname);$('remBox').hidden=true;$('remBtn').hidden=!(file&&file.pages&&typeof cloudReq==='function');$('mailBox').hidden=true;$('modal').classList.add('on')}
 
 /* ---- saved quotes ---- */
 function renderSaved(){
  const q=[...ST.quotes].sort((a,b)=>b.t-a.t);
- $('qlist').innerHTML=q.length?q.map(x=>`<div class="qitem"><div class="t"><b>${esc(x.f.cName||'ללא שם')}</b>${(x.ver||1)>1?` <span class="note">(גרסה ${x.ver})</span>`:''}${x.signed?' ✍️':''}</div>${x.signed&&x.signed.fileId?`<button data-sp="${esc(x.id)}">PDF חתום</button>`:x.pdf&&!x.signed?`<button data-p="${esc(x.id)}">PDF</button>`:''}<button data-o="${esc(x.id)}">פתח</button><button data-d="${esc(x.id)}">מחק</button></div>`).join(''):'<p class="empty">עדיין אין הצעות שמורות. בנה הצעה במסך חישוב ולחץ "שמור הצעה".</p>';
+ $('qlist').innerHTML=q.length?q.map(x=>`<div class="qitem"><div class="t"><b>${esc(x.f.cName||'ללא שם')}</b>${(x.ver||1)>1?` <span class="note">(גרסה ${x.ver})</span>`:''}${x.signed?' ✍️':x.remote&&x.remote.status==='pending'?' <span class="note">⏳ נשלח לחתימה</span>':''}</div>${x.signed&&x.signed.fileId?`<button data-sp="${esc(x.id)}">PDF חתום</button>`:x.pdf&&!x.signed?`<button data-p="${esc(x.id)}">PDF</button>`:''}<button data-o="${esc(x.id)}">פתח</button><button data-d="${esc(x.id)}">מחק</button></div>`).join(''):'<p class="empty">עדיין אין הצעות שמורות. בנה הצעה במסך חישוב ולחץ "שמור הצעה".</p>';
 }
 
 /* ---- settings ---- */
@@ -1176,6 +1177,25 @@ $('sigOk').onclick=async()=>{if(!sigHas){toast('הלקוח צריך לחתום �
  ST.t=Date.now();lsSave();toast('נחתם ✓ שומר עותק חתום בגוגל דרייב…',6000);
  try{const id=await cloudPdf(FILE.blob,FILE.fname);q.signed.fileId=id;ST.t=Date.now();lsSave();cloudPut(true);toast('נחתם ✓ העותק החתום נשמר. לחץ "שליחה"',5000)}
  catch(e){cloudPut(true);toast('נחתם ✓ (העותק בדרייב לא נשמר – אין חיבור. ההצעה עצמה שמורה)',6000)}};
+/* ---- שליחה ללקוח לחתימה בטלפון שלו ---- */
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d};
+$('remBtn').onclick=async()=>{if(!FILE||!FILE.pages){toast('הפק הצעה קודם');return}const m=signMissing();if(m.length){toast('לא ניתן לשלוח לחתימה. חסר: '+m.join(', '),5000);return}
+ const b=$('remBtn');b.disabled=true;b.textContent='מכין קישור…';
+ try{const i=read(),q=ST.quotes.find(x=>x.id===FILE.qid)||LASTQ;
+  const pages=FILE.pages.map(p=>p.c.toDataURL('image/jpeg',.86).split(',')[1]);
+  const meta={cName:i.cName.trim(),cPhone:i.cPhone.trim(),cId:(i.cId||'').trim(),cMail:(i.cMail||'').trim(),no:q?qLabel(q):'',file:FILE.fname.replace(/^הצעת מחיר/,'הזמנה חתומה '+(q?qLabel(q):'')),sp:FILE.sp,title:'הצעת מחיר והזמנת עבודה'};
+  const t=await cloudReq(pages,meta),url=location.origin+'/s/#'+t;
+  if(q){q.remote={t,at:Date.now(),status:'pending'};ST.t=Date.now();lsSave();cloudPut(true)}
+  const msg=`שלום ${meta.cName}, מצורפת הצעת המחיר והזמנת העבודה מפרגולתא לעיון וחתימה דיגיטלית:\n${url}`;
+  $('remTxt').textContent='הקישור מוכן. כשהלקוח יחתום, ההזמנה החתומה תגיע אליך למייל ותופיע בהצעות השמורות.';
+  $('remWa').href='https://wa.me/'+waNum(meta.cPhone)+'?text='+encodeURIComponent(msg);$('remCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('הקישור הועתק')}catch(e){prompt('העתק את הקישור:',url)}};
+  $('remBox').hidden=false;render&&0}
+ catch(e){console.error(e);toast('לא הצלחתי ליצור קישור – בדוק חיבור לאינטרנט',5000)}
+ b.disabled=false;b.textContent='📲 שליחה ללקוח לחתימה בטלפון שלו'};
+async function remSync(){if(typeof cloudSt!=='function')return;const pend=ST.quotes.filter(q=>q.remote&&q.remote.status==='pending'&&!q.signed);if(!pend.length)return;
+ try{const res=await cloudSt(pend.map(q=>q.remote.t));let ch=0;
+  for(const q of pend){const x=res[q.remote.t];if(x&&x.status==='signed'){q.remote.status='signed';const s=x.signer||{};q.signed={t:Date.parse(x.signedAt)||Date.now(),when:s.when||'',name:s.name||'',phone:s.phone||'',idn:s.idn||'',ip:s.ip||'',fileId:x.fileId,file:x.file,remote:1};q.locked=true;ch=1}}
+  if(ch){ST.t=Date.now();lsSave();cloudPut(true);if(typeof renderSaved==='function')renderSaved();toast('✍️ התקבלה חתימה מלקוח',4000)}}catch(e){}}
 function docNo(){const q=editId&&ST.quotes.find(x=>x.id===editId);if(!q)return String(nextNo());const v=q.signed?(q.ver||1)+1:(q.ver||1);return q.no+(v>1?'-'+v:'')}
 const qLabel=q=>q.no+((q.ver||1)>1?'-'+q.ver:'');
 function upsertQuote(){const f=read();delete f.editId;
@@ -1228,13 +1248,16 @@ async function doPush(){if(pushing){cloudPut();return}pushing=true;bkShow('מג�
  try{const d=await enc(PIN,ST),r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:await kOf(PIN),d})});const j=await r.json();if(!j.ok)throw 0;lastOk=Date.now();try{localStorage.setItem('pg_bk',lastOk)}catch(e){}bkShow()}
  catch(e){bkShow('⚠️ הגיבוי נכשל (אין אינטרנט?) – ינסה שוב');setTimeout(()=>cloudPut(),30000)}
  pushing=false}
+setInterval(()=>{if(PIN&&typeof remSync==='function')remSync()},60000);
 async function cloudSync(){if(!PIN)return;bkShow('בודק גיבוי…');
  try{const rm=await cloudGet(PIN);
   if(rm&&(rm.t||0)>(ST.t||0)){localStorage.setItem('pg_state',JSON.stringify(rm));location.reload();return}
-  if(!rm||(ST.t||0)>(rm.t||0))cloudPut(true);else{lastOk=lastOk||Date.now();bkShow()}}
+  if(!rm||(ST.t||0)>(rm.t||0))cloudPut(true);else{lastOk=lastOk||Date.now();bkShow()}if(typeof remSync==='function')remSync()}
  catch(e){bkShow('⚠️ אין חיבור לגיבוי כרגע')}}
 $('bkNow').onclick=()=>cloudPut(true);
 async function cloudPdf(blob,name){if(!PIN)throw 0;const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:await kOf(PIN),pdf:b64e(await blob.arrayBuffer()),name})});const j=await r.json();if(!j.ok||!j.id)throw 0;return j.id}
+async function cloudReq(pages,meta){const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'req',k:await kOf(PIN),pages,meta})});const j=await r.json();if(!j.ok||!j.t)throw 0;return j.t}
+async function cloudSt(ts){const r=await fetch(CLOUD+'?a=st&k='+await kOf(PIN)+'&t='+ts.join(','),{cache:'no-store'});const j=await r.json();if(!j.ok)throw 0;return j.res||{}}
 async function cloudPdfGet(id){const r=await fetch(CLOUD+'?k='+await kOf(PIN)+'&f='+encodeURIComponent(id),{cache:'no-store'});const j=await r.json();if(!j.ok||!j.d)throw 0;return new Blob([b64d(j.d)],{type:'application/pdf'})}
 window.addEventListener('online',()=>cloudPut(true));
 $('pin').addEventListener('input',async()=>{
