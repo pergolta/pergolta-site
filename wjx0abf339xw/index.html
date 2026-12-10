@@ -129,7 +129,7 @@ body.sz-s .stage{height:16vh!important;min-height:110px!important}
 body.sz-m .stage{height:26vh!important;min-height:150px!important}
 body.sz-l .stage{height:46vh!important;min-height:220px!important}
 body.sz-s .big{padding:6px 10px!important}body.sz-s .big .tot{font-size:24px!important}body.sz-s .kpis{margin-top:4px!important}body.sz-s .kpis b{font-size:13px!important}
-@media(min-width:861px){body.sz-s .calc{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}body.sz-m .calc{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}body.sz-l .calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:861px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.szSeg{display:none!important}body .big{padding:10px 14px!important}body .big .tot{font-size:36px!important}} /* מחשב: דגם תמיד חצי מסך */
 .card h2,details.card summary h2{font-weight:800}
 .card.cl>h2:first-child{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
 .card.cl>h2:first-child::after{content:'▾';font-size:.75em;color:var(--mut);transition:transform .2s}
@@ -730,7 +730,7 @@ let R=null,pend=0;
 /* ---- גודל אזור הדגם והמחיר ---- */
 const DESK=matchMedia('(min-width:861px)');
 function fitStage(){const st=$('stage'),sd=$('side');if(!st||!sd)return;
- if(!(matchMedia('(min-width:861px)').matches&&document.body.classList.contains('sz-l'))||sd.classList.contains('small')){st.style.removeProperty('height');return}
+ if(!matchMedia('(min-width:861px)').matches||sd.classList.contains('small')){st.style.removeProperty('height');return}
  const uz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uz'))||1,top=parseFloat(getComputedStyle(sd).top)||0,big=sd.querySelector('.big');
  const avail=innerHeight-top*uz-(big?big.getBoundingClientRect().height:0)-12*uz-(parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)||0)*uz;st.style.setProperty('height',Math.max(200,avail/uz)+'px','important')}
 addEventListener('resize',fitStage);DESK.addEventListener&&DESK.addEventListener('change',fitStage);
