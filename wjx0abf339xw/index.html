@@ -129,7 +129,7 @@ body.sz-s .stage{height:16vh!important;min-height:110px!important}
 body.sz-m .stage{height:26vh!important;min-height:150px!important}
 body.sz-l .stage{height:46vh!important;min-height:220px!important}
 body.sz-s .big{padding:6px 10px!important}body.sz-s .big .tot{font-size:24px!important}body.sz-s .kpis{margin-top:4px!important}body.sz-s .kpis b{font-size:13px!important}
-@media(min-width:861px){body.sz-s .calc{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}body.sz-m .calc{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}}
+@media(min-width:861px){body.sz-s .calc{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}body.sz-m .calc{grid-template-columns:minmax(0,1fr) minmax(0,.75fr)}body.sz-l .calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .card h2,details.card summary h2{font-weight:800}
 .card.cl>h2:first-child{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
 .card.cl>h2:first-child::after{content:'▾';font-size:.75em;color:var(--mut);transition:transform .2s}
@@ -167,6 +167,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <div class="row">
      <label>שם הלקוח<input id="cName" autocomplete="off"></label>
      <label>טלפון<input id="cPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+     <label>תעודת זהות<input id="cId" inputmode="numeric" autocomplete="off"></label>
      <label>כתובת / עיר<input id="cAddr" autocomplete="off"></label>
      <label>מייל הלקוח<input id="cMail" type="email" inputmode="email" autocomplete="off" dir="ltr"></label>
      <label>תנאי תשלום<input id="PAY" autocomplete="off"></label>
@@ -353,7 +354,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
  <div class="list" style="border:0;padding:0">
   <label>שם החותם<input id="sigName" autocomplete="off"></label>
   <label>טלפון החותם<input id="sigPhone" type="tel" inputmode="tel" autocomplete="off"></label>
-  <p class="note" style="margin:4px 0 0">לתיעוד החתימה נשמרים: שם וטלפון החותם, תאריך ושעה וכתובת ה-IP של המכשיר.</p>
+  <label>ת.ז. החותם<input id="sigIdn" inputmode="numeric" autocomplete="off"></label>
+  <p class="note" style="margin:4px 0 0">לתיעוד החתימה נשמרים: שם, ת.ז. וטלפון החותם, תאריך ושעה וכתובת ה-IP של המכשיר.</p>
  </div>
  <div class="btns" style="margin-top:10px"><button class="btn" id="sigOk">אישור החתימה</button><button class="btn ghost" id="sigClr">נקה</button><button class="btn ghost" id="sigX">ביטול</button></div>
 </div></div>
@@ -436,9 +438,9 @@ function applySettings(x){if(!x)return;x=clone(x);
  ['face','hw','plate','fin','ship','shipCost','cover','osek','vat','osekName','payTerms','validDays'].forEach(k=>{if(x[k]!=null)S[k]=x[k]})}
 
 /* ---- form ---- */
-const F=['cName','cPhone','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','SHIP','EXTRA','DISC','NOTE'];
+const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','SHIP','EXTRA','DISC','NOTE'];
 let tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null;
-function blank(){return{cName:'',cPhone:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null}}
+function blank(){return{cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null}}
 function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;drawSeg()}
 function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.mount=mount;o.top=top;o.pm=pm;o.pkg=pkg;o.editId=editId;return o}
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
@@ -717,7 +719,7 @@ function snap(name,roof,w,h){
 /* ---- render ---- */
 let R=null,pend=0;
 /* ---- צביטה משנה את גודל הטקסט והתצוגה (בלי להזיז את המסך) ---- */
-(()=>{let z=.5;try{z=+localStorage.getItem('pg_uz')||.5}catch(e){}const H=document.documentElement,set=v=>{z=Math.min(1.6,Math.max(.35,v));H.style.setProperty('--uz',z.toFixed(3))};set(z);
+(()=>{let z=.5;try{z=+localStorage.getItem('pg_uz')||.5}catch(e){}const H=document.documentElement,set=v=>{z=Math.min(1.6,Math.max(.35,v));H.style.setProperty('--uz',z.toFixed(3));if(typeof fitStage==='function')fitStage()};set(z);
  let d0=0,z0=z,raf=0,nz=z;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  const skip=e=>e.target.closest&&e.target.closest('#stage,#sigC');
  document.addEventListener('touchstart',e=>{if(e.touches.length===2&&!skip(e)){d0=dist(e.touches);z0=z}},{passive:true});
@@ -726,7 +728,13 @@ let R=null,pend=0;
  document.addEventListener('gesturestart',e=>{if(!skip(e))e.preventDefault()}); // iOS
 })();
 /* ---- גודל אזור הדגם והמחיר ---- */
-function setSz(z){document.body.classList.remove('sz-s','sz-m','sz-l');document.body.classList.add('sz-'+z);document.querySelectorAll('#szSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));try{localStorage.setItem('pg_sz',z)}catch(e){}}
+const DESK=matchMedia('(min-width:861px)');
+function fitStage(){const st=$('stage'),sd=$('side');if(!st||!sd)return;
+ if(!(matchMedia('(min-width:861px)').matches&&document.body.classList.contains('sz-l'))||sd.classList.contains('small')){st.style.removeProperty('height');return}
+ const uz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uz'))||1,top=parseFloat(getComputedStyle(sd).top)||0,big=sd.querySelector('.big');
+ const avail=innerHeight-top*uz-(big?big.getBoundingClientRect().height:0)-12*uz-(parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)||0)*uz;st.style.setProperty('height',Math.max(200,avail/uz)+'px','important')}
+addEventListener('resize',fitStage);DESK.addEventListener&&DESK.addEventListener('change',fitStage);
+function setSz(z){document.body.classList.remove('sz-s','sz-m','sz-l');document.body.classList.add('sz-'+z);requestAnimationFrame(fitStage);document.querySelectorAll('#szSeg button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));try{localStorage.setItem('pg_sz',z)}catch(e){}}
 $('szSeg').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setSz(b.dataset.z)}};
 ['pointerdown','touchstart'].forEach(t=>$('szSeg').addEventListener(t,e=>e.stopPropagation()));
 setSz((()=>{try{return localStorage.getItem('pg_sz')}catch(e){}})()||(matchMedia('(min-width:861px)').matches?'m':'m'));
@@ -850,6 +858,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  txt(x,'לכבוד: ',R1-5*MM,y+8.5*MM,{s:12,w:700});fnt(x,{s:12,w:700});let lw=x.measureText('לכבוד: ').width;txt(x,i.cName||'',R1-5*MM-lw,y+8.5*MM,{s:12});
  txt(x,'טלפון: ',L0+60*MM,y+8.5*MM,{s:12,w:700,a:'left'});if(i.cPhone)txt(x,i.cPhone,L0+5*MM,y+8.5*MM,{s:12,a:'left',ltr:true});else{x.fillStyle='#999';x.fillRect(L0+5*MM,y+10*MM,40*MM,1)}
  txt(x,'כתובת העבודה: ',R1-5*MM,y+17*MM,{s:12,w:700});fnt(x,{s:12,w:700});lw=x.measureText('כתובת העבודה: ').width;txt(x,i.cAddr||'',R1-5*MM-lw,y+17*MM,{s:12});
+ txt(x,'ת.ז.: ',L0+60*MM,y+17*MM,{s:12,w:700,a:'left'});if(i.cId)txt(x,i.cId,L0+5*MM,y+17*MM,{s:12,a:'left',ltr:true});else{x.fillStyle='#999';x.fillRect(L0+5*MM,y+18.5*MM,40*MM,1)}
  /* rows */
  const rows=[];
  rows.push({t:`פרגולת עץ ${mountT}`+(pk?`, חבילת ${pk}`:'')+(r.col==='none'?'':`, בגוון ${COLS[r.col][0]}`),q:`${m2(r.L)} × ${m2(r.D)} מ' (${m2(r.area)} מ"ר)`,v:r.base});
@@ -888,7 +897,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  const cw3=W1*.29,gp=(W1-3*cw3)/2,sc3=[R1-cw3/2,R1-cw3-gp-cw3/2,L0+cw3/2];
  [['שם הלקוח',SIG?(SIG.name||name):''],['תאריך',SIG?SIG.when.split(' ')[0]:''],['חתימת הלקוח','']].forEach(([t,v],k)=>{const cx=sc3[k];x.fillStyle='#777';x.fillRect(cx-cw3/2,y,cw3,1.5);txt(x,t,cx,y+6.5*MM,{s:11.5,a:'center'});if(v)txt(x,v,cx,y-2*MM,{s:12,a:'center'})});
  if(SIG){const si=await loadImg(SIG.img);if(si){const mw=cw3,mh=13*MM,sc=Math.min(mw/si.width,mh/si.height),w=si.width*sc,h=si.height*sc,cx=sc3[2];x.drawImage(si,cx-w/2,y-h-1*MM,w,h)}
-  txt(x,`נחתם דיגיטלית ע"י ${SIG.name} · טל' ${SIG.phone} · ${SIG.when}${SIG.ip?' · IP '+SIG.ip:''}`,PW/2,y+11.5*MM,{s:8.5,a:'center',c:'#2f4a35'})}
+  txt(x,`נחתם דיגיטלית ע"י ${SIG.name}${SIG.idn?' · ת.ז. '+SIG.idn:''} · טל' ${SIG.phone} · ${SIG.when}${SIG.ip?' · IP '+SIG.ip:''}`,PW/2,y+11.5*MM,{s:8.5,a:'center',c:'#2f4a35'})}
  x.fillStyle=GD;x.fillRect(L0,PH-20*MM,W1,2*K);
  txt(x,'פרגולתא – פרגולות עץ בהתאמה אישית · 053-3618553 · pergolta.co.il',PW/2,PH-13*MM,{s:10,c:'#555',a:'center'});
  }else{
@@ -958,7 +967,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
  pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');p.links.forEach(l=>doc.link(l.x,l.y,l.w,l.h,{url:l.url}))});
  const blob=doc.output('blob'),fname=`${SIG?'הזמנה חתומה '+docNo():'הצעת מחיר'} פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
- {const q=upsertQuote();LASTQ=q;if(SIG){q.signed={t:Date.now(),when:SIG.when,iso:SIG.iso,name:SIG.name,phone:SIG.phone,ip:SIG.ip||''};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
+ {const q=upsertQuote();LASTQ=q;if(SIG){q.signed={t:Date.now(),when:SIG.when,iso:SIG.iso,name:SIG.name,phone:SIG.phone,idn:SIG.idn||'',ip:SIG.ip||''};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
  showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId});
  ok=true}catch(e){console.error(e);toast('משהו השתבש ביצירת ה-PDF')}
  btn.disabled=false;btn.textContent='הצעת מחיר PDF';return ok
@@ -1041,7 +1050,7 @@ $('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.d
 $('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)$('PPM').value=S.pkgs[pkg].price;drawSeg();render();if(pkg<0)$('PPM').focus()};
 $('vRot').onclick=()=>{if(!V.ct)return;V.ct.autoRotate=!V.ct.autoRotate;$('vRot').classList.toggle('on',V.ct.autoRotate)};
 document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{if(!V.ct)return;V.ct.autoRotate=false;$('vRot').classList.remove('on');fit(b.dataset.vp)});
-$('tg3d').onclick=()=>{const s=$('side'),sm=s.classList.toggle('small');$('tg3d').textContent=sm?'הצג דגם':'הסתר דגם';try{localStorage.setItem('pg_no3d',sm?'1':'')}catch(e){}if(!sm&&V&&V.size){requestAnimationFrame(()=>{V.size();if(R)build3D(R)})}};
+$('tg3d').onclick=()=>{const s=$('side'),sm=s.classList.toggle('small');$('tg3d').textContent=sm?'הצג דגם':'הסתר דגם';try{localStorage.setItem('pg_no3d',sm?'1':'')}catch(e){}fitStage();if(!sm&&V&&V.size){requestAnimationFrame(()=>{V.size();if(R)build3D(R)})}};
 try{if(localStorage.getItem('pg_no3d')==='1'){$('side').classList.add('small');$('tg3d').textContent='הצג דגם'}}catch(e){}
 $('copyBom').onclick=async()=>{if(!R.ok)return;
  const t='רשימת חומרים – פרגולתא\n'+R.items.map(x=>x.extra?`${x.label}${x.q?': '+x.q:''}`:`${x.label} ${x.sec}: ${x.boards} קורות × ${m2(x.stock)} מ' (${x.n} חתיכות של ${m2(x.len)} מ')`).join('\n');
@@ -1088,7 +1097,7 @@ function signMissing(){const i=read(),m=[];if(!i.cName.trim())m.push('שם הל�
 $('signBtn').onclick=()=>{if(!LAST){toast('הפק הצעה קודם');return}const m=signMissing();
  if(m.length){toast('לא ניתן להחתים. חסר: '+m.join(', '),5000);return}const i=read();
  $('signTxt').textContent=`${i.cName} מאשר/ת את הצעת המחיר והזמנת העבודה. אחרי החתימה המסמך ננעל ונשמר עותק חתום.`;
- $('sigName').value=i.cName;$('sigPhone').value=i.cPhone;$('sign').classList.add('on');requestAnimationFrame(sigInit)};
+ $('sigName').value=i.cName;$('sigPhone').value=i.cPhone;$('sigIdn').value=i.cId||'';$('sign').classList.add('on');requestAnimationFrame(sigInit)};
 $('sigClr').onclick=sigInit;$('sigX').onclick=()=>$('sign').classList.remove('on');
 async function getIP(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);const r=await fetch('https://api.ipify.org?format=json',{signal:c.signal,cache:'no-store'});clearTimeout(t);return (await r.json()).ip||''}catch(e){return ''}}
 async function sha(blob){try{return hex(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))}catch(e){return ''}}
@@ -1098,7 +1107,7 @@ $('sigOk').onclick=async()=>{if(!sigHas){toast('הלקוח צריך לחתום �
  const img=await sigSmall(sigTrim()),d=new Date(),when=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),ip=await getIP();
  btn.disabled=false;btn.textContent='אישור החתימה';
  $('sign').classList.remove('on');$('modal').classList.remove('on');
- const ok=await makePdf(LAST.OP,'formal',{img,when,iso:d.toISOString(),name:nm,phone:ph,ip});if(!ok)return;
+ const ok=await makePdf(LAST.OP,'formal',{img,when,iso:d.toISOString(),name:nm,phone:ph,idn:$('sigIdn').value.trim(),ip});if(!ok)return;
  const q=LASTQ;q.locked=true;q.signed.hash=await sha(FILE.blob);q.signed.file=FILE.fname;
  ST.t=Date.now();lsSave();toast('נחתם ✓ שומר עותק חתום בגוגל דרייב…',6000);
  try{const id=await cloudPdf(FILE.blob,FILE.fname);q.signed.fileId=id;ST.t=Date.now();lsSave();cloudPut(true);toast('נחתם ✓ העותק החתום נשמר. לחץ "שלח ללקוח"',5000)}
