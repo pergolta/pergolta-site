@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>פרגולתא</title>
+<style>body{margin:0;font:19px/1.6 Arial,sans-serif;background:#f5f2ea;color:#18231d;text-align:center}div{max-width:480px;margin:60px auto;padding:24px;background:#fff;border-radius:14px;border:1px solid #e3e6e1}b{font-size:56px;display:block}</style></head>
+<body><div id="m"><b>⏳</b>מעדכן…</div><script>
+const C='https://script.google.com/macros/s/AKfycbwYUpfcXNlQhApg1wKJGnJ64x232ZEuvN7CTWCG2yeXbxap-ccO2yn7hTK9WH0L88v4CA/exec',[a,d,s]=(location.hash.slice(1)).split('.'),m=document.getElementById('m');
+const show=(i,t)=>m.innerHTML='<b>'+i+'</b>'+t;
+if(!/^(ownok|blk)$/.test(a||'')||!/^[a-f0-9]{32}$/.test(d||'')||!s)show('❌','הקישור לא תקין');
+else fetch(C+'?j=1&a='+a+'&d='+d+'&s='+encodeURIComponent(s),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+ if(!j.ok)show('❌','הקישור לא תקין');else if(j.a==='ownok')show('✅','המכשיר סומן כמכשיר שלך.<br>מעכשיו לא יישלחו עליו התראות כניסה.');else show('⛔','המכשיר נחסם.<br>לא ניתן יותר להיכנס ממנו למחשבון.')
+}).catch(()=>show('⚠️','אין חיבור. נסה שוב בעוד רגע.'));
+</script></body></html>
