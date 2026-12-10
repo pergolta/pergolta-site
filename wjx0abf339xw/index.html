@@ -1260,19 +1260,30 @@ async function cloudReq(pages,meta){const r=await fetch(CLOUD,{method:'POST',hea
 async function cloudSt(ts){const r=await fetch(CLOUD+'?a=st&k='+await kOf(PIN)+'&t='+ts.join(','),{cache:'no-store'});const j=await r.json();if(!j.ok)throw 0;return j.res||{}}
 async function cloudPdfGet(id){const r=await fetch(CLOUD+'?k='+await kOf(PIN)+'&f='+encodeURIComponent(id),{cache:'no-store'});const j=await r.json();if(!j.ok||!j.d)throw 0;return new Blob([b64d(j.d)],{type:'application/pdf'})}
 window.addEventListener('online',()=>cloudPut(true));
+// התראות כניסה: כל כניסה ממכשיר שאינו של יהודה, ו-3 קודים שגויים – מייל
+const DEV=(()=>{let d=localStorage.getItem('pg_dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('pg_dev',d)}return d})();
+async function myIp(){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);return (await (await fetch('https://api.ipify.org?format=json',{signal:c.signal})).json()).ip||''}catch(e){return ''}}
+async function evSend(o){const c=new AbortController();setTimeout(()=>c.abort(),12000);const r=await fetch(CLOUD,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({a:'ev',d:DEV,ua:navigator.userAgent,ip:await myIp()},o))});return r.json()}
+async function gate(v){const e=$('pin');e.disabled=true;$('lockE').textContent='מתחבר…';let j=null;try{j=await evSend({e:'ok',k:await kOf(v)})}catch(x){}e.disabled=false;$('lockE').textContent='';
+ if(j&&j.blocked){localStorage.removeItem('pg_own');err('המכשיר הזה נחסם');return false}
+ if(j&&j.ok){if(j.own)localStorage.setItem('pg_own','1');else localStorage.removeItem('pg_own');localStorage.removeItem('pg_bad');return true}
+ if(localStorage.getItem('pg_own')==='1'){localStorage.removeItem('pg_bad');return true}
+ err('אין חיבור לאינטרנט. נסה שוב');return false}
+function badTry(){const n=(+localStorage.getItem('pg_bad')||0)+1;localStorage.setItem('pg_bad',n);if(n%3===0)evSend({e:'bad',n}).then(j=>{if(j&&j.blocked)err('המכשיר הזה נחסם')}).catch(()=>{})}
 $('pin').addEventListener('input',async()=>{
  const e=$('pin');e.value=e.value.replace(/\D/g,'').slice(0,6);if(e.value.length<6)return;const v=e.value;
  if(Date.now()<waitTill){err('יותר מדי ניסיונות. חכה חצי דקה');return}
  if(ST.pin){
-  if(await hp(v)===ST.pin){bad=0;PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();cloudSync()}
+  if(await hp(v)===ST.pin){if(!await gate(v))return;bad=0;PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();cloudSync()}
   else{e.disabled=true;$('lockE').textContent='בודק…';let rm=null;try{rm=await cloudGet(v)}catch(x){}e.disabled=false;$('lockE').textContent='';
-   if(rm){rm.pin=await hp(v);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return} // הקוד שונה במכשיר אחר
-   bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי')}
+   if(rm){if(!await gate(v))return;rm.pin=await hp(v);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return} // הקוד שונה במכשיר אחר
+   badTry();bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי')}
   return}
  if(first===null){e.disabled=true;$('lockE').textContent='בודק גיבוי…';let rm=null,fail=false;
   try{rm=await cloudGet(v)}catch(x){fail=true}e.disabled=false;
-  if(rm){rm.pin=await hp(v);rm.t=Math.max(rm.t||0,1);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return}
+  if(rm){if(!await gate(v))return;rm.pin=await hp(v);rm.t=Math.max(rm.t||0,1);localStorage.setItem('pg_state',JSON.stringify(rm));ss.set('pg_pin',v);ss.set('pg_ok',rm.pin);location.reload();return}
   if(fail){err('אין חיבור לאינטרנט. נסה שוב');return}
+  if(!(ST.quotes&&ST.quotes.length)){badTry();bad++;if(bad>=5){waitTill=Date.now()+30000;bad=0;err('קוד שגוי. נסה שוב בעוד חצי דקה')}else err('קוד שגוי');return} // מכשיר חדש – רק קוד קיים נכנס
   first=v;e.value='';$('lockT').textContent='קוד חדש';$('lockN').textContent='לא נמצא גיבוי עם הקוד הזה. אם זה קוד חדש – הקלד אותו שוב לאישור.';$('lockE').textContent='';setTimeout(()=>e.focus(),50);return}
  if(v!==first){first=null;$('lockT').textContent='הכנס קוד';$('lockN').textContent='';err('הקודים לא תואמים, נסה שוב');return}
  ST.pin=await hp(v);PIN=v;ss.set('pg_pin',v);ss.set('pg_ok',ST.pin);unlock();saveMain('הקוד נשמר והגיבוי פעיל');
