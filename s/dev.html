@@ -3,8 +3,10 @@
 <body><div id="m"><b>⏳</b>מעדכן…</div><script>
 const C='https://script.google.com/macros/s/AKfycbwYUpfcXNlQhApg1wKJGnJ64x232ZEuvN7CTWCG2yeXbxap-ccO2yn7hTK9WH0L88v4CA/exec',[a,d,s]=(location.hash.slice(1)).split('.'),m=document.getElementById('m');
 const show=(i,t)=>m.innerHTML='<b>'+i+'</b>'+t;
-if(!/^(ownok|blk|parok|parrm)$/.test(a||'')||!/^[a-f0-9]{32}$/.test(d||'')||!s)show('❌','הקישור לא תקין');
+const U=/^(uok|ufp|unfp|ublk)$/.test(a||'');
+if(!(U?/^[A-Za-z0-9_-]{4,200}$/.test(d||''):/^(ownok|blk|parok|parrm)$/.test(a||'')&&/^[a-f0-9]{32}$/.test(d||''))||!s)show('❌','הקישור לא תקין');
 else fetch(C+'?j=1&a='+a+'&d='+d+'&s='+encodeURIComponent(s),{cache:'no-store'}).then(r=>r.json()).then(j=>{
- if(!j.ok)show('❌','הקישור לא תקין');else if(j.a==='ownok')show('✅','המכשיר סומן כמכשיר שלך.<br>מעכשיו לא יישלחו עליו התראות כניסה.');else if(j.a==='parok')show('👤','המכשיר אושר כמכשיר השותף.<br>מעכשיו כל כניסה שלו תגיע אליך במייל "השותף נכנס למחשבון פרגולתא", והוא ייכנס בלי להקליד קוד.');else if(j.a==='parrm')show('⛔','הרשאת השותף במכשיר הזה בוטלה והמכשיר נחסם.<br>בכניסה הבאה הנתונים יימחקו ממנו.');else show('⛔','המכשיר נחסם.<br>לא ניתן יותר להיכנס ממנו למחשבון.')
+ const n=String(j.name||'').replace(/[<>&"]/g,'');
+ if(!j.ok)show('❌','הקישור לא תקין או שהמשתמש כבר לא קיים');else if(j.a==='uok')show('✅','<b style="font-size:20px;display:inline">'+n+'</b> אושר/ה להיכנס למחשבון.<br>בכל כניסה שלו/ה תקבל מייל.');else if(j.a==='ufp')show('👆','<b style="font-size:20px;display:inline">'+n+'</b> אושר/ה להיכנס, כולל כניסה בטביעת אצבע.<br>בכל כניסה תקבל מייל.');else if(j.a==='unfp')show('🔒','טביעת האצבע של <b style="font-size:20px;display:inline">'+n+'</b> בוטלה.<br>מעכשיו ייכנס/תיכנס רק עם קוד.');else if(j.a==='ublk')show('⛔','<b style="font-size:20px;display:inline">'+n+'</b> נחסם/ה.<br>לא יוכל/תוכל יותר להיכנס, והנתונים יימחקו מהמכשיר שלו/ה.');else if(j.a==='ownok')show('✅','המכשיר סומן כמכשיר שלך.<br>מעכשיו לא יישלחו עליו התראות כניסה.');else if(j.a==='parok')show('👤','המכשיר אושר כמכשיר השותף.<br>מעכשיו כל כניסה שלו תגיע אליך במייל "השותף נכנס למחשבון פרגולתא", והוא ייכנס בלי להקליד קוד.');else if(j.a==='parrm')show('⛔','הרשאת השותף במכשיר הזה בוטלה והמכשיר נחסם.<br>בכניסה הבאה הנתונים יימחקו ממנו.');else show('⛔','המכשיר נחסם.<br>לא ניתן יותר להיכנס ממנו למחשבון.')
 }).catch(()=>show('⚠️','אין חיבור. נסה שוב בעוד רגע.'));
 </script></body></html>
