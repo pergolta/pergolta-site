@@ -161,6 +161,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 .cutbar{flex:1;display:flex;gap:2px;direction:rtl;min-width:0}.cutbar i{font-style:normal;background:#d9c39a;border-radius:3px;padding:2px 3px;text-align:center;font-size:11px;overflow:hidden;white-space:nowrap;min-width:0}
 .cutbar i.rem{background:#cfe3d2}.cutbar i.scrap{background:#eee;color:#888}.cutk{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:middle}.cutk.rem{background:#cfe3d2}.cutk.scrap{background:#e4e4e4}
 
+.fwm{width:100%;max-width:340px;height:auto;display:block;margin:0 auto;background:#fff;border-radius:10px;border:1px solid #e6e1d4}
+.wpl{margin-top:8px}.wpl>span{font-weight:700;font-size:14px}.wpl .seg button{min-height:38px;padding:4px 8px;font-size:14px}.wpl label{margin-top:6px}
 .wcard{border:1px solid var(--line,#e3e6e1);border-radius:12px;padding:10px;margin-top:12px}.wcard .wh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .wdir{display:flex;gap:8px;margin-top:8px}.wdir button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;border:1px solid var(--line,#cfd5cd);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
 .wdir button.on{border-color:#c6a04e;background:#fbf3df;font-weight:700}.wdir svg{width:34px;height:26px}
@@ -184,6 +186,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 #fdCom .btns{position:sticky;bottom:-12px;background:var(--bg,#f5f2ea);padding:8px 0 10px;margin:0}
 @media(max-width:700px){.fd{padding:0;place-items:stretch}.fdin{border-radius:0;max-height:none;height:100%;padding:10px}}
 .fdsum{font-weight:700;color:#2f6a3f;margin:6px 0 0;font-size:15px}
+#v-settings>.savebar,#v-settings>p{grid-column:1/-1}
+.savebar{position:sticky;bottom:0;z-index:5;background:var(--bg,#f5f2ea);padding:10px 0;margin-top:6px}.savebar .btns{margin:0}.savebar .btn{width:100%}
 .fdh{display:flex;justify-content:space-between;align-items:center;font-size:18px}
 .fdc{background:#fff;border:1px solid #d8d3c4;border-radius:12px;touch-action:none}.fdc svg{width:100%;height:min(52vh,420px);display:block;touch-action:none}
 .fde{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #e6e1d4;font-size:14px}.fde input[type=number]{width:100%;padding:6px}.fde.hl{background:#fbf3df}
@@ -251,7 +255,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    </div>
   </div>
   <div class="inputs">
-   <div class="card list"><h2>פרטי הלקוח</h2>
+   <div class="card list"><h2>1 · פרטי הלקוח</h2>
     <div class="row">
      <label>שם הלקוח<input id="cName" autocomplete="off"></label>
      <label>טלפון<input id="cPhone" type="tel" inputmode="tel" autocomplete="off"></label>
@@ -263,20 +267,22 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <label>מועד ביצוע משוער<input id="EXEC" autocomplete="off" placeholder="למשל: תוך 3 שבועות"></label>
     </div>
    </div>
-   <div class="card list"><h2>מידות</h2>
-    <div class="row">
+   <div class="card list"><h2>2 · צורה ומידות</h2>
+    <label>סוג הפרגולה</label>
+    <div class="seg" id="mount"><button data-m="wall">צמודה לקיר</button><button data-m="free">עומדת חופשית</button></div>
+    <div class="row" style="margin-top:12px">
      <label>אורך – לאורך הקיר (מ')<input id="L" type="number" inputmode="decimal" step="0.1" min="0"></label>
      <label>עומק – יציאה מהקיר (מ')<input id="D" type="number" inputmode="decimal" step="0.1" min="0"></label>
      <label>גובה עמוד (מ')<input id="H" type="number" inputmode="decimal" step="0.1" min="0"></label>
     </div>
-    <label style="margin-top:12px">סוג הפרגולה</label>
-    <div class="seg" id="mount"><button data-m="wall">צמודה לקיר</button><button data-m="free">עומדת חופשית</button></div>
-    <label style="margin-top:12px">מה מניחים למעלה</label>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" id="freeBtn">✏️ צורה מיוחדת (ר, ח, T, פינה משופעת…)</button></div>
+    <div id="freeChip" class="wcard" hidden><div class="wh"><span id="freeTxt"></span><span><button class="btn ghost" id="freeEdit" style="padding:4px 10px">ערוך צורה</button> <button class="btn ghost" id="freeOff" style="padding:4px 10px">חזור למלבן</button></span></div><p class="note" style="margin:6px 0 0">בצורה מיוחדת: המידות, הקירות והעמודים נקבעים לפי הצורה. קירות הצללה – בכפתור "+ קיר הצללה מעץ" למטה, ובוחרים על איזו צלע.</p></div>
+   </div>
+   <div class="card list"><h2>3 · מבנה וגג</h2>
+    <label>מה מניחים למעלה</label>
     <div class="seg" id="top"><button data-t="slats">שלבי הצללה</button><button data-t="purl">קורות אורך לסנטף</button></div>
     <label style="margin-top:12px">איפה שמים עמודים</label>
     <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
-    <label style="margin-top:12px">צבע העץ<select id="COL"><option value="none">ללא צבע – עץ טבעי</option><option value="clear">לכה שקופה</option><option value="walnut">אגוז</option><option value="teak">טיק</option><option value="mahogany">מהגוני</option><option value="anthracite">אנתרציט</option><option value="white">לבן</option></select></label>
-    <p class="note own" id="colNote"></p>
     <p class="note" id="pmNote" hidden>כל מסגרת באמצע עומדת על 2 עמודים בקצוות בלבד, והקורה שלה מחזיקה את כל האורך. המחשבון לא בודק חוזק – וודא שהחתך מתאים.</p>
     <div class="row" style="margin-top:12px">
      <label>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
@@ -285,25 +291,32 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <label id="lblPS" hidden>מרווח בין קורות אורך (ס"מ)<input id="PS" type="number" inputmode="decimal" step="5" min="20"></label>
      <label>בליטה מעבר לקורות (ס"מ)<input id="O" type="number" inputmode="decimal" step="5" min="0"></label>
     </div>
-    <div class="btns" style="margin-top:12px"><button class="btn ghost" id="freeBtn">✏️ צורה מיוחדת (ר, ח, T, פינה משופעת…)</button></div>
-    <div id="freeChip" class="wcard" hidden><div class="wh"><span id="freeTxt"></span><span><button class="btn ghost" id="freeEdit" style="padding:4px 10px">ערוך צורה</button> <button class="btn ghost" id="freeOff" style="padding:4px 10px">חזור למלבן</button></span></div><p class="note" style="margin:6px 0 0">בצורה חופשית: המידות, הקירות והעמודים נקבעים לפי השרטוט. קירות הצללה זמינים כרגע רק בפרגולה מלבנית.</p></div>
+   </div>
+   <div class="card list"><h2>4 · קירות הצללה</h2>
+    <p class="note" id="wallsHint" style="margin:0">קיר עץ עם שלבי הצללה, תלוי מתחת לקורה. אפשר כמה קירות – בוחרים צד, רוחב, גובה ואיפה בדיוק.</p>
     <div id="wallsBox"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" id="wallAdd">+ קיר הצללה מעץ</button></div>
    </div>
-   <div class="card list"><h2>מחיר</h2>
+   <div class="card list"><h2>5 · צבע, כיסוי ותאורה</h2>
+    <label>צבע העץ<select id="COL"><option value="none">ללא צבע – עץ טבעי</option><option value="clear">לכה שקופה</option><option value="walnut">אגוז</option><option value="teak">טיק</option><option value="mahogany">מהגוני</option><option value="anthracite">אנתרציט</option><option value="white">לבן</option></select></label>
+    <p class="note own" id="colNote"></p>
+    <div class="row" style="margin-top:10px">
+     <label>כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
+     <label>מחיר כיסוי למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
+     <label>תאורה – מחיר (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0"></label>
+     <label>אורך פסי לד (מ')<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
+    </div>
+   </div>
+   <div class="card list"><h2>6 · מחיר</h2>
     <label>חבילה</label>
     <div class="seg" id="pkgs"></div>
     <div class="row" style="margin-top:12px">
      <label>מחיר למ"ר (₪)<input id="PPM" type="number" inputmode="decimal" step="10" min="0"></label>
-     <label>כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
-     <label>מחיר כיסוי למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
      <label>מספר תושבות<input id="TB" type="number" inputmode="numeric" step="1" min="0"></label>
      <label>מחיר לתושבת (₪)<input id="TBP" type="number" inputmode="decimal" step="10" min="0"></label>
      <p class="note" id="tbNote"></p>
     </div>
     <div class="row" style="margin-top:10px">
-     <label>תאורה – מחיר (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0"></label>
-     <label>אורך פסי לד (מ')<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
      <label>משלוח (₪)<input id="SHIP" type="number" inputmode="decimal" step="50" min="0"></label>
      <label>תוספות אחרות (₪)<input id="EXTRA" type="number" inputmode="decimal" step="50" min="0"></label>
      <label>הנחה (₪)<input id="DISC" type="number" inputmode="decimal" step="50" min="0"></label>
@@ -311,6 +324,14 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <label style="margin-top:10px">הערה להצעה (לא חובה)<input id="NOTE" autocomplete="off"></label>
    </div>
    <div class="lower">
+    <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
+     <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
+     <p class="note" id="planNote"></p>
+    </div>
+    <div class="card" id="secCard" hidden><h2>חתך צד – הצללה שקועה</h2>
+     <div class="fig"><svg id="secSvg" role="img" aria-label="חתך צד"></svg></div>
+     <p class="note" id="secNote"></p>
+    </div>
     <details class="card own" id="engCard"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">בדיקה הנדסית</h2> <span id="engBadge" class="note"></span></summary>
      <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
@@ -318,24 +339,16 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
      <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
     </details>
-    <div class="card" id="secCard" hidden><h2>חתך צד – הצללה שקועה</h2>
-     <div class="fig"><svg id="secSvg" role="img" aria-label="חתך צד"></svg></div>
-     <p class="note" id="secNote"></p>
-    </div>
-    <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
-     <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
-     <p class="note" id="planNote"></p>
-    </div>
     <div class="card own" id="bomCard" style="grid-column:1/-1"><h2>רשימת חומרים לספק</h2>
      <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>חתיכות</th><th></th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <h2 style="margin-top:14px;font-size:16px">הזמנה לספק</h2>
      <div class="scroll"><table class="stack" id="ordT"><thead><tr><th>חתך</th><th>אורך קורה</th><th>כמות</th><th class="n">מחיר לקורה</th><th class="n">סה"כ</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">תוכנית חיתוכים</summary><div id="cutBox"></div></details>
-     <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← חומרי עץ.</p>
+     <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← עלות לנו – חומרי עץ.</p>
      <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
     </div>
    </div>
-   <div class="card"><h2>שליחה ושמירה</h2>
+   <div class="card"><h2>7 · שליחה ושמירה</h2>
     <div class="btns">
      <button class="btn" id="mkPdf">הצעת מחיר PDF</button>
      <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
@@ -354,8 +367,20 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 </section>
 
 <section class="view" id="v-settings">
- <div class="card list" id="usersCard" hidden><h2>משתמשים והרשאות</h2><p class="note">רק אתה רואה את זה. כל כניסה של מישהו שאינו אתה נשלחת אליך במייל.</p><div id="usersBox"></div><h2 style="margin-top:14px;font-size:16px">מכשירים עם טביעת אצבע</h2><div id="credsBox"></div></div>
- <div class="card list"><h2>חומרי עץ – מחירי ספק ואורכים</h2>
+ <p class="note sstep" style="margin:0 0 4px">ההגדרות מסודרות לפי הסדר: קודם מה שהלקוח משלם, אחר כך כמה זה עולה לנו, ובסוף ברירות מחדל ואבטחה. בסוף – "שמור הגדרות".</p>
+ <div class="card list"><h2>1 · מחירים ללקוח</h2>
+  <h2 style="font-size:16px;margin-top:4px">חבילות – מחיר למ"ר פרגולה</h2>
+  <div class="row" id="pkgSet"></div>
+  <h2 style="margin-top:14px;font-size:16px">תוספות – מחיר ללקוח</h2>
+  <div class="row">
+   <label>קיר הצללה מעץ – למ"ר קיר (₪)<input id="sWallPPM" type="number" inputmode="decimal"></label>
+   <label>ברזנט (₪)<input id="sTarp" type="number" inputmode="decimal"></label>
+   <label>סנטף רגיל (₪)<input id="sSantaf" type="number" inputmode="decimal"></label>
+   <label>סנטף BH (₪)<input id="sSantafBH" type="number" inputmode="decimal"></label>
+   <label>משלוח – מחיר ברירת מחדל ללקוח (₪)<input id="sShip" type="number" inputmode="decimal"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>2 · עלות לנו – חומרי עץ</h2>
   <div class="scroll"><table class="stack" id="catT"><thead><tr><th>חתך (ס"מ)</th><th>שימוש</th><th>מחיר למטר רץ (₪)</th><th>אורכים אצל הספק (מ')</th><th>זמין</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="catAdd">+ הוספת חתך</button><label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="catAll" style="width:auto;min-height:0"> הצג גם חתכים לא זמינים</label></div>
   <p class="note">זה המקום היחיד שבו מוגדרים חתכים, מחירים ואורכים – כל החישובים, השרטוט, ההזמנה לספק ותוכנית החיתוכים מתעדכנים מכאן. אורכים: כמה אורכים מופרדים בפסיק, למשל 3, 4, 5, 6.</p>
@@ -367,20 +392,61 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    <label>מרווח בין המגרעות (ס"מ)<input id="bPitch" type="number" inputmode="decimal" step="0.1"></label>
   </div>
   <p class="note" id="bNote"></p>
-  <h2 style="margin-top:14px;font-size:16px">חתך ברירת מחדל לכל רכיב</h2>
-  <div class="scroll"><table class="stack" id="matT"><thead><tr><th>רכיב</th><th>חתך</th></tr></thead><tbody></tbody></table></div>
-  <p class="note">משמש כשהבחירה האוטומטית של חתכים כבויה (פרופיל הנדסי).</p>
-  <div class="row" style="margin-top:12px">
+  <h2 style="margin-top:14px;font-size:16px">חיתוך</h2>
+  <div class="row">
    <label>עובי להב המסור (מ"מ)<input id="sKerf" type="number" inputmode="decimal" step="0.5"></label>
    <label>שארית שמישה – מאורך (ס"מ)<input id="sMinRem" type="number" inputmode="decimal"></label>
-  </div>
-  <div class="row" style="margin-top:12px">
    <label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label>
-   <label>ברגים ופרזול – לכל מ"ר (₪)<input id="sHw" type="number" inputmode="decimal"></label>
+  </div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">חתך ברירת מחדל לכל רכיב (מתקדם)</summary>
+  <div class="scroll"><table class="stack" id="matT"><thead><tr><th>רכיב</th><th>חתך</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">משמש כשהבחירה האוטומטית של חתכים כבויה (פרופיל הנדסי).</p></details>
+ </div>
+ <div class="card list"><h2>3 · עלות לנו – תושבות ופרזול</h2>
+  <p class="note" style="margin:0 0 10px">הכמויות מחושבות אוטומטית: לעמודים – תושבת לכל עמוד · לקורות מסגרת – תושבת על ראש כל עמוד · לקורת קיר – תושבת לקיר לפי המרווח · לקורות רוחב – תושבת בכל מקום שקורת רוחב יושבת על קורת מסגרת או קורת קיר.</p>
+  <div class="row">
    <label>תושבת לעמוד – מחיר לתושבת אחת (₪)<input id="sPlate" type="number" inputmode="decimal"></label>
+   <label>תושבת לקורות מסגרת (₪)<input id="brFrame" type="number" inputmode="decimal"></label>
+   <label>תושבת לקורת קיר (₪)<input id="brWall" type="number" inputmode="decimal"></label>
+   <label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label>
+   <label>תושבת לקורות רוחב (₪)<input id="brRaf" type="number" inputmode="decimal"></label>
+   <label>ברגים ופרזול – לכל מ"ר (₪)<input id="sHw" type="number" inputmode="decimal"></label>
   </div>
  </div>
- <details class="card list" id="engSet"><summary style="cursor:pointer"><h2 style="display:inline">פרופיל הנדסי (מתקדם)</h2></summary>
+ <div class="card list"><h2>4 · צבע – עלות ומחיר</h2>
+  <p class="note" style="margin:0 0 10px">המחשבון מחשב לבד את שטח כל הקרשים ומכפיל. "ללקוח" 0 = כלול במחיר למ"ר. "ללא צבע" = 0.</p>
+  <div id="colSet"></div>
+  <div class="row" style="margin-top:10px"><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
+ </div>
+ <div class="card list"><h2>5 · עלות לנו – כיסוי, תאורה והובלה</h2>
+  <p class="note" style="margin:0 0 10px">העלויות האלה נכנסות לעלות החומרים ולחישוב הרווח. הלקוח לא רואה אותן.</p>
+  <div class="row">
+   <label>ברזנט – עלות למ"ר (₪)<input id="cTarp" type="number" inputmode="decimal"></label>
+   <label>סנטף רגיל – עלות למ"ר (₪)<input id="cSantaf" type="number" inputmode="decimal"></label>
+   <label>סנטף BH – עלות למ"ר (₪)<input id="cSantafBH" type="number" inputmode="decimal"></label>
+  </div>
+  <div class="row" style="margin-top:10px"><label>פס לד – עלות למטר (₪)<input id="cLedM" type="number" inputmode="decimal"></label><label>תאורה – עלות קבועה לפרגולה (₪)<input id="cLedFix" type="number" inputmode="decimal"></label><label>משלוח / הובלה – עלות לנו (₪)<input id="sShipCost" type="number" inputmode="decimal"></label></div>
+  <p class="note">עלות קבועה = שנאי, כבלים וחיבורים. נספרת רק כשיש תאורה בהצעה.</p>
+ </div>
+ <div class="card list"><h2>6 · פרטי העסק בהצעה</h2>
+  <div class="row">
+   <label>שם העוסק (להצעה הרשמית)<input id="sOsekName"></label>
+   <label>מספר עוסק מורשה<input id="sOsek" inputmode="numeric"></label>
+   <label>מע"מ (%)<input id="sVat" type="number" inputmode="decimal"></label>
+   <label>תנאי תשלום ברירת מחדל<input id="sPay"></label>
+   <label>תוקף הצעה ברירת מחדל (ימים)<input id="sValid" type="number" inputmode="numeric"></label>
+  </div>
+ </div>
+ <div class="card list"><h2>7 · ברירות מחדל להצעה חדשה</h2>
+  <div class="row">
+   <label>גובה עמוד (מ')<input id="dH" type="number" inputmode="decimal" step="0.1"></label>
+   <label>מרחק מקס' בין עמודים (מ')<input id="dS" type="number" inputmode="decimal" step="0.1"></label>
+   <label>מרווח בין קורות רוחב (ס"מ)<input id="dRS" type="number" inputmode="decimal"></label>
+   <label>מרווח בין שלבים (ס"מ)<input id="dG" type="number" inputmode="decimal" step="0.5"></label>
+   <label>בליטה (ס"מ)<input id="dO" type="number" inputmode="decimal"></label>
+  </div>
+ </div>
+ <details class="card list" id="engSet"><summary style="cursor:pointer"><h2 style="display:inline">8 · פרופיל הנדסי (מתקדם)</h2></summary>
   <div class="row" style="margin-top:10px">
    <label>בחירת חתכים אוטומטית<select id="eOn"><option value="1">פעיל</option><option value="0">כבוי – לפי החתכים בטבלת החומרים</option></select></label>
    <label>דרגת חוזק עץ גושני<select id="eGrade"><option>C16</option><option>C18</option><option>C24</option></select></label>
@@ -394,57 +460,10 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
   <ul class="note" id="engSrc" style="padding-inline-start:18px;margin:0"></ul>
   <p class="note">הנחות: סוג שירות 3 (חוץ); קורות על שני תמכים עם שלוחה; עמודים מקובעים בראשם (Lef=H); שקיעה מיידית L/300, סופית L/250, שלוחה L/150; עומס נקודתי 1 ק"נ על קורות (לא על שלבי הצללה – אינם מיועדים לדריכה). חיבורים, עיגון, יסודות ויציבות רוחבית – לתכנון מהנדס.</p>
  </details>
- <div class="card list"><h2>חבילות ומחירים ללקוח (למ"ר)</h2>
-  <div class="row" id="pkgSet"></div>
-  <div class="row" style="margin-top:10px"><label>משלוח – מחיר ברירת מחדל ללקוח (₪)<input id="sShip" type="number" inputmode="decimal"></label><label>משלוח / הובלה – עלות לנו (₪)<input id="sShipCost" type="number" inputmode="decimal"></label><label>שם העוסק (להצעה הרשמית)<input id="sOsekName"></label><label>מספר עוסק מורשה<input id="sOsek" inputmode="numeric"></label><label>תנאי תשלום ברירת מחדל<input id="sPay"></label><label>תוקף הצעה ברירת מחדל (ימים)<input id="sValid" type="number" inputmode="numeric"></label><label>מע"מ (%)<input id="sVat" type="number" inputmode="decimal"></label></div>
-  <h2 style="margin-top:16px">כיסוי לחורף (למ"ר)</h2>
-  <div class="row">
-   <label>ברזנט (₪)<input id="sTarp" type="number" inputmode="decimal"></label>
-   <label>קיר הצללה מעץ – למ"ר קיר (₪)<input id="sWallPPM" type="number" inputmode="decimal"></label>
-   <label>סנטף רגיל (₪)<input id="sSantaf" type="number" inputmode="decimal"></label>
-   <label>סנטף BH (₪)<input id="sSantafBH" type="number" inputmode="decimal"></label>
-  </div>
- </div>
- <div class="card list"><h2>תושבות – עלות לנו ליחידה</h2>
-  <p class="note" style="margin:0 0 10px">הכמויות מחושבות אוטומטית: לעמודים – תושבת לכל עמוד · לקורות מסגרת – תושבת על ראש כל עמוד · לקורת קיר – תושבת לקיר לפי המרווח · לקורות רוחב – תושבת בכל מקום שקורת רוחב יושבת על קורת מסגרת או קורת קיר.</p>
-  <div class="row">
-   <label>תושבת לקורות מסגרת (₪)<input id="brFrame" type="number" inputmode="decimal"></label>
-   <label>תושבת לקורת קיר (₪)<input id="brWall" type="number" inputmode="decimal"></label>
-   <label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label>
-   <label>תושבת לקורות רוחב (₪)<input id="brRaf" type="number" inputmode="decimal"></label>
-  </div>
- </div>
- <div class="card list"><h2>צבע – מחיר למ"ר עץ</h2>
-  <p class="note" style="margin:0 0 10px">המחשבון מחשב לבד את שטח כל הקרשים ומכפיל. "ללקוח" 0 = כלול במחיר למ"ר. "ללא צבע" = 0.</p>
-  <div id="colSet"></div>
-  <div class="row" style="margin-top:10px"><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
-
- </div>
- <div class="card list"><h2>כמה זה עולה לנו – כיסוי ותאורה</h2>
-  <p class="note" style="margin:0 0 10px">העלויות האלה נכנסות לעלות החומרים ולחישוב הרווח. הלקוח לא רואה אותן.</p>
-  <div class="row">
-   <label>ברזנט – עלות למ"ר (₪)<input id="cTarp" type="number" inputmode="decimal"></label>
-   <label>סנטף רגיל – עלות למ"ר (₪)<input id="cSantaf" type="number" inputmode="decimal"></label>
-   <label>סנטף BH – עלות למ"ר (₪)<input id="cSantafBH" type="number" inputmode="decimal"></label>
-  </div>
-  <div class="row" style="margin-top:10px">
-   <label>פס לד – עלות למטר (₪)<input id="cLedM" type="number" inputmode="decimal"></label>
-   <label>תאורה – עלות קבועה לפרגולה (₪)<input id="cLedFix" type="number" inputmode="decimal"></label>
-  </div>
-  <p class="note">עלות קבועה = שנאי, כבלים וחיבורים. נספרת רק כשיש תאורה בהצעה.</p>
- </div>
- <div class="card list"><h2>ברירות מחדל להצעה חדשה</h2>
-  <div class="row">
-   <label>מרחק מקס' בין עמודים (מ')<input id="dS" type="number" inputmode="decimal" step="0.1"></label>
-   <label>מרווח בין קורות רוחב (ס"מ)<input id="dRS" type="number" inputmode="decimal"></label>
-   <label>מרווח בין שלבים (ס"מ)<input id="dG" type="number" inputmode="decimal" step="0.5"></label>
-   <label>בליטה (ס"מ)<input id="dO" type="number" inputmode="decimal"></label>
-   <label>גובה עמוד (מ')<input id="dH" type="number" inputmode="decimal" step="0.1"></label>
-  </div>
- </div>
- <div class="card list"><h2>קוד כניסה</h2><p class="note" style="margin:0 0 10px">קוד של 6 ספרות שנדרש בכל פתיחה של המחשבון. כל ההצעות וההגדרות מגובות בגוגל דרייב של פרגולתא, מוצפנות בקוד הזה.</p><div class="btns"><button class="btn ghost" id="chPin">שנה קוד</button></div></div>
+ <div class="card list" id="usersCard" hidden><h2>9 · משתמשים והרשאות</h2><p class="note">רק אתה רואה את זה. כל כניסה של מישהו שאינו אתה נשלחת אליך במייל.</p><div id="usersBox"></div><h2 style="margin-top:14px;font-size:16px">מכשירים עם טביעת אצבע</h2><div id="credsBox"></div></div>
+ <div class="card list" id="secCardSet"><h2>10 · קוד כניסה</h2><p class="note" style="margin:0 0 10px">קוד של 6 ספרות שנדרש בכל פתיחה של המחשבון. כל ההצעות וההגדרות מגובות בגוגל דרייב של פרגולתא, מוצפנות בקוד הזה.</p><div class="btns"><button class="btn ghost" id="chPin">שנה קוד</button></div></div>
  <div class="card list"><h2>גיבוי</h2><p class="note" id="bkSt" style="margin:0 0 10px">…</p><div class="btns"><button class="btn ghost" id="bkNow">גבה עכשיו</button></div></div>
- <div class="btns"><button class="btn" id="saveSet">שמור הגדרות</button></div>
+ <div class="savebar"><div class="btns"><button class="btn" id="saveSet">שמור הגדרות</button></div></div>
  <p class="note">מחירי החומרים שמופיעים כרגע הם לדוגמה בלבד – עדכן אותם לפי המחירון של הספק שלך.</p>
 </section>
 </main>
@@ -541,6 +560,7 @@ const dimsOf=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?[
 const ROLE_CAT={post:'post',beam:'beam',wall:'beam',raf:'beam',purl:'beam',slat:'slat',wfr:'beam'};
 const catLens=c=>{const a=(Array.isArray(c.lens)?c.lens:[c.len]).map(num).filter(x=>x>0);return a.length?[...new Set(a)].sort((x,y)=>x-y):[4.8]};
 const catMax=c=>Math.max(...catLens(c));
+function wallSlat(){const c=(S.cat||[]).filter(x=>x.r==='slat'&&x.avail!==false&&num(x.p)>0).sort((a,b)=>num(a.p)-num(b.p))[0];return c||catFind(S.mats.slat.sec)} // שלב לקיר הצללה: 2×4 (הזול שבקטלוג), באלכסון בסרגל משונן
 function catFind(sec){const d=dimsOf(sec);if(!d)return null;const k=[d[0],d[1]].sort((x,y)=>x-y);
  return S.cat.find(c=>{const cd=[c.b/10,c.h/10].sort((x,y)=>x-y);return Math.abs(cd[0]-k[0])<.01&&Math.abs(cd[1]-k[1])<.01&&c.t!=='glulam'&&c.r!=='batten'})||null}
 function normCat(){
@@ -612,10 +632,24 @@ function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').chec
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
 const WPOS={front:'חזית',back:'גב',left:'צד שמאל',right:'צד ימין'},WI={h:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="4" y1="5" x2="30" y2="5" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="9" x2="30" y2="9" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="13" x2="30" y2="13" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="17" x2="30" y2="17" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="21" x2="30" y2="21" stroke="#c6a04e" stroke-width="2"/></svg>',v:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="5" y1="4" x2="5" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="9" y1="4" x2="9" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="13" y1="4" x2="13" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="17" y1="4" x2="17" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="21" y1="4" x2="21" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="25" y1="4" x2="25" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#c6a04e" stroke-width="2"/></svg>'};
 function wallDef(p){const L=num($('L').value),D=num($('D').value),H=num($('H').value)||2.7;return{pos:p,w:p==='left'||p==='right'?D:L,h:H,dir:'h'}}
-function drawWalls(){const b=$('wallsBox');if(!b)return;
- b.innerHTML=walls.map((w,k)=>`<div class="wcard" data-w="${k}"><div class="wh"><span>קיר הצללה ${walls.length>1?k+1:''}</span><button class="btn ghost" data-wx="${k}" style="padding:4px 10px">הסר</button></div>
- <div class="row" style="margin-top:6px"><label>מיקום<select data-wf="pos">${Object.entries(WPOS).filter(([p])=>!(p==='back'&&mount==='wall')).map(([p,n])=>`<option value="${p}" ${w.pos===p?'selected':''}>${n}</option>`).join('')}</select></label>
+function curWalls(){if(freeOn&&shape){if(!shape.walls)shape.walls=[];return shape.walls}return walls}
+function fwMini(k){const E=fwEdges(shape),P=shape.pts,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx||1,h=Math.max(...ys)-my||1,sc=Math.min(240/w,120/h),ox=(300-w*sc)/2,oy=(160-h*sc)/2,X=p=>[ox+(p[0]-mx)*sc,oy+(p[1]-my)*sc],sg=G2.area(P)>=0?1:-1;
+ let o=`<svg viewBox="0 0 300 160" class="fwm"><polygon points="${P.map(p=>X(p).join(',')).join(' ')}" fill="#e9d9b5" fill-opacity=".6"/>`;
+ const cw=curWalls().find(z=>z.e===k);E.forEach(e=>{const a=X(e.p),b=X(e.q),on=e.k===k,c=e.house?'#9a9c9d':on?'#e2cf9f':'#6b3f1f';o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${on?9:e.house?8:4}" stroke-linecap="round"/>`;
+  if(!e.house){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,cx=(a[0]+b[0])/2+sg*dy/L*15,cy=(a[1]+b[1])/2-sg*dx/L*15;o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="26" data-we="${e.k}" style="cursor:pointer"/><g data-we="${e.k}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="11" fill="${on?'#c6a04e':'#0f2c20'}"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${on?'#0f2c20':'#fff'}">${e.k+1}</text></g>`}});
+ const e=E[k];if(e&&cw){const ww=Math.min(num(cw.w),e.L),t0=.5+wallSh(cw,e.L)/e.L-ww/e.L/2,t1=t0+ww/e.L,a=X(e.p),b=X(e.q),at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],A=at(t0),B=at(t1);o+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#c6a04e" stroke-width="10" stroke-linecap="butt" style="pointer-events:none"/>`;
+  if(num(cw.w)<e.L-.01){const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-sg*(b[1]-a[1])/L*16,ny=sg*(b[0]-a[0])/L*16;[[a,'א׳'],[b,'ב׳']].forEach(([p,t])=>o+=`<text x="${p[0]+nx}" y="${p[1]+ny+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#b4561e" style="pointer-events:none">${t}</text>`)}}
+ return o+'</svg>'}
+function drawWalls(){const b=$('wallsBox');if(!b)return;const fr=freeOn&&shape,WL=curWalls();
+ if(fr){const E=fwEdges(shape);shape.walls=WL.filter(w=>E[w.e]&&!E[w.e].house)}
+ const L2=curWalls();
+ b.innerHTML=L2.map((w,k)=>`<div class="wcard" data-w="${k}"><div class="wh"><span>קיר הצללה ${L2.length>1?k+1:''}</span><button class="btn ghost" data-wx="${k}" style="padding:4px 10px">הסר</button></div>
+ ${fr?`<p class="note" style="margin:6px 0 2px">על איזו צלע? לוחצים על הצלע בציור (או על המספר שלה):</p>${fwMini(w.e)}`:''}
+ <div class="row" style="margin-top:6px">${fr?`<label>צלע<select data-wf="e">${fwEdges(shape).filter(e=>!e.house).map(e=>`<option value="${e.k}" ${w.e===e.k?'selected':''}>צלע ${e.k+1} · ${m2(e.L)} מ'</option>`).join('')}</select></label>`:`<label>מיקום<select data-wf="pos">${Object.entries(WPOS).filter(([p])=>!(p==='back'&&mount==='wall')).map(([p,n])=>`<option value="${p}" ${w.pos===p?'selected':''}>${n}</option>`).join('')}</select></label>`}
  <label>רוחב הקיר (מ')<input data-wf="w" type="number" inputmode="decimal" step="0.1" value="${w.w}"></label><label>גובה הקיר (מ')<input data-wf="h" type="number" inputmode="decimal" step="0.1" value="${w.h}"></label></div>
+ ${(()=>{const SL=fr?(fwEdges(shape)[w.e]||{L:0}).L:(w.pos==='left'||w.pos==='right'?num($('D').value):num($('L').value));if(!(num(w.w)<SL-.01))return`<p class="note" style="margin:6px 0 0">הקיר לכל אורך ה${fr?'צלע':'צד'}. כדי למקם אותו במקום מסוים – הקטינו את הרוחב.</p>`;
+  const nm=fr?['צמוד לפינה א׳','באמצע','צמוד לפינה ב׳']:(w.pos==='left'||w.pos==='right')?['צמוד לגב','באמצע','צמוד לחזית']:['צמוד לשמאל','באמצע','צמוד לימין'],al=w.al||'c';
+  return`<div class="wpl"><span>איפה לאורך ה${fr?'צלע':'צד'}?</span><div class="seg">${['s','c','e'].map((k,j)=>`<button data-wal="${k}" class="${al===k?'on':''}">${nm[j]}</button>`).join('')}</div>${al!=='c'?`<label>מרחק מה${fr?'פינה':nm[al==='s'?0:2].replace('צמוד ל','')} (מ')<input data-wf="off" type="number" inputmode="decimal" step="0.1" min="0" value="${num(w.off)||0}"></label>`:''}</div>`})()}
  <div class="wdir"><button data-wd="h" class="${w.dir==='h'?'on':''}">${WI.h}<span>אופקי – מצד לצד</span></button><button data-wd="v" class="${w.dir==='v'?'on':''}">${WI.v}<span>אנכי – מלמעלה למטה</span></button></div></div>`).join('')}
 
 /* ---- עורך השרטוט החופשי ---- */
@@ -786,11 +820,11 @@ $('fdOk').onclick=()=>{let o;
  else{const r=feP();if(!r.P){$('fdErr').textContent=r.err||'הצורה לא שלמה';return}const P=r.P,n=P.length;
   o={pts:P.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),lens:P.map((p,k)=>Math.round(G2.len(p,P[(k+1)%n])*100)/100),wall:Array.from({length:n},(_,k)=>!!FE.wall[k]),mode:FE.tab};
   if(FE.tab==='tpl')o.tpl={id:FE.t.id,v:Object.assign({},FE.v),fx:FE.fx,rot:FE.rot};else o.steps=FE.steps.map(s=>Object.assign({},s))}
- o.rot=$('fdRot').checked;shape=o;freeOn=true;$('fd').hidden=true;freeUI();render();toast('הצורה הוחלה – החישוב לפי הצורה')};
+ o.rot=$('fdRot').checked;if(shape&&shape.walls){const n=o.pts.length;o.walls=shape.walls.filter(w=>w.e<n&&!o.wall[w.e]).map(w=>Object.assign({},w,{w:Math.min(w.w,o.lens[w.e]||w.w)}))}shape=o;freeOn=true;$('fd').hidden=true;freeUI();render();toast('הצורה הוחלה – החישוב לפי הצורה')};
 $('freeBtn').onclick=fdOpen;$('freeEdit').onclick=fdOpen;
 $('freeOff').onclick=()=>{freeOn=false;freeUI();render()};
 function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').hidden=!!on;
- ['L','D'].forEach(k=>$(k).closest('label').hidden=!!on);$('mount').hidden=!!on;$('mount').previousElementSibling.hidden=!!on;$('wallsBox').hidden=!!on;$('wallAdd').hidden=!!on;
+ ['L','D'].forEach(k=>$(k).closest('label').hidden=!!on);$('mount').hidden=!!on;$('mount').previousElementSibling.hidden=!!on;drawWalls();
  if(on)$('freeTxt').textContent=`✏️ צורה בהתאמה אישית · ${shape.pts.length} צלעות · ${m2(Math.round(Math.abs(G2.area(shape.pts))*100)/100)} מ"ר`}
 
 function drawSeg(){
@@ -862,6 +896,19 @@ const G2={
   if(!G2.simple(P))return{err:'הצורה חותכת את עצמה – בדוק את המידות או השרטוט'};if(Math.abs(G2.area(P))<.5)return{err:'השטח קטן מדי'};
   return{P,L,solved:U}}
 };
+
+function wallSh(w,L){const ww=Math.min(num(w.w),L),off=Math.max(0,Math.min(num(w.off)||0,L-ww));return w.al==='s'?-L/2+off+ww/2:w.al==='e'?L/2-off-ww/2:0} // הזזת מרכז הקיר ממרכז הצד
+function wallItems(i,it,r,list,nm){r.walls=[];const bat=batOf(),rsW=Math.max(num(i.RS),15)/100;
+ list.forEach(w=>{const ww=Math.max(0,num(w.w)),hh=Math.max(0,num(w.h));if(!(ww>.2&&hh>.2))return;const name=nm(w),tag=` – קיר ${name}`,hor=w.dir!=='v',wi=r.walls.length;
+  const span=hor?ww:hh,cross=hor?hh:ww,nSup=Math.max(2,Math.ceil(span/rsW-1e-9)+1); // תמיכות לשלבים: מרווח לא גדול ממרווח קורות הרוחב בגג
+  const W={pos:w.pos,name,w:ww,h:hh,dir:hor?'h':'v',nSup,span,cross,area:ww*hh};if(w.a)Object.assign(W,{a:w.a,b:w.b});W.sft=w.sft||0;W.al=w.al||'c';r.walls.push(W);
+  it.push({k:'wfr',label:'מסגרת קיר הצללה'+tag,n:2,len:ww,wall:wi},{k:'wfr',label:'מסגרת קיר הצללה (צדדים)'+tag,n:2,len:hh,wall:wi},
+   {k:'wfr',label:`תמיכות ${hor?'אנכיות':'אופקיות'}`+tag,n:Math.max(0,nSup-2),len:cross,wall:wi},
+   {k:'bat',cat:bat.buy,label:`סרגל משונן ${hor?'אנכי':'אופקי'}`+tag,n:nSup,len:cross,wall:wi},
+   {k:'slat',label:`שלבי הצללה ${hor?'אופקיים':'אנכיים'}`+tag,n:0,len:span,wall:wi,sp:span/(nSup-1),o:0,wW:W})})}
+// קירות הצללה בצורה חופשית: מיקום = מספר צלע בשרטוט, הקיר ממורכז על הצלע
+function fwEdges(sh){const n=sh.pts.length,w=sh.wall||[];return sh.pts.map((p,k)=>({k,p,q:sh.pts[(k+1)%n],L:G2.len(p,sh.pts[(k+1)%n]),house:!!w[k]}))}
+function fwList(sh,sw){const E=fwEdges(sh);return(sh.walls||[]).filter(w=>E[w.e]&&!E[w.e].house).map(w=>{const e=E[w.e],ww=Math.min(num(w.w),e.L),t0=.5+wallSh(w,e.L)/e.L-ww/e.L/2,t1=t0+ww/e.L,P=sw(e.p),Q=sw(e.q),at=t=>[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];return Object.assign({},w,{pos:'e'+w.e,w:ww,a:at(t0),b:at(t1)})})}
 function calcFree(i,r){
  const sh=i.shape,rot=!!sh.rot,sw=p=>rot?[p[1],p[0]]:[p[0],p[1]];let P=sh.pts.map(sw);if(G2.area(P)<0){P=P.reverse()}
  const wallE=(()=>{const n=sh.pts.length,w=sh.wall||[];const m=new Set();// אינדקס הצלעות אחרי היפוך כיוון
@@ -893,7 +940,7 @@ function calcFree(i,r){
  r.nRaf=nr+1;r.lines=nb+1;r.cols=Math.max(2,Math.ceil(Math.max(...edges.map(e=>e.L))/Sp)+1);
  r.engA=rsx;r.engB=bay;r.engS=Sp;r.engSIn=Math.max(Sp,...fseg.map(f=>f.b-f.a));
  r.roofOpts=(i.roof&&i.roof!=='none'&&ROOFN[i.roof])?[{k:i.roof,name:ROOFN[i.roof],v:area*num(i.RPM),cost:area*num(S.costs[i.roof])}]:[];r.roofKind=r.roofOpts.length?r.roofOpts[0].k:'none';
- r.walls=[];
+ wallItems(i,it,r,fwList(sh,sw),w=>'צלע '+(w.e+1));
  const EN=engCalc(r,i);r.eng=EN;const ccOf=k=>EN.on&&EN.m[k]&&EN.m[k].c?EN.m[k].c:null;
  // רכיב עליון לפי הגיאומטריה
  const bc=ccOf('beam')||catFind(S.mats.beam.sec),bw=(bc?bc.b:70)/1000;
@@ -937,14 +984,7 @@ function calc(){
  }else it.push({k:'raf',label:MN('raf'),n:r.nRaf,len:depthOut},top==='purl'?{k:'purl',label:MN('purl'),n:r.topN,len:lenOut}:{k:'slat',label:MN('slat'),n:r.nSlat,len:lenOut});
  if(r.sunk){r.depthOut=D;r.oz=0}else r.oz=o;
  {const sp={beam:L/Math.max(1,cols-1),wall:Math.max(num(S.br.wallSp),20)/100,raf:D/Math.max(1,lines-1),slat:L/Math.max(1,r.nRaf-1),purl:L/Math.max(1,r.nRaf-1)};it.forEach(x=>{x.sp=x.side?D/Math.max(1,lines-1):(sp[x.k]||0);x.o=x.k==='wall'||x.side||(r.sunk&&x.k!=='beam')?0:o})}
- r.walls=[];{const bat=batOf(),pitch=bat.pitch/1000,rsW=Math.max(num(i.RS),15)/100;
-  (i.walls||[]).forEach((w,wi)=>{const ww=Math.max(0,num(w.w)),hh=Math.max(0,num(w.h));if(!(ww>.2&&hh>.2))return;const tag=` – קיר ${WPOS[w.pos]||''}`,hor=w.dir!=='v';
-   const span=hor?ww:hh,cross=hor?hh:ww,nSup=Math.max(2,Math.ceil(span/rsW-1e-9)+1); // תמיכות לשלבים: מרווח לא גדול ממרווח קורות הרוחב בגג
-   const W={pos:w.pos,w:ww,h:hh,dir:hor?'h':'v',nSup,span,cross,area:ww*hh};r.walls.push(W);
-   it.push({k:'wfr',label:'מסגרת קיר הצללה'+tag,n:2,len:ww,wall:wi},{k:'wfr',label:'מסגרת קיר הצללה (צדדים)'+tag,n:2,len:hh,wall:wi},
-    {k:'wfr',label:`תמיכות ${hor?'אנכיות':'אופקיות'}`+tag,n:Math.max(0,nSup-2),len:cross,wall:wi},
-    {k:'bat',cat:bat.buy,label:`סרגל משונן ${hor?'אנכי':'אופקי'}`+tag,n:nSup,len:cross,wall:wi},
-    {k:'slat',label:`שלבי הצללה ${hor?'אופקיים':'אנכיים'}`+tag,n:0,len:span,wall:wi,sp:span/(nSup-1),o:0,wW:W})})}
+ wallItems(i,it,r,(i.walls||[]).map(w=>Object.assign({},w,{sft:wallSh(w,w.pos==='left'||w.pos==='right'?num(i.D):num(i.L))})),w=>WPOS[w.pos]||'');
  let mat=0;const EN=engCalc(r,i);r.eng=EN;const ccOf=k=>EN.on&&EN.m[k]&&EN.m[k].c?EN.m[k].c:null;
  if(r.sunk){const bc=ccOf('beam')||catFind(S.mats.beam.sec),sc=ccOf('slat')||catFind(S.mats.slat.sec),rc=ccOf('raf')||catFind(S.mats.raf.sec),bat=r.bat;
   const bw=(bc?bc.b:70)/1000,bh=(bc?bc.h:200)/1000,bay=D/r.bays,clear=Math.max(.1,bay-bw),ang=(bat.ang||45)*Math.PI/180,sb=(sc?sc.b:20)/1000,sh=(sc?sc.h:40)/1000;
@@ -962,12 +1002,12 @@ function calc(){
 /* חלק משותף לכל סוגי הפרגולות: קטלוג → אופטימיזציית חיתוכים → צבע, פרזול, כיסוי → עלות ומחיר */
 function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  {const grp=new Map();
-  r.walls.forEach((W,wi)=>{const fc=catFind(S.mats.wfr.sec),sc=ccOf('slat')||catFind(S.mats.slat.sec),bat=batOf(),fw=(fc?Math.min(fc.b,fc.h):50)/1000,ang=(bat.ang||45)*Math.PI/180,sb=(sc?sc.b:20)/1000,sh=(sc?sc.h:40)/1000;
+  r.walls.forEach((W,wi)=>{const fc=catFind(S.mats.wfr.sec),sc=(r.sunk&&ccOf('slat'))||wallSlat(),bat=batOf(),fw=(fc?Math.min(fc.b,fc.h):50)/1000,ang=(bat.ang||45)*Math.PI/180,sb=(sc?sc.b:20)/1000,sh=(sc?sc.h:40)/1000;
    const proj=sh*Math.cos(ang)+sb*Math.sin(ang),clearX=Math.max(.1,W.cross-2*fw),nS=Math.max(1,Math.floor((clearX-proj)/(bat.pitch/1000))+1),slen=Math.max(.1,W.span-2*fw);
    Object.assign(W,{nSlat:nS,slen,fw,proj,pitch:bat.pitch/1000,ang:bat.ang||45,sb,sh,frameSec:fc&&fc.s,depth:(fc?Math.max(fc.b,fc.h):100)/1000});
    it.forEach(x=>{if(x.wall!==wi)return;if(x.k==='slat'){x.n=nS;x.len=slen;x.sp=slen/Math.max(1,W.nSup-1)}if(x.k==='bat'||(x.k==='wfr'&&/תמיכות/.test(x.label)))x.len=Math.max(.1,W.cross-2*fw);if(x.k==='wfr'&&/צדדים/.test(x.label))x.len=Math.max(.1,W.h-2*fw)})});
   it.forEach(x=>{if(x.k==='wfr'&&x.wall==null)return;});
-  it.forEach(x=>{const c=x.cat||(x.k==='slat'&&x.wall!=null?(ccOf('slat')||catFind(S.mats.slat.sec)):null)||(x.k==='wfr'?catFind(S.mats.wfr.sec):null)||ccOf(x.k)||catFind(S.mats[x.k].sec);x.c=c;x.sec=c?c.s:S.mats[x.k].sec;x.estP=!!(c&&(!(c.p>0)||c.e));x.cost=0;
+  it.forEach(x=>{const c=x.cat||(x.k==='slat'&&x.wall!=null?((r.sunk&&ccOf('slat'))||wallSlat()):null)||(x.k==='wfr'?catFind(S.mats.wfr.sec):null)||ccOf(x.k)||catFind(S.mats[x.k].sec);x.c=c;x.sec=c?c.s:S.mats[x.k].sec;x.estP=!!(c&&(!(c.p>0)||c.e));x.cost=0;
    if(!c)return;if(!grp.has(c))grp.set(c,[]);grp.get(c).push(x)});
   r.order=[];r.cut=[];r.joins=0;r.bought=0;r.usedM=0;
   grp.forEach((xs,c)=>{const pcs=[];xs.forEach(x=>{for(let j=0;j<x.n;j++)pcs.push({l:x.len,label:x.label,sp:x.sp,o:x.o})});
@@ -1110,7 +1150,7 @@ function engCalc(r,i){
   else if(x.c&&x.c.e)out.est=1}
  if(r.walls&&r.walls.length){const qpW=qpOf(e,r.H),cp=3.4,F=r.walls.map(w=>qpW*cp*w.area);out.status=out.status==='fail'?'fail':'eng';
   out.warn.push(`קירות הצללה: מוסיפים עומס רוח אופקי על העמודים. אומדן שמרני (ת"י 414 ≡ EN 1991-1-4 §7.4.1, קיר חופשי מלא אזור A, cp,net=3.4, qp=${qpW.toFixed(2)} ק"נ/מ"ר): ${F.map((f,k)=>WPOS[r.walls[k].pos]+' כ-'+f.toFixed(1)+' ק"נ').join(', ')}. המחשבון לא בודק כפיפת עמודים, חיזוקים ועיגון מעומס זה – נדרש אישור מהנדס.`);
-  if(!(num(S.wallPPM)>0))out.warn.push('לא הוגדר מחיר ללקוח לקיר הצללה (הגדרות ← כיסוי לחורף / קיר הצללה) – הקיר לא נכלל במחיר.')}
+  if(!(num(S.wallPPM)>0))out.warn.push('לא הוגדר מחיר ללקוח לקיר הצללה (הגדרות ← מחירים ללקוח ← קיר הצללה) – הקיר לא נכלל במחיר.')}
  if(sunk){out.warn.push(`הצללה שקועה: קורות הרוחב מונמכות ${(drop/10).toFixed(1)} ס"מ מתחת לפני המסגרת ונתלות בתושבות תלייה. סוג התושבת וחיבורה – לאישור מהנדס.`);if(bat.unv){out.status=out.status==='fail'?'fail':'eng';out.warn.push('עומק המגרעה והמרווח בין המגרעות בסרגל המשונן משוערים – עדכן בהגדרות ← סרגל עץ משונן. עד אז עומק ההנמכה וכמות השלבים הם אומדן.')}}
  if(cov)out.warn.push(`כיסוי ${ROOFN[rk]}: נבדק לרוח (vb=${e.vb} מ'/ש, qp=${qp.toFixed(2)} ק"נ/מ"ר). כוח עילוי לעמוד עד כ-${out.uplift.toFixed(1)} ק"נ – עיגון וברגי חיבור לתכנון מהנדס.`);
  if(mtn&&!(e.snowSk>0)){out.status=out.status==='fail'?'fail':'eng';out.warn.push('אתר הררי: נדרש עומס שלג לפי ת"י 412 – לא הוזן (הגדרות ← פרופיל הנדסי). לא ניתן לאשר ללא מהנדס.')}
@@ -1144,9 +1184,10 @@ function drawPlanFree(r){const svg=$('plan');const P=r.poly,sw=p=>r.rot?[p[1],p[
  r.fseg.forEach(s=>{const a=X([s.a,s.y]),b=X([s.b,s.y]);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#6b3f1f" stroke-width="${bw*1.6}"/>`});
  r.edges.forEach(e=>{const a=X(e.p),b=X(e.q);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${e.wall?'#8a8f8b':'#6b3f1f'}" stroke-width="${e.wall?bw*3:bw*1.8}" stroke-linecap="square"/>`;
   const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=(b[1]-a[1]),ny=-(b[0]-a[0]),nl=Math.hypot(nx,ny)||1;o+=`<text x="${mx+nx/nl*fs*1.3}" y="${my+ny/nl*fs*1.3+fs*.35}" font-size="${fs}" text-anchor="middle" fill="currentColor" font-family="Heebo" font-weight="700">${m2(Math.round(e.L*100)/100)}</text>`});
+ (r.walls||[]).forEach(Wl=>{if(!Wl.a)return;const a=X(Wl.a),b=X(Wl.b);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#c6a04e" stroke-width="${bw*2.6}" stroke-linecap="butt" opacity=".95"/>`});
  const ps=bw*2.6;r.postsPts.forEach(p=>{const a=X(p);o+=`<rect x="${a[0]-ps/2}" y="${a[1]-ps/2}" width="${ps}" height="${ps}" fill="#0f2c20" stroke="#d6a23e" stroke-width="${bw*.35}"/>`});
  svg.outerHTML=(o+'</svg>').replace('<svg ','<svg id="plan" role="img" aria-label="שרטוט הפרגולה" style="color:var(--ink)" ');
- $('planNote').textContent=`צורה בהתאמה אישית · ${m2(Math.round(r.area*100)/100)} מ"ר · היקף ${m2(Math.round(r.perimeter*100)/100)} מ' · ${r.postsPts.length} עמודים · ${r.rafSeg.length} קורות רוחב · ${(r.slatSeg||[]).length} ${r.top==='purl'?'קורות אורך':'שלבי הצללה'}`+(r.edges.some(e=>e.wall)?' · אפור = צמוד לקיר':'')}
+ $('planNote').textContent=`צורה בהתאמה אישית · ${m2(Math.round(r.area*100)/100)} מ"ר · היקף ${m2(Math.round(r.perimeter*100)/100)} מ' · ${r.postsPts.length} עמודים · ${r.rafSeg.length} קורות רוחב · ${(r.slatSeg||[]).length} ${r.top==='purl'?'קורות אורך':'שלבי הצללה'}`+(r.edges.some(e=>e.wall)?' · אפור = צמוד לקיר':'')+(r.walls&&r.walls.length?` · ${r.walls.length} קירות הצללה (בצהוב)`:'')}
 function drawPlan(r){if(r.free&&r.ok){drawPlanFree(r);return}
  const svg=$('plan');
  if(!r.ok){svg.innerHTML='';$('planNote').textContent='הכנס אורך ועומק כדי לראות שרטוט.';return}
@@ -1164,7 +1205,7 @@ function drawPlan(r){if(r.free&&r.ok){drawPlanFree(r);return}
  const ps=bw*2.6;
  for(let j=0;j<r.sideN;j++)for(const xx of [X(0),X(r.L)]){const y=lineY(j+1);s+=`<rect x="${xx-ps/2}" y="${y-ps/2}" width="${ps}" height="${ps}" fill="#0f2c20" stroke="#d6a23e" stroke-width="${bw*.35}"/>`}
  for(let k=(r.wall?1:0);k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++){const x=X(c*r.L/(r.cols-1)),y=lineY(k);s+=`<rect x="${x-ps/2}" y="${y-ps/2}" width="${ps}" height="${ps}" fill="#0f2c20" stroke="#d6a23e" stroke-width="${bw*.35}"/>`}
- (r.walls||[]).forEach(w=>{const t=bw*2.2,c='#c6a04e';if(w.pos==='front')s+=`<rect x="${x0+(W-w.w)/2}" y="${y0+Dd-t}" width="${Math.min(W,w.w)}" height="${t}" fill="${c}"/>`;else if(w.pos==='back')s+=`<rect x="${x0+(W-w.w)/2}" y="${y0}" width="${Math.min(W,w.w)}" height="${t}" fill="${c}"/>`;else{const xx=w.pos==='left'?x0:x0+W-t;s+=`<rect x="${xx}" y="${y0+(Dd-Math.min(Dd,w.w))/2}" width="${t}" height="${Math.min(Dd,w.w)}" fill="${c}"/>`}});
+ (r.walls||[]).forEach(w=>{const t=bw*2.2,c='#c6a04e';const sh=w.sft||0;if(w.pos==='front')s+=`<rect x="${x0+(W-w.w)/2+sh}" y="${y0+Dd-t}" width="${Math.min(W,w.w)}" height="${t}" fill="${c}"/>`;else if(w.pos==='back')s+=`<rect x="${x0+(W-w.w)/2+sh}" y="${y0}" width="${Math.min(W,w.w)}" height="${t}" fill="${c}"/>`;else{const xx=w.pos==='left'?x0:x0+W-t;s+=`<rect x="${xx}" y="${y0+(Dd-Math.min(Dd,w.w))/2+sh}" width="${t}" height="${Math.min(Dd,w.w)}" fill="${c}"/>`}});
  const yb=y0+Dd+pad*.45;
  s+=`<line x1="${X(0)}" y1="${yb}" x2="${X(r.L)}" y2="${yb}" stroke="currentColor" stroke-width="${bw*.4}"/><text x="${X(r.L/2)}" y="${yb+fs*1.2}" font-size="${fs}" text-anchor="middle" fill="currentColor" font-family="Heebo" font-weight="700">${m2(r.L)} מ'</text>`;
  const xb=x0+W+pad*.35,ya=r.wall?Y(0):Y(oz),yz=r.wall?Y(r.D):Y(oz+r.D);
@@ -1219,6 +1260,12 @@ function build3DFree(r,T,grp,box,roofOverride){const sw=p=>r.rot?[p[1],p[0]]:p,c
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
  if(rk&&rk!=='none'&&V.mat[rk]){const sh=new T.Shape(r.poly.map(p=>{const q=W(p);return new T.Vector2(q[0],-q[1])}));const m=new T.Mesh(new T.ShapeGeometry(sh),V.mat[rk]);m.rotation.x=-Math.PI/2;m.position.y=top+.06;grp.add(m)}
  r.edges.filter(e=>e.wall).forEach(e=>seg(e.p,e.q,(H+1.5)/2,H+1.5,.25,V.mat.wall));
+ (r.walls||[]).forEach(Wl=>{if(!Wl.a||!Wl.fw)return;const A=W(Wl.a),B=W(Wl.b),g=new T.Group();g.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);g.rotation.y=-Math.atan2(B[1]-A[1],B[0]-A[0]);
+  const bx=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),V.mat.beam);m.position.set(x,y,z);m.castShadow=true;g.add(m)},fw=Wl.fw,dp=Wl.depth,y0=top-Wl.h,yC=top-Wl.h/2;
+  bx(Wl.w,fw,dp,0,y0+fw/2,0);bx(Wl.w,fw,dp,0,top-fw/2,0);for(const s1 of [-1,1])bx(fw,Wl.h,dp,s1*(Wl.w/2-fw/2),yC,0);
+  const hor=Wl.dir==='h',n=Wl.nSlat,geo=hor?new T.BoxGeometry(Wl.slen,Wl.sh,Wl.sb):new T.BoxGeometry(Wl.sb,Wl.slen,Wl.sh),im=new T.InstancedMesh(geo,V.mat.slat,n),mx=new T.Matrix4(),q=new T.Quaternion().setFromAxisAngle(hor?new T.Vector3(1,0,0):new T.Vector3(0,1,0),Wl.ang*Math.PI/180),one=new T.Vector3(1,1,1);
+  const span=hor?Wl.h-2*fw:Wl.w-2*fw,st=(span-(n-1)*Wl.pitch)/2;for(let j=0;j<n;j++){const t=-span/2+st+j*Wl.pitch;mx.compose(hor?new T.Vector3(0,yC+t,0):new T.Vector3(t,yC,0),q,one);im.setMatrixAt(j,mx)}
+  im.instanceMatrix.needsUpdate=true;im.castShadow=true;g.add(im);grp.add(g)});
  const key='free'+JSON.stringify(r.poly).length+r.area;V.ct.target.set(0,H*.55,0);if(V.first||V.key!==key){fit(V.first?'iso':null);V.first=false}V.key=key}
 function build3D(r,roofOverride){
  if(!V.T)return;const T=V.T;
@@ -1235,12 +1282,12 @@ function build3D(r,roofOverride){
  const Hb=H+bH;
  const wallsMesh=()=>{(r.walls||[]).forEach(W=>{const fw=W.fw,dp=W.depth,y0=H+bH-W.h,yC=H+bH-W.h/2,side=W.pos==='left'||W.pos==='right';
   const xs=W.pos==='left'?-(L/2+o)+dp/2:W.pos==='right'?(L/2+o)-dp/2:0,zs0=W.pos==='front'?zOff+D:W.pos==='back'?zOff:0;
-  const put=(a,b,len,u,v)=>{ /* a: along-wall pos, v: height pos */ if(side)box(dp,b,a,xs,v,zOff+D/2+u,V.mat.beam);else box(a,b,dp,u,v,zs0,V.mat.beam)};
-  put(W.w,fw,0,0,y0+fw/2);put(W.w,fw,0,0,H+bH-fw/2);for(const e1 of [-1,1]){if(side)box(dp,W.h,fw,xs,yC,zOff+D/2+e1*(W.w/2-fw/2),V.mat.beam);else box(fw,W.h,dp,e1*(W.w/2-fw/2),yC,zs0,V.mat.beam)}
+  const sh=W.sft||0,put=(a,b,len,u,v)=>{ u+=sh; /* a: along-wall pos, v: height pos */ if(side)box(dp,b,a,xs,v,zOff+D/2+u,V.mat.beam);else box(a,b,dp,u,v,zs0,V.mat.beam)};
+  put(W.w,fw,0,0,y0+fw/2);put(W.w,fw,0,0,H+bH-fw/2);for(const e1 of [-1,1]){if(side)box(dp,W.h,fw,xs,yC,zOff+D/2+sh+e1*(W.w/2-fw/2),V.mat.beam);else box(fw,W.h,dp,sh+e1*(W.w/2-fw/2),yC,zs0,V.mat.beam)}
   const hor=W.dir==='h',n=W.nSlat,lenS=W.slen,geo=hor?(side?new T.BoxGeometry(W.sb,W.sh,lenS):new T.BoxGeometry(lenS,W.sh,W.sb)):(side?new T.BoxGeometry(W.sb,lenS,W.sh):new T.BoxGeometry(W.sh,lenS,W.sb));
   const im=new T.InstancedMesh(geo,V.mat.slat,n),mx=new T.Matrix4(),ax=hor?(side?new T.Vector3(0,0,1):new T.Vector3(1,0,0)):new T.Vector3(0,1,0),q=new T.Quaternion().setFromAxisAngle(ax,W.ang*Math.PI/180),one=new T.Vector3(1,1,1);
   const span=hor?W.h-2*fw:W.w-2*fw,st=(span-(n-1)*W.pitch)/2;
-  for(let j=0;j<n;j++){const t=-span/2+st+j*W.pitch;let p;if(hor)p=side?new T.Vector3(xs,yC+t,zOff+D/2):new T.Vector3(0,yC+t,zs0);else p=side?new T.Vector3(xs,yC,zOff+D/2+t):new T.Vector3(t,yC,zs0);mx.compose(p,q,one);im.setMatrixAt(j,mx)}
+  for(let j=0;j<n;j++){const t=-span/2+st+j*W.pitch;let p;if(hor)p=side?new T.Vector3(xs,yC+t,zOff+D/2+sh):new T.Vector3(sh,yC+t,zs0);else p=side?new T.Vector3(xs,yC,zOff+D/2+sh+t):new T.Vector3(sh+t,yC,zs0);mx.compose(p,q,one);im.setMatrixAt(j,mx)}
   im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im)})};wallsMesh();
  if(r.sunk&&r.sk){const k=r.sk,top=H+bH,rt=top-k.drop,xL=L/2+o-bW/2,bay=D/r.bays,cl=k.clear,sx=L+2*o-2*bW;
   for(const xx of [-xL,xL])box(bW,bH,D,xx,H+bH/2,0,V.mat.beam); // מסגרת צד
@@ -1374,7 +1421,7 @@ function lines(roofKind){
  const rv=rk==='none'?0:((r.roofOpts.find(q=>q.k===rk)||{}).v||0);
  const L=[{t:r.free?`פרגולת עץ בהתאמה אישית לפי שרטוט, ${m2(Math.round(r.area*100)/100)} מ"ר`:`פרגולת עץ ${r.wall?'צמודה לקיר':'עומדת חופשית'}, ${m2(r.L)} × ${m2(r.D)} מ'`+(r.col==='none'?', ללא צבע':`, בגוון ${COLS[r.col][0]}`)+pk,v:r.base}];
  if(rv)L.push({t:`כיסוי ${ROOFN[rk]} לחורף`,v:rv});
- (r.walls||[]).filter(w=>num(S.wallPPM)>0).forEach(w=>L.push({t:`קיר הצללה מעץ – ${WPOS[w.pos]}, ${m2(w.w)} × ${m2(w.h)} מ', שלבים ${w.dir==='h'?'אופקיים':'אנכיים'}`,v:w.area*num(S.wallPPM)}));
+ (r.walls||[]).filter(w=>num(S.wallPPM)>0).forEach(w=>L.push({t:`קיר הצללה מעץ – ${w.name||WPOS[w.pos]}, ${m2(w.w)} × ${m2(w.h)} מ', שלבים ${w.dir==='h'?'אופקיים':'אנכיים'}`,v:w.area*num(S.wallPPM)}));
  if(r.paint)L.push({t:`צבע בגוון ${COLS[r.col][0]}`,v:r.paint});
  if(r.tbp)L.push({t:`${r.nTB} תושבות לעמודים`,v:r.tbp});
  if(r.ship)L.push({t:'משלוח',v:r.ship});
@@ -1673,11 +1720,17 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 F.forEach(k=>$(k).addEventListener('input',()=>{if(k==='PPM'){pkg=-1;drawSeg()}render()}));
 $('roof').addEventListener('change',()=>{const v=$('roof').value;$('RPM').value=v==='none'?0:S.roof[v];render()});
 $('TB').addEventListener('input',()=>{tbMan=$('TB').value.trim()!==''},true);
-$('wallAdd').onclick=()=>{const used=walls.map(w=>w.pos),p=['front','left','right','back'].find(x=>!used.includes(x)&&!(x==='back'&&mount==='wall'))||'front';walls.push(wallDef(p));drawWalls();render()};
-$('wallsBox').addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(!c)return;const k=+c.dataset.w,x=e.target.closest('[data-wx]'),d=e.target.closest('[data-wd]');
- if(x){walls.splice(k,1);drawWalls();render();return}if(d){walls[k].dir=d.dataset.wd;drawWalls();render()}});
-$('wallsBox').addEventListener('input',e=>{const c=e.target.closest('[data-w]'),f=e.target.dataset.wf;if(!c||!f)return;const w=walls[+c.dataset.w];
- if(f==='pos'){const L=num($('L').value),D=num($('D').value),full=w.w===(w.pos==='left'||w.pos==='right'?D:L);w.pos=e.target.value;if(full){w.w=w.pos==='left'||w.pos==='right'?D:L;drawWalls()}}else w[f]=num(e.target.value);render()});
+$('wallAdd').onclick=()=>{const H=num($('H').value)||2.7;
+ if(freeOn&&shape){const E=fwEdges(shape).filter(e=>!e.house),used=curWalls().map(w=>w.e);if(!E.length){toast('כל הצלעות צמודות לקיר');return}const e=E.filter(x=>!used.includes(x.k)).sort((a,b)=>b.L-a.L)[0]||E[0];curWalls().push({e:e.k,w:Math.round(e.L*100)/100,h:H,dir:'h'})}
+ else{const used=walls.map(w=>w.pos),p=['front','left','right','back'].find(x=>!used.includes(x)&&!(x==='back'&&mount==='wall'))||'front';walls.push(wallDef(p))}drawWalls();render()};
+$('wallsBox').addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(!c)return;const WL=curWalls(),k=+c.dataset.w,x=e.target.closest('[data-wx]'),d=e.target.closest('[data-wd]'),we=e.target.closest('[data-we]');
+ const al=e.target.closest('[data-wal]');if(al){WL[k].al=al.dataset.wal;if(WL[k].al==='c')WL[k].off=0;drawWalls();render();return}
+ if(x){WL.splice(k,1);drawWalls();render();return}if(d){WL[k].dir=d.dataset.wd;drawWalls();render();return}
+ if(we){const w=WL[k],E=fwEdges(shape),old=E[w.e],ne=E[+we.dataset.we];if(old&&Math.abs(w.w-old.L)<.02||w.w>ne.L)w.w=Math.round(ne.L*100)/100;w.e=ne.k;drawWalls();render()}});
+$('wallsBox').addEventListener('change',e=>{if(e.target.dataset.wf==='w'||e.target.dataset.wf==='off')setTimeout(drawWalls,0)});
+$('wallsBox').addEventListener('input',e=>{const c=e.target.closest('[data-w]'),f=e.target.dataset.wf;if(!c||!f)return;const w=curWalls()[+c.dataset.w];
+ if(f==='e'){const E=fwEdges(shape),old=E[w.e],ne=E[+e.target.value];if(old&&Math.abs(w.w-old.L)<.02||w.w>ne.L)w.w=Math.round(ne.L*100)/100;w.e=ne.k;drawWalls()}
+ else if(f==='pos'){const L=num($('L').value),D=num($('D').value),full=w.w===(w.pos==='left'||w.pos==='right'?D:L);w.pos=e.target.value;if(full){w.w=w.pos==='left'||w.pos==='right'?D:L;drawWalls()}}else w[f]=num(e.target.value);render()});
 $('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.p;drawSeg();render()};
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
 $('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
