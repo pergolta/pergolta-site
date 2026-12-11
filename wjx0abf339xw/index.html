@@ -510,7 +510,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
  <div class="btns" style="margin-top:10px"><button class="btn" id="sigOk">אישור החתימה</button><button class="btn ghost" id="sigClr">נקה</button><button class="btn ghost" id="sigX">ביטול</button></div>
 </div></div>
 <div class="modal" id="cmx" style="z-index:40"><div class="box" style="max-width:360px">
- <h2>סיום תצוגה</h2><p class="note">הקלד את הקוד שלך</p>
+ <h2>סיום תצוגה</h2><button class="btn" id="cmFp" hidden style="width:100%;font-size:18px;margin:4px 0 10px">👆 טביעת אצבע</button><p class="note" id="cmPinT">הקלד את הקוד שלך</p>
  <input id="cmPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;text-align:center;letter-spacing:8px;margin:8px 0">
  <p class="note" id="cmErr" style="color:#b4561e;min-height:1.2em"></p>
  <div class="btns"><button class="btn" id="cmOk">יציאה</button><button class="btn ghost" id="cmCancel">ביטול</button></div>
@@ -1403,8 +1403,16 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(pointer
 /* ---- מצב לקוח: מסתיר עלויות ורווח; לחיצה ארוכה על המחיר מציגה אותם רגע ---- */
 function setCM(on){document.body.classList.toggle('cm',on);$('cmBtn').textContent=on?'סיום תצוגה':'תצוגה';try{localStorage.setItem('pg_cm',on?'1':'')}catch(e){}
  if(on){const c=document.querySelector('nav button[data-v=calc]');if(c&&!c.classList.contains('on'))c.click()}$('peek').hidden=true}
-$('cmBtn').onclick=()=>{if(!document.body.classList.contains('cm')){setCM(true);toast('מצב תצוגה פעיל');return}
- $('cmPin').value='';$('cmErr').textContent='';$('cmx').classList.add('on');setTimeout(()=>$('cmPin').focus(),50)};
+// יציאה ממצב תצוגה בטביעת אצבע (המכשיר כבר רשום לטביעת אצבע בכניסה); אם לא מצליח – קוד
+function cmCred(){try{const c=JSON.parse(localStorage.getItem('pg_cred')||'null');return c&&c.id&&window.PublicKeyCredential&&navigator.credentials?c:null}catch(e){return null}}
+async function cmFpTry(){const c=cmCred();if(!c)return false;try{const d=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='==='.slice((s.length+3)%4);return Uint8Array.from(atob(s),x=>x.charCodeAt(0))};
+ const as=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:d(c.id)}],userVerification:'required',timeout:60000}});
+ if(as&&as.response&&(new Uint8Array(as.response.authenticatorData)[32]&4)){$('cmx').classList.remove('on');setCM(false);return true}}catch(e){}return false}
+$('cmBtn').onclick=async()=>{if(!document.body.classList.contains('cm')){setCM(true);toast('מצב תצוגה פעיל');return}
+ const fp=!!cmCred();$('cmFp').hidden=!fp;$('cmPinT').textContent=fp?'או הקלד את הקוד שלך':'הקלד את הקוד שלך';
+ $('cmPin').value='';$('cmErr').textContent='';$('cmx').classList.add('on');
+ if(fp){if(await cmFpTry())return}setTimeout(()=>$('cmPin').focus(),50)};
+$('cmFp').onclick=async()=>{if(!await cmFpTry())$('cmErr').textContent='טביעת האצבע לא אושרה – נסה שוב או הקלד קוד'};
 $('cmCancel').onclick=()=>$('cmx').classList.remove('on');
 const cmTry=async()=>{const v=$('cmPin').value.trim();if(!v)return;if(ST.pin&&await hp(v)===ST.pin){$('cmx').classList.remove('on');setCM(false)}else{$('cmErr').textContent='קוד שגוי';$('cmPin').value=''}};
 $('cmOk').onclick=cmTry;$('cmPin').addEventListener('keydown',e=>{if(e.key==='Enter')cmTry()});
