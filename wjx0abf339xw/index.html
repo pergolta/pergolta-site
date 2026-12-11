@@ -167,6 +167,23 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 
 .fd{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center;padding:8px}.fd[hidden]{display:none}
 .fdin{background:var(--bg,#f5f2ea);border-radius:16px;max-width:760px;width:100%;max-height:96vh;overflow:auto;padding:12px}
+.fdTab{margin:8px 0}.fdTab button{font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.tgrid button{background:#fff;border:2px solid #d8d3c4;border-radius:14px;padding:10px 6px 8px;cursor:pointer;font:600 15px Heebo,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.tgrid button:active,.tgrid button:hover{border-color:#c6a04e;background:#fbf6e8}.tgrid svg{width:100%;height:78px}
+.trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.trow .btn{padding:6px 12px}.tnm{flex:1;font-weight:700;font-size:16px}
+.tin{display:grid;gap:8px;margin:10px 0}.tinr{display:grid;grid-template-columns:38px 1fr 110px;gap:8px;align-items:center;font-size:15px}
+.tinr b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c6a04e;color:#0f2c20;font-size:17px}
+.tinr input{width:100%;font-size:18px;padding:8px;text-align:center}
+#tS,#sS{height:min(42vh,340px)}
+.sarr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:10px auto;direction:ltr}
+.sarr button{min-height:62px;font-size:30px;border-radius:14px;border:2px solid #0f2c20;background:#fff;color:#0f2c20;cursor:pointer}.sarr button:active{background:#0f2c20;color:#c6a04e}
+.slen{display:flex;flex-direction:column;align-items:center;justify-content:center}.slen input{width:100%;font-size:22px;text-align:center;padding:8px;border:2px solid #c6a04e;border-radius:12px}.slen small{font-size:12px;color:#777}
+.sstep{background:#fbf6e8;border-radius:10px;padding:8px 10px;font-size:14px}
+.fdwh{margin:8px 0 4px}.fdrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}.fdrow .seg{margin:0;flex:1}
+#fdCom .btns{position:sticky;bottom:-12px;background:var(--bg,#f5f2ea);padding:8px 0 10px;margin:0}
+@media(max-width:700px){.fd{padding:0;place-items:stretch}.fdin{border-radius:0;max-height:none;height:100%;padding:10px}}
+.fdsum{font-weight:700;color:#2f6a3f;margin:6px 0 0;font-size:15px}
 .fdh{display:flex;justify-content:space-between;align-items:center;font-size:18px}
 .fdc{background:#fff;border:1px solid #d8d3c4;border-radius:12px;touch-action:none}.fdc svg{width:100%;height:min(52vh,420px);display:block;touch-action:none}
 .fde{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #e6e1d4;font-size:14px}.fde input[type=number]{width:100%;padding:6px}.fde.hl{background:#fbf3df}
@@ -181,13 +198,40 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 </header>
 <div class="lock" id="lock"><div><img id="lockLogo" alt=""><h2 id="lockT">הכנס קוד</h2><p id="lockN"></p><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="קוד כניסה" hidden><div id="aFp" hidden><button class="lbtn" id="fpGo">👆 כניסה בטביעת אצבע</button><br><button class="llink" id="fpOther">כניסה עם חשבון גוגל</button></div><div id="aG" hidden><input id="aPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="מספר טלפון" class="lph"><div id="gBtn" style="display:flex;justify-content:center;margin-top:10px;min-height:44px"></div></div><div id="aWait" hidden><p id="aWaitT" style="max-width:300px;margin:14px auto"></p><button class="llink" id="aRe">בדוק שוב</button></div><p class="err" id="lockE"></p></div></div>
 <div id="fd" class="fd" hidden><div class="fdin">
- <div class="fdh"><b>שרטוט חופשי – מבט מלמעלה</b><button class="btn ghost" id="fdX" style="padding:4px 12px">סגור</button></div>
- <div class="seg" id="fdMode" style="margin:6px 0"><button data-m="draw" class="on">ציור באצבע / עט</button><button data-m="pts">נקודות</button><button data-m="move">הזזת נקודות</button></div>
- <div class="fdc"><svg id="fdS"></svg></div>
- <div class="btns" style="margin:6px 0"><button class="btn ghost" id="fdUndo">↶ בטל</button><button class="btn ghost" id="fdClear">התחל מחדש</button><button class="btn ghost" id="fdZin">＋</button><button class="btn ghost" id="fdZout">－</button><label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="fdRot" style="width:auto;min-height:0"> קורות רוחב לאורך (במקום לעומק)</label></div>
- <p class="note" id="fdHint">ציירו את קווי המתאר של הפרגולה. הקווים מתיישרים אוטומטית (90° ו-45°).</p>
- <div id="fdEdges"></div><p class="err" id="fdErr" style="color:#b4561e;font-weight:700"></p>
- <div class="btns"><button class="btn" id="fdOk">החל על ההצעה</button></div>
+ <div class="fdh"><b>צורת הפרגולה</b><button class="btn ghost" id="fdX" style="padding:4px 12px">סגור</button></div>
+ <div class="seg fdTab" id="fdTab"><button data-t="tpl" class="on">צורות מוכנות</button><button data-t="step">בנייה צעד-צעד</button><button data-t="draw">ציור חופשי</button></div>
+ <div id="fdP-tpl">
+  <p class="note sstep" id="tHint">בחרו את הצורה הכי קרובה לפרגולה, ואז רק מעדכנים את המידות. אפשר להפוך ולסובב.</p><div class="tgrid" id="tGrid"></div>
+  <div id="tBody" hidden>
+   <div class="trow"><button class="btn ghost" id="tBack">→ צורה אחרת</button><span id="tName" class="tnm"></span><button class="btn ghost" id="tFlip" title="היפוך">⇋ היפוך</button><button class="btn ghost" id="tRot" title="סיבוב">⟳ סיבוב</button></div>
+   <div class="fdc"><svg id="tS"></svg></div>
+   <div id="tIn" class="tin"></div>
+  </div>
+ </div>
+ <div id="fdP-step" hidden>
+  <p class="note sstep">1. רושמים את אורך הצלע במטרים &nbsp; 2. לוחצים על החץ לכיוון שלה. ממשיכים כך מסביב לפרגולה.</p>
+  <div class="fdc"><svg id="sS"></svg></div>
+  <div class="sarr" id="sArr">
+   <button data-a="5">↖</button><button data-a="6">↑</button><button data-a="7">↗</button>
+   <button data-a="4">←</button><div class="slen"><input id="sLen" type="number" inputmode="decimal" step="0.01" placeholder="אורך"><small>מטר</small></div><button data-a="0">→</button>
+   <button data-a="3">↙</button><button data-a="2">↓</button><button data-a="1">↘</button>
+  </div>
+  <div class="btns" style="justify-content:center"><button class="btn ghost" id="sUndo">↶ מחק צלע אחרונה</button><button class="btn ghost" id="sClose">סגור את הצורה</button><button class="btn ghost" id="sNew">התחל מחדש</button></div>
+ </div>
+ <div id="fdP-draw" hidden>
+  <div class="seg" id="fdMode" style="margin:6px 0"><button data-m="draw" class="on">ציור באצבע / עט</button><button data-m="pts">נקודות</button><button data-m="move">הזזת נקודות</button></div>
+  <div class="fdc"><svg id="fdS"></svg></div>
+  <div class="btns" style="margin:6px 0"><button class="btn ghost" id="fdUndo">↶ בטל</button><button class="btn ghost" id="fdClear">התחל מחדש</button><button class="btn ghost" id="fdZin">＋</button><button class="btn ghost" id="fdZout">－</button></div>
+  <p class="note" id="fdHint">ציירו את קווי המתאר של הפרגולה. הקווים מתיישרים אוטומטית (90° ו-45°).</p>
+  <div id="fdEdges"></div>
+ </div>
+ <div id="fdCom">
+  <p class="note fdwh" id="fdWh">🧱 צלע שצמודה לקיר הבית – לוחצים עליה בשרטוט והיא נצבעת באפור.</p>
+  <div class="fdrow"><span>כיוון קורות הרוחב:</span><div class="seg" id="fdDir"><button data-r="0" class="on">↕ לעומק</button><button data-r="1">↔ לאורך</button></div><input type="checkbox" id="fdRot" hidden></div>
+  <p class="fdsum" id="fdSum"></p>
+  <p class="err" id="fdErr" style="color:#b4561e;font-weight:700"></p>
+  <div class="btns"><button class="btn" id="fdOk" style="flex:1">✓ החל על ההצעה</button></div>
+ </div>
 </div></div>
 <div id="fpBar" hidden style="position:fixed;bottom:14px;inset-inline:12px;z-index:25;background:#0f2c20;color:#f3ead6;border:2px solid #c6a04e;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006"><span style="flex:1;min-width:180px">👆 להיכנס בפעם הבאה עם טביעת אצבע במכשיר הזה?</span><button class="btn" id="fpYes" style="padding:8px 14px">הפעל</button><button class="btn ghost" id="fpNo" style="padding:8px 14px">לא עכשיו</button></div><main>
 <section class="view on" id="v-calc">
@@ -241,7 +285,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <label id="lblPS" hidden>מרווח בין קורות אורך (ס"מ)<input id="PS" type="number" inputmode="decimal" step="5" min="20"></label>
      <label>בליטה מעבר לקורות (ס"מ)<input id="O" type="number" inputmode="decimal" step="5" min="0"></label>
     </div>
-    <div class="btns" style="margin-top:12px"><button class="btn ghost" id="freeBtn">✏️ פרגולה בהתאמה אישית – שרטוט חופשי</button></div>
+    <div class="btns" style="margin-top:12px"><button class="btn ghost" id="freeBtn">✏️ צורה מיוחדת (ר, ח, T, פינה משופעת…)</button></div>
     <div id="freeChip" class="wcard" hidden><div class="wh"><span id="freeTxt"></span><span><button class="btn ghost" id="freeEdit" style="padding:4px 10px">ערוך צורה</button> <button class="btn ghost" id="freeOff" style="padding:4px 10px">חזור למלבן</button></span></div><p class="note" style="margin:6px 0 0">בצורה חופשית: המידות, הקירות והעמודים נקבעים לפי השרטוט. קירות הצללה זמינים כרגע רק בפרגולה מלבנית.</p></div>
     <div id="wallsBox"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" id="wallAdd">+ קיר הצללה מעץ</button></div>
@@ -637,13 +681,112 @@ $('fdMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;FD.mode=
 $('fdUndo').onclick=()=>{if(FD.tmp&&FD.tmp.length){FD.tmp.pop();fdRender();return}const h=FD.hist.pop();if(h&&h!=='x'){const [p,d,l,w]=JSON.parse(h);FD.pts=p;FD.dirs=d;FD.lens=l;FD.wall=w;FD.draw=FD.draw&&FD.draw.length===d.length?FD.draw:d.map(()=>80)}else if(!h){FD.pts=[];FD.dirs=[]}fdRender()};
 $('fdClear').onclick=()=>{FD.pts=[];FD.dirs=[];FD.lens=[];FD.wall=[];FD.tmp=null;FD.hist=[];FD.sel=-1;fdRender()};
 $('fdZin').onclick=()=>{FD.zoom=Math.min(3,FD.zoom*1.25);fdRender()};$('fdZout').onclick=()=>{FD.zoom=Math.max(.4,FD.zoom/1.25);fdRender()};
-function fdOpen(){const sh=shape;FD.hist=[];FD.tmp=null;FD.zoom=1;FD.sel=-1;
- if(sh&&sh.pts){const n=sh.pts.length;FD.pts=sh.pts;FD.dirs=sh.pts.map((p,k)=>{const q=sh.pts[(k+1)%n];return Math.atan2(q[1]-p[1],q[0]-p[0])});FD.lens=sh.lens?sh.lens.slice():sh.pts.map((p,k)=>Math.round(G2.len(p,sh.pts[(k+1)%n])*100)/100);FD.wall=(sh.wall||[]).slice();FD.draw=FD.lens.map(l=>l*40);$('fdRot').checked=!!sh.rot}
- else{FD.pts=[];FD.dirs=[];FD.lens=[];FD.wall=[];$('fdRot').checked=false}
- $('fd').hidden=false;requestAnimationFrame(fdRender)}
+
+// ===== עורך ידידותי: צורות מוכנות + בנייה צעד-צעד =====
+const R2=Math.SQRT1_2;
+const TPL=[
+ {id:'L',n:'צורת ר (L)',p:[['A','רוחב כולל'],['B','עומק כולל'],['C','רוחב החלק החסר'],['D','עומק החלק החסר']],
+  pts:v=>[[0,0],[v.A-v.C,0],[v.A-v.C,v.D],[v.A,v.D],[v.A,v.B],[0,v.B]],ek:[null,'D','C',null,'A','B'],
+  chk:v=>v.C>=v.A?'C חייב להיות קטן מ-A':v.D>=v.B?'D חייב להיות קטן מ-B':''},
+ {id:'U',n:'צורת ח (U)',p:[['A','רוחב כולל'],['B','עומק כולל'],['C','רוחב הפתח (באמצע)'],['D','עומק הפתח']],
+  pts:v=>{const e=(v.A-v.C)/2;return[[0,0],[e,0],[e,v.D],[e+v.C,v.D],[e+v.C,0],[v.A,0],[v.A,v.B],[0,v.B]]},ek:[null,'D','C',null,null,null,'A','B'],
+  chk:v=>v.C>=v.A?'C חייב להיות קטן מ-A':v.D>=v.B?'D חייב להיות קטן מ-B':''},
+ {id:'T',n:'צורת T',p:[['A','רוחב החלק הרחב'],['B','עומק החלק הרחב'],['C','רוחב הבליטה (באמצע)'],['D','אורך הבליטה']],
+  pts:v=>{const e=(v.A-v.C)/2;return[[0,0],[v.A,0],[v.A,v.B],[e+v.C,v.B],[e+v.C,v.B+v.D],[e,v.B+v.D],[e,v.B],[0,v.B]]},ek:['A','B',null,'D','C',null,null,null],
+  chk:v=>v.C>=v.A?'C חייב להיות קטן מ-A':''},
+ {id:'C1',n:'פינה משופעת',p:[['A','רוחב כולל'],['B','עומק כולל'],['C','אורך הצלע המשופעת']],
+  pts:v=>{const c=v.C*R2;return[[0,0],[v.A-c,0],[v.A,c],[v.A,v.B],[0,v.B]]},ek:[null,'C',null,'A','B'],
+  chk:v=>v.C*R2>=v.A||v.C*R2>=v.B?'השיפוע גדול מדי ביחס לפרגולה':''},
+ {id:'C2',n:'שתי פינות משופעות',p:[['A','רוחב כולל'],['B','עומק כולל'],['C','אורך כל צלע משופעת']],
+  pts:v=>{const c=v.C*R2;return[[c,0],[v.A-c,0],[v.A,c],[v.A,v.B],[0,v.B],[0,c]]},ek:[null,'C',null,'A',null,'C'],dims:v=>[{p:[v.A,0],q:[v.A,v.B],k:'B'}],
+  chk:v=>2*v.C*R2>=v.A||v.C*R2>=v.B?'השיפוע גדול מדי ביחס לפרגולה':''},
+ {id:'TR',n:'טרפז',p:[['A','רוחב בצד הארוך'],['B','עומק'],['C','רוחב בצד הקצר']],
+  pts:v=>{const e=(v.A-v.C)/2;return[[e,0],[e+v.C,0],[v.A,v.B],[0,v.B]]},ek:['C',null,'A',null],dims:v=>[{p:[v.A,0],q:[v.A,v.B],k:'B'}],
+  chk:v=>v.C>=v.A?'C חייב להיות קטן מ-A':''},
+];
+const FE={tab:'tpl',t:null,v:{},fx:false,rot:0,steps:[],closed:false,wall:[]};
+function fdClean(P){let v=P.slice();for(let g=0;g<60&&v.length>3;g++){const n=v.length;let m=-1;for(let k=0;k<n;k++){const a=v[(k-1+n)%n],p=v[k],q=v[(k+1)%n];if(Math.hypot(p[0]-a[0],p[1]-a[1])<1e-6||Math.abs((p[0]-a[0])*(q[1]-p[1])-(p[1]-a[1])*(q[0]-p[0]))<1e-9&&((p[0]-a[0])*(q[0]-p[0])+(p[1]-a[1])*(q[1]-p[1]))>0){m=k;break}}if(m<0)break;v.splice(m,1)}return v}
+function tXf(P){let Q=P.map(p=>[FE.fx?-p[0]:p[0],p[1]]);for(let r=0;r<FE.rot;r++)Q=Q.map(p=>[-p[1],p[0]]);return Q}
+function tCur(){const t=FE.t;if(!t)return{err:'בחרו צורה'};const v=FE.v;for(const [k] of t.p)if(!(v[k]>0))return{err:'הזינו את כל המידות ('+k+')'};const e=t.chk(v);if(e)return{err:e};return{P:tXf(t.pts(v))}}
+function sPath(){const P=[[0,0]];let x=0,y=0;FE.steps.forEach(s=>{const a=s.a*Math.PI/4;x+=s.l*Math.cos(a);y+=s.l*Math.sin(a);P.push([+x.toFixed(6),+y.toFixed(6)])});return P}
+function sCur(){if(!FE.closed){return{err:FE.steps.length<2?'בנו את הצורה צלע אחר צלע':'לחצו "סגור את הצורה" כדי להשלים'}}const P=fdClean(sPath().slice(0,-1));if(P.length<3)return{err:'הצורה קטנה מדי'};if(!G2.simple(P))return{err:'הצלעות חוצות זו את זו – תקנו את הצעדים'};return{P}}
+function feP(){return FE.tab==='tpl'?tCur():FE.tab==='step'?sCur():null}
+function fePoly(id,P,o){const svg=$(id),W=svg.clientWidth||340,H=svg.clientHeight||260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(!P||!P.length){svg.innerHTML=o.empty||'';return}
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mnx=Math.min(...xs),mny=Math.min(...ys),w=Math.max(...xs)-mnx,h=Math.max(...ys)-mny,pad=o.pad||50,k=Math.min((W-2*pad)/Math.max(w,1),(H-2*pad)/Math.max(h,1)),ox=(W-w*k)/2,oy=(H-h*k)/2,X=p=>[ox+(p[0]-mnx)*k,oy+(p[1]-mny)*k];
+ const sg=o.open?1:(G2.area(P)>=0?1:-1),n=P.length,ne=o.open?n-1:n;let s='';
+ if(!o.open)s+=`<polygon points="${P.map(p=>X(p).join(',')).join(' ')}" fill="#e9d9b5" fill-opacity=".6"/>`;
+ const pill=(x,y,t,bg,fg)=>{const wd=t.length*7.6+14;return`<rect x="${x-wd/2}" y="${y-12}" width="${wd}" height="24" rx="12" fill="${bg}"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="${fg}" font-size="13.5" font-weight="700" style="pointer-events:none">${t}</text>`};
+ for(let i=0;i<ne;i++){const a=X(P[i]),b=X(P[(i+1)%n]),wl=!o.open&&FE.wall[i];
+  s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${wl?'#8a8c8d':'#6b3f1f'}" stroke-width="${wl?11:5}" stroke-linecap="round"/>`;
+  if(wl)s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>`;
+  if(!o.open)s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="30" data-e="${i}" style="cursor:pointer"/>`;
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=sg*dy/L,ny=-sg*dx/L,mx=(a[0]+b[0])/2+nx*20,my=(a[1]+b[1])/2+ny*20,len=G2.len(P[i],P[(i+1)%n]),ky=o.ek&&o.ek[i];
+  if(o.mini)continue;
+  s+=ky?pill(mx,my,ky+' · '+m2(len),'#c6a04e','#0f2c20'):`<text x="${mx}" y="${my+5}" text-anchor="middle" fill="#6d6a60" font-size="12.5" style="pointer-events:none">${m2(len)}</text>`}
+ (o.dims||[]).forEach(d=>{const a=X(d.p),b=X(d.q),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=sg*dy/L*34,ny=-sg*dx/L*34,A=[a[0]+nx,a[1]+ny],B=[b[0]+nx,b[1]+ny];
+  s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#c6a04e" stroke-width="2"/><line x1="${a[0]}" y1="${a[1]}" x2="${A[0]}" y2="${A[1]}" stroke="#c6a04e" stroke-dasharray="3 3"/><line x1="${b[0]}" y1="${b[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#c6a04e" stroke-dasharray="3 3"/>`+pill((A[0]+B[0])/2,(A[1]+B[1])/2,d.k+' · '+m2(G2.len(d.p,d.q)),'#c6a04e','#0f2c20')});
+ if(!o.mini)P.forEach((p,i)=>{const a=X(p);s+=`<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="#0f2c20"/>`});
+ if(o.start){const a=X(P[0]),e=X(P[n-1]);s+=`<circle cx="${a[0]}" cy="${a[1]}" r="9" fill="none" stroke="#2f6a3f" stroke-width="3"/><text x="${a[0]}" y="${a[1]-14}" text-anchor="middle" font-size="12" fill="#2f6a3f" font-weight="700">התחלה</text>`;
+  if(n>1||!FE.closed)s+=`<circle cx="${e[0]}" cy="${e[1]}" r="8" fill="#c6a04e" stroke="#0f2c20" stroke-width="2"><animate attributeName="r" values="7;11;7" dur="1.4s" repeatCount="indefinite"/></circle>`}
+ svg.innerHTML=s}
+function tGridR(){$('tGrid').innerHTML=TPL.map((t,i)=>{const v={A:6,B:4,C:2.4,D:1.8};if(t.id==='T'){v.B=2.2;v.D=2}if(t.id.startsWith('C'))v.C=1.8;if(t.id==='TR')v.C=3.4;
+ const P=t.pts(v),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my,k=Math.min(110/w,62/h),ox=(130-w*k)/2,oy=(78-h*k)/2;
+ return`<button data-i="${i}"><svg viewBox="0 0 130 78"><polygon points="${P.map(p=>[ox+(p[0]-mx)*k,oy+(p[1]-my)*k].join(',')).join(' ')}" fill="#e9d9b5" stroke="#6b3f1f" stroke-width="3" stroke-linejoin="round"/></svg>${t.n}</button>`}).join('')}
+function tPick(i,keep){const t=TPL[i];FE.t=t;if(!keep){const L=num($('L').value)||6,D=num($('D').value)||4,r=x=>Math.max(.5,Math.round(x*2)/2);FE.v={A:L,B:D,C:r(t.id.startsWith('C')?Math.min(L,D)*.35:t.id==='TR'?L*.6:L*.4),D:r(t.id==='T'?D*.5:D*.4)};FE.fx=false;FE.rot=0;FE.wall=[]}
+ $('tGrid').hidden=true;$('tHint').hidden=true;$('tBody').hidden=false;$('tName').textContent=t.n;
+ $('tIn').innerHTML=t.p.map(([k,l])=>`<label class="tinr"><b>${k}</b><span>${l}</span><input type="number" inputmode="decimal" step="0.01" min="0" data-k="${k}" value="${FE.v[k]??''}"><span></span></label>`).join('').replace(/<span><\/span><\/label>/g,'</label>');
+ feRender()}
+function feRender(){const r=feP();
+ if(FE.tab==='tpl'&&FE.t){const t=FE.t,P=r.P||null;
+  if(P){const n=P.length;FE.wall=Array.from({length:n},(_,k)=>!!FE.wall[k]);const dims=t.dims?t.dims(FE.v).map(d=>({p:tXf([d.p])[0],q:tXf([d.q])[0],k:d.k})):[];
+   // אם היפוך הפך את כיוון הסיבוב – ממדי עזר נשארים בצד החיצוני (sg מטופל ב-fePoly)
+   fePoly('tS',P,{ek:t.ek,dims})}else fePoly('tS',tXf(t.pts({A:6,B:4,C:2,D:1.5})),{mini:true})}
+ if(FE.tab==='step'){const P=sPath();if(FE.closed&&r.P)fePoly('sS',r.P,{});else fePoly('sS',P,{open:true,start:true,empty:''});
+  if(!FE.closed&&FE.steps.length===0)$('sS').innerHTML+=`<text x="50%" y="88%" text-anchor="middle" fill="#888" font-size="14">מתחילים מפינה כלשהי של הפרגולה</text>`}
+ const P=r&&r.P;$('fdWh').hidden=!P;
+ $('fdSum').textContent=P?`✓ שטח ${m2(Math.abs(G2.area(P)))} מ"ר · היקף ${m2(P.reduce((a,p,k)=>a+G2.len(p,P[(k+1)%P.length]),0))} מ' · ${P.length} צלעות`+(FE.wall.some(x=>x)?` · ${FE.wall.filter(x=>x).length} צמודות לקיר`:''):'';
+ $('fdErr').textContent=r&&r.err&&!(FE.tab==='tpl'&&!FE.t)?r.err:''}
+function sClose(){const P=sPath(),s=P[0],e=P[P.length-1],gx=s[0]-e[0],gy=s[1]-e[1],G=Math.hypot(gx,gy);if(FE.steps.length<2){$('fdErr').textContent='צריך לפחות שתי צלעות';return}
+ if(G<.015){FE.closed=true}else{const ax=Math.abs(gx),ay=Math.abs(gy),sn=(x,a,b)=>x>0?a:b;
+  const one=d=>[{a:d,l:+G.toFixed(3),auto:1}];let add=null;
+  if(ay<.005)add=one(sn(gx,0,4));else if(ax<.005)add=one(sn(gy,2,6));else if(Math.abs(ax-ay)<.005)add=one(gx>0?(gy>0?1:7):(gy>0?3:5));
+  if(!add){const H={a:sn(gx,0,4),l:+ax.toFixed(3),auto:1},V={a:sn(gy,2,6),l:+ay.toFixed(3),auto:1};
+   for(const c of [[H,V],[V,H]]){const keep=FE.steps;FE.steps=keep.concat(c);const Q=fdClean(sPath().slice(0,-1));FE.steps=keep;if(Q.length>=3&&G2.simple(Q)){add=c;break}}
+   if(!add)add=[H,V]}
+  FE.steps=FE.steps.concat(add);FE.closed=true;toast(add.length===1?'נוספה צלע סוגרת':'נוספו 2 צלעות סוגרות – בדקו שזה נכון')}
+ FE.wall=[];feRender()}
+function fdTab(t){FE.tab=t;document.querySelectorAll('#fdTab button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tpl','step','draw'].forEach(k=>$('fdP-'+k).hidden=k!==t);$('fdErr').textContent='';
+ if(t==='draw'){$('fdSum').textContent='';$('fdWh').hidden=true;requestAnimationFrame(fdRender)}else requestAnimationFrame(feRender)}
+$('fdTab').onclick=e=>{const b=e.target.closest('button');if(b)fdTab(b.dataset.t)};
+$('tGrid').onclick=e=>{const b=e.target.closest('button');if(b)tPick(+b.dataset.i)};
+$('tBack').onclick=()=>{FE.t=null;$('tGrid').hidden=false;$('tHint').hidden=false;$('tBody').hidden=true;feRender()};
+$('tFlip').onclick=()=>{FE.fx=!FE.fx;feRender()};$('tRot').onclick=()=>{FE.rot=(FE.rot+1)%4;feRender()};
+$('tIn').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){FE.v[k]=num(e.target.value);feRender()}});
+['tS','sS'].forEach(id=>$(id).addEventListener('click',e=>{const t=e.target.closest('[data-e]');if(!t)return;const i=+t.dataset.e;FE.wall[i]=!FE.wall[i];feRender()}));
+$('sArr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=num($('sLen').value);if(!(l>0)){$('fdErr').textContent='קודם רשמו אורך במטרים (בעיגול שבאמצע)';$('sLen').focus();return}
+ if(FE.closed){FE.closed=false;FE.steps=FE.steps.filter(s=>!s.auto)}
+ FE.steps.push({a:+b.dataset.a,l});$('sLen').value='';const P=sPath();if(FE.steps.length>=3&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<.015){FE.closed=true;toast('הצורה נסגרה ✓')}feRender();$('sLen').focus()};
+$('sLen').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fdErr').textContent='עכשיו לחצו על החץ לכיוון הצלע'}});
+$('sUndo').onclick=()=>{if(FE.closed){FE.closed=false;FE.steps=FE.steps.filter(s=>!s.auto)}else FE.steps.pop();feRender()};
+$('sClose').onclick=sClose;$('sNew').onclick=()=>{FE.steps=[];FE.closed=false;FE.wall=[];feRender()};
+$('fdDir').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('fdRot').checked=b.dataset.r==='1';fdDirUI()};
+function fdDirUI(){document.querySelectorAll('#fdDir button').forEach(b=>b.classList.toggle('on',(b.dataset.r==='1')===$('fdRot').checked))}
+function fdOpen(){const sh=shape;FD.hist=[];FD.tmp=null;FD.zoom=1;FD.sel=-1;tGridR();
+ FD.pts=[];FD.dirs=[];FD.lens=[];FD.wall=[];FE.t=null;FE.steps=[];FE.closed=false;FE.wall=[];$('tGrid').hidden=false;$('tHint').hidden=false;$('tBody').hidden=true;$('sLen').value='';
+ $('fdRot').checked=!!(sh&&sh.rot);fdDirUI();let tab='tpl';
+ if(sh&&sh.pts&&freeOn){
+  if(sh.mode==='tpl'&&sh.tpl){const i=TPL.findIndex(t=>t.id===sh.tpl.id);if(i>=0){FE.v=Object.assign({},sh.tpl.v);FE.fx=!!sh.tpl.fx;FE.rot=sh.tpl.rot||0;FE.wall=(sh.wall||[]).slice();tPick(i,true);tab='tpl'}}
+  else if(sh.mode==='step'&&sh.steps){FE.steps=sh.steps.map(s=>Object.assign({},s));FE.closed=true;FE.wall=(sh.wall||[]).slice();tab='step'}
+  else{const n=sh.pts.length;FD.pts=sh.pts;FD.dirs=sh.pts.map((p,k)=>{const q=sh.pts[(k+1)%n];return Math.atan2(q[1]-p[1],q[0]-p[0])});FD.lens=sh.lens?sh.lens.slice():sh.pts.map((p,k)=>Math.round(G2.len(p,sh.pts[(k+1)%n])*100)/100);FD.wall=(sh.wall||[]).slice();FD.draw=FD.lens.map(l=>l*40);tab='draw'}}
+ $('fd').hidden=false;fdTab(tab)}
 $('fdX').onclick=()=>$('fd').hidden=true;
-$('fdOk').onclick=()=>{const sh=fdShape();if(!sh||!sh.real){$('fdErr').textContent=sh&&sh.err?sh.err:'השלימו את המידות לפני החלה';return}
- shape={pts:sh.P,lens:FD.lens.slice(),wall:FD.wall.slice(),rot:$('fdRot').checked};freeOn=true;$('fd').hidden=true;freeUI();render();toast('הצורה הוחלה – החישוב לפי השרטוט')};
+$('fdOk').onclick=()=>{let o;
+ if(FE.tab==='draw'){const sh=fdShape();if(!sh||!sh.real){$('fdErr').textContent=sh&&sh.err?sh.err:'השלימו את המידות לפני החלה';return}o={pts:sh.P,lens:FD.lens.slice(),wall:FD.wall.slice(),mode:'draw'}}
+ else{const r=feP();if(!r.P){$('fdErr').textContent=r.err||'הצורה לא שלמה';return}const P=r.P,n=P.length;
+  o={pts:P.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),lens:P.map((p,k)=>Math.round(G2.len(p,P[(k+1)%n])*100)/100),wall:Array.from({length:n},(_,k)=>!!FE.wall[k]),mode:FE.tab};
+  if(FE.tab==='tpl')o.tpl={id:FE.t.id,v:Object.assign({},FE.v),fx:FE.fx,rot:FE.rot};else o.steps=FE.steps.map(s=>Object.assign({},s))}
+ o.rot=$('fdRot').checked;shape=o;freeOn=true;$('fd').hidden=true;freeUI();render();toast('הצורה הוחלה – החישוב לפי הצורה')};
 $('freeBtn').onclick=fdOpen;$('freeEdit').onclick=fdOpen;
 $('freeOff').onclick=()=>{freeOn=false;freeUI();render()};
 function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').hidden=!!on;
