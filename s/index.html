@@ -33,6 +33,7 @@ async function load(){
  if(!T){app.innerHTML='<div class="card"><h1>הקישור לא תקין</h1><p class="note">בקש מפרגולתא לשלוח שוב את הקישור.</p></div>';return}
  try{const r=await fetch(CLOUD+'?a=doc&t='+T,{cache:'no-store'});DOC=await r.json()}catch(e){app.innerHTML='<div class="card"><h1>אין חיבור</h1><p class="note">בדוק את החיבור לאינטרנט ורענן את הדף.</p></div>';return}
  if(!DOC.ok){app.innerHTML='<div class="card"><h1>ההצעה לא נמצאה</h1><p class="note">ייתכן שהקישור שגוי. בקש מפרגולתא לשלוח שוב.</p></div>';return}
+ if(DOC.status==='cancelled'){app.innerHTML='<div class="card done"><div class="big">🔄</div><h1>ההצעה עודכנה</h1><p class="note">פרגולתא שלחה גרסה מעודכנת של ההצעה, והקישור הזה כבר לא פעיל. בקש מפרגולתא את הקישור החדש.</p></div>';return}
  if(DOC.status==='signed'){app.innerHTML='<div class="card done"><div class="big">✅</div><h1>ההזמנה כבר נחתמה</h1><p class="note">תודה! העותק החתום נמצא אצל פרגולתא.</p></div>';return}
  const m=DOC.meta||{};
  app.innerHTML=`<div class="card"><h1>שלום ${esc(m.cName||'')}</h1><p class="note">לפניך ${esc(m.title||'הצעת מחיר והזמנת עבודה')}${m.no?' מס\' '+esc(m.no):''} מפרגולתא. אפשר להגדיל את הדף באצבעות כדי לקרוא. בסוף הדף – אישור וחתימה.</p></div>
@@ -74,10 +75,10 @@ async function submit(){const er=document.getElementById('er'),go=document.getEl
   doc.addImage(cv.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');
   for(let k=1;k<DOC.pages.length;k++){doc.addPage();doc.addImage('data:image/jpeg;base64,'+DOC.pages[k],'JPEG',0,0,210,297,undefined,'FAST')}
   const blob=doc.output('blob'),b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
-  const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'sign',t:T,pdf:b64,name:nm,idn,phone:ph,ip,ua:navigator.userAgent,when})});
+  const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'sign',t:T,pdf:b64,sig:si?si.toDataURL('image/png').split(',')[1]:'',name:nm,idn,phone:ph,ip,ua:navigator.userAgent,when})});
   const j=await r.json();if(!j.ok)throw new Error(j.err||'fail');
   const url=URL.createObjectURL(blob),fname=(DOC.meta.file||'הזמנה חתומה.pdf');
   app.innerHTML=`<div class="card done"><div class="big">✅</div><h1>תודה ${esc(nm)}!</h1><p>ההזמנה נחתמה בהצלחה ונשלחה לפרגולתא.${DOC.meta.cMail?' עותק נשלח גם למייל שלך.':''}</p><a class="btn" href="${url}" download="${esc(fname)}">הורדת העותק החתום</a><p class="note" style="margin-top:14px">פרגולתא – פרגולות עץ בהתאמה אישית · 053-3618553 · pergolta.co.il</p></div>`;scrollTo(0,0)}
- catch(e){console.error(e);go.disabled=false;go.textContent='אישור וחתימה';er.textContent=String(e.message)==='signed'?'ההזמנה כבר נחתמה.':'משהו השתבש בשמירה. בדוק חיבור ונסה שוב.'}}
+ catch(e){console.error(e);go.disabled=false;go.textContent='אישור וחתימה';er.textContent=String(e.message)==='signed'?'ההזמנה כבר נחתמה.':String(e.message)==='cancelled'?'ההצעה עודכנה והקישור הזה כבר לא פעיל – בקש קישור חדש.':'משהו השתבש בשמירה. בדוק חיבור ונסה שוב.'}}
 load();
 </script></body></html>
