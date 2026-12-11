@@ -291,8 +291,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
   <p class="note">זה המקום היחיד שבו מוגדרים חתכים, מחירים ואורכים – כל החישובים, השרטוט, ההזמנה לספק ותוכנית החיתוכים מתעדכנים מכאן. אורכים: כמה אורכים מופרדים בפסיק, למשל 3, 4, 5, 6.</p>
   <h2 style="margin-top:14px;font-size:16px">סרגל עץ משונן לשלבי הצללה</h2>
   <div class="row">
-   <label>רוחב הסרגל (ס"מ)<input id="bB" type="number" inputmode="decimal" step="0.1"></label>
-   <label>גובה הסרגל (ס"מ)<input id="bH" type="number" inputmode="decimal" step="0.1"></label>
+   <label>הסרגל עשוי מ־ (חתך מהטבלה)<select id="bSrc"></select></label>
    <label>עומק המגרעה (ס"מ)<input id="bDn" type="number" inputmode="decimal" step="0.1"></label>
    <label>זווית המגרעות (°)<input id="bAng" type="number" inputmode="decimal"></label>
    <label>מרווח בין המגרעות (ס"מ)<input id="bPitch" type="number" inputmode="decimal" step="0.1"></label>
@@ -496,8 +495,10 @@ function normCat(){
   for(const k in S.mats){if(!catFind(S.mats[k].sec)||!catFind(S.mats[k].sec).avail){const alt=S.cat.find(c=>c.avail&&c.r===ROLE_CAT[k]);if(alt)S.mats[k].sec=alt.s}}
  }
  if(!S.cat.some(c=>c.r==='batten'))S.cat.push({id:'bat',s:'5×5',b:50,h:50,t:'solid',r:'batten',p:0,lens:[4.2],avail:true,unv:1,dn:20,ang:45,pitch:50});
- S.kerf=S.kerf??4;S.minRem=S.minRem??50;S.catV=5}
-const batOf=()=>S.cat.find(c=>c.r==='batten');
+ {const bt=S.cat.find(c=>c.r==='batten');if((S.catV||0)<6&&!bt.src&&catFind('2×4'))bt.src='2×4'} // יהודה: הסרגל המשונן הוא לייסט 2×4 רגיל עם מגרעות
+ S.kerf=S.kerf??4;S.minRem=S.minRem??50;S.catV=6}
+const batOf=()=>{const b=S.cat.find(c=>c.r==='batten'),sc=b.src&&catFind(b.src);if(sc){b.b=Math.min(sc.b,sc.h);b.h=Math.max(sc.b,sc.h);b.s=sc.s}
+ Object.defineProperty(b,'buy',{value:sc||b,enumerable:false,configurable:true,writable:true});return b}; // נקנה ונחתך יחד עם אותו חתך מהספק
 function legacySync(cat){ // התאמה חד-פעמית של מחירים משוערים לפי מחיר למ"ק (מעבר מגרסה ישנה)
  const rate={};for(const k in S.mats){const m=S.mats[k],d=dimsOf(m.sec);if(!d||!(num(m.price)>0))continue;(rate[ROLE_CAT[k]]=rate[ROLE_CAT[k]]||[]).push(num(m.price)/(d[0]*d[1]/1e4))}
  for(const c of cat){if(c.t!=='solid')continue;const r=rate[c.r];if(r&&r.length){const avg=r.reduce((x,y)=>x+y,0)/r.length;c.p=Math.round(avg*c.b*c.h/1e6*10)/10;c.e=1}}}
@@ -598,7 +599,7 @@ function calc(){
  if(wall)it.push({k:'wall',label:MN('wall'),n:1,len:L});
  if(r.sunk){ // הצללה שקועה: מסגרת היקפית במפלס עליון אחד, קורות רוחב פנימיות מונמכות בין קווי המסגרת, סרגל משונן ושלבים בזווית בתוכה
   const bat=batOf(),bays=lines-1,nIn=Math.max(0,r.nRaf-2);r.bat=bat;r.bays=bays;r.nRafIn=nIn;
-  it.push({k:'beam',side:1,label:'קורות מסגרת צד (היקפיות)',n:2,len:D},{k:'raf',label:MN('raf')+' (מונמכות)',n:nIn*bays,len:D/bays},{k:'bat',cat:bat,label:'סרגל עץ משונן לשלבי הצללה',n:(nIn+2)*bays,len:D/bays},{k:'slat',label:MN('slat'),n:0,len:lenOut});
+  it.push({k:'beam',side:1,label:'קורות מסגרת צד (היקפיות)',n:2,len:D},{k:'raf',label:MN('raf')+' (מונמכות)',n:nIn*bays,len:D/bays},{k:'bat',cat:bat.buy,label:'סרגל עץ משונן לשלבי הצללה',n:(nIn+2)*bays,len:D/bays},{k:'slat',label:MN('slat'),n:0,len:lenOut});
  }else it.push({k:'raf',label:MN('raf'),n:r.nRaf,len:depthOut},top==='purl'?{k:'purl',label:MN('purl'),n:r.topN,len:lenOut}:{k:'slat',label:MN('slat'),n:r.nSlat,len:lenOut});
  if(r.sunk){r.depthOut=D;r.oz=0}else r.oz=o;
  {const sp={beam:L/Math.max(1,cols-1),wall:Math.max(num(S.br.wallSp),20)/100,raf:D/Math.max(1,lines-1),slat:L/Math.max(1,r.nRaf-1),purl:L/Math.max(1,r.nRaf-1)};it.forEach(x=>{x.sp=x.side?D/Math.max(1,lines-1):(sp[x.k]||0);x.o=x.k==='wall'||x.side||(r.sunk&&x.k!=='beam')?0:o})}
@@ -754,7 +755,7 @@ function engCalc(r,i){
  for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';const HINT={beam:perim?'הוסף עמודים בקווים הפנימיים (רשת במקום "רק בהיקף") או הקטן את המרווח בין העמודים':'הקטן את המרווח בין העמודים',post:'הקטן את המרווח בין העמודים',raf:'הקטן את המרווח בין העמודים לעומק (יותר קווי מסגרת)',wall:'הקטן את המרווח בין התושבות',slat:'הקטן את המרווח בין קורות הרוחב',purl:'הקטן את המרווח בין קורות הרוחב'};out.warn.push(`${NM[k]}: אין קורה רגילה זמינה שמחזיקה (${x.why||''}). פתרון: ${HINT[k]}.`)}
   else if(x.c&&x.c.p<=0){out.status=out.status==='fail'?'fail':'price';out.warn.push(`${NM[k]}: נבחר ${x.c.s} – חסר מחיר בקטלוג (הגדרות ← פרופיל הנדסי).`)}
   else if(x.c&&x.c.e)out.est=1}
- if(sunk){out.warn.push(`הצללה שקועה: קורות הרוחב מונמכות ${(drop/10).toFixed(1)} ס"מ מתחת לפני המסגרת ונתלות בתושבות תלייה. סוג התושבת וחיבורה – לאישור מהנדס.`);if(bat.unv){out.status=out.status==='fail'?'fail':'eng';out.warn.push('מידות הסרגל המשונן משוערות – עדכן בהגדרות ← סרגל עץ משונן. עד אז עומק ההנמכה הוא אומדן.')}}
+ if(sunk){out.warn.push(`הצללה שקועה: קורות הרוחב מונמכות ${(drop/10).toFixed(1)} ס"מ מתחת לפני המסגרת ונתלות בתושבות תלייה. סוג התושבת וחיבורה – לאישור מהנדס.`);if(bat.unv){out.status=out.status==='fail'?'fail':'eng';out.warn.push('עומק המגרעה והמרווח בין המגרעות בסרגל המשונן משוערים – עדכן בהגדרות ← סרגל עץ משונן. עד אז עומק ההנמכה וכמות השלבים הם אומדן.')}}
  if(cov)out.warn.push(`כיסוי ${ROOFN[rk]}: נבדק לרוח (vb=${e.vb} מ'/ש, qp=${qp.toFixed(2)} ק"נ/מ"ר). כוח עילוי לעמוד עד כ-${out.uplift.toFixed(1)} ק"נ – עיגון וברגי חיבור לתכנון מהנדס.`);
  if(mtn&&!(e.snowSk>0)){out.status=out.status==='fail'?'fail':'eng';out.warn.push('אתר הררי: נדרש עומס שלג לפי ת"י 412 – לא הוזן (הגדרות ← פרופיל הנדסי). לא ניתן לאשר ללא מהנדס.')}
  if(!r.wall)out.warn.push('יציבות רוחבית: החישוב מניח מבנה מקובע (חיזוקי זווית/עיגון קשיח). לאישור מהנדס.');
@@ -1237,7 +1238,7 @@ function readEngSet(){const e=engS();e.on=$('eOn').value==='1';e.grade=$('eGrade
 const RLN={slat:'שלבי הצללה',beam:'קורות',post:'עמודים',batten:'סרגל משונן'};
 function renderCat(){
  const ord=S.cat.map((c,k)=>[c,k]).filter(([c])=>c.t!=='glulam').sort((a,b)=>(a[0].avail===false)-(b[0].avail===false));
- $('catT').tBodies[0].innerHTML=ord.map(([c,k])=>`<tr class="${c.avail===false&&!c.u?'na':''}"><td>${c.u?`<input data-c="${k}" data-f="s" value="${esc(c.s)}" style="max-width:90px">`:c.r==='batten'?'סרגל משונן':esc(c.s)}${c.e?' *':''}</td><td>${c.u?`<select data-c="${k}" data-f="r">${Object.entries(RLN).filter(([v])=>v!=='batten').map(([v,n])=>`<option value="${v}" ${c.r===v?'selected':''}>${n}</option>`).join('')}</select>`:RLN[c.r]}</td><td><input data-c="${k}" data-f="p" type="number" inputmode="decimal" value="${c.p}"></td><td><input data-c="${k}" data-f="lens" inputmode="decimal" value="${catLens(c).join(', ')}" dir="ltr"></td><td><input data-c="${k}" data-f="avail" type="checkbox" style="width:auto;min-height:0" ${c.avail===false?'':'checked'}></td><td>${c.u?`<button class="btn ghost" data-cdel="${k}" style="padding:4px 10px">מחק</button>`:''}</td></tr>`).join('');
+ $('catT').tBodies[0].innerHTML=ord.filter(([c])=>c.r!=='batten').map(([c,k])=>`<tr class="${c.avail===false&&!c.u?'na':''}"><td>${c.u?`<input data-c="${k}" data-f="s" value="${esc(c.s)}" style="max-width:90px">`:c.r==='batten'?'סרגל משונן':esc(c.s)}${c.e?' *':''}</td><td>${c.u?`<select data-c="${k}" data-f="r">${Object.entries(RLN).filter(([v])=>v!=='batten').map(([v,n])=>`<option value="${v}" ${c.r===v?'selected':''}>${n}</option>`).join('')}</select>`:RLN[c.r]}</td><td><input data-c="${k}" data-f="p" type="number" inputmode="decimal" value="${c.p}"></td><td><input data-c="${k}" data-f="lens" inputmode="decimal" value="${catLens(c).join(', ')}" dir="ltr"></td><td><input data-c="${k}" data-f="avail" type="checkbox" style="width:auto;min-height:0" ${c.avail===false?'':'checked'}></td><td>${c.u?`<button class="btn ghost" data-cdel="${k}" style="padding:4px 10px">מחק</button>`:''}</td></tr>`).join('');
  $('matT').tBodies[0].innerHTML=Object.entries(S.mats).map(([k,m])=>`<tr><td>${esc(m.name)}</td><td><select data-k="${k}">${S.cat.filter(c=>c.t!=='glulam'&&c.r===ROLE_CAT[k]).map(c=>`<option ${c.s===m.sec?'selected':''}>${esc(c.s)}</option>`).join('')}</select></td></tr>`).join('')}
 function readCat(){
  document.querySelectorAll('#catT [data-c]').forEach(x=>{const c=S.cat[+x.dataset.c],f=x.dataset.f;if(!c)return;
@@ -1249,11 +1250,11 @@ function readCat(){
 $('catAll').onchange=()=>$('catT').classList.toggle('all',$('catAll').checked);
 $('catAdd').onclick=()=>{readCat();S.cat.push({id:'u'+Date.now(),s:'5×10',b:50,h:100,t:'solid',r:'beam',p:0,lens:[4.8],u:1,own:1});renderCat();const ins=$('catT').querySelectorAll('input[data-f="s"]');if(ins.length)ins[ins.length-1].focus()};
 $('catT').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;readCat();const c=S.cat[+b.dataset.cdel];if(Object.values(S.mats).some(m=>m.sec===c.s)){toast('החתך משמש כברירת מחדל לרכיב – החלף אותו קודם');return}S.cat.splice(+b.dataset.cdel,1);renderCat()});
-function renderBat(){const b=batOf();$('bB').value=b.b/10;$('bH').value=b.h/10;$('bDn').value=b.dn/10;$('bAng').value=b.ang;$('bPitch').value=b.pitch/10;
- $('bNote').textContent=b.unv?'⚠ מידות משוערות – עדכן לפי הסרגל של הספק (המחיר והאורכים – בשורת "סרגל משונן" בטבלה למעלה).':'המחיר והאורכים – בשורת "סרגל משונן" בטבלה למעלה.'}
-function readBat(){const b=batOf(),v=id=>num($(id).value),old=JSON.stringify([b.b,b.h,b.dn,b.ang,b.pitch,b.p]);
- if(v('bB')>0){b.b=Math.round(v('bB')*10);b.h=Math.round(v('bH')*10)||b.h;b.dn=Math.max(0,Math.round(v('bDn')*10));b.ang=Math.min(80,Math.max(10,v('bAng')||45));b.pitch=Math.max(10,Math.round(v('bPitch')*10)||b.pitch);b.s=(b.b/10)+'×'+(b.h/10)}
- if(old!==JSON.stringify([b.b,b.h,b.dn,b.ang,b.pitch,b.p]))delete b.unv}
+function renderBat(){const b=batOf();$('bSrc').innerHTML=S.cat.filter(c=>c.t!=='glulam'&&c.r!=='batten'&&c.r!=='post').map(c=>`<option ${c.s===b.s?'selected':''}>${esc(c.s)}</option>`).join('');$('bDn').value=b.dn/10;$('bAng').value=b.ang;$('bPitch').value=b.pitch/10;
+ $('bNote').textContent=`מותקן על הצד (גובה ${m2(b.h/10)} ס"מ). המחיר והאורכים לפי שורת ${b.s} בטבלה, ונחתך יחד איתה בתוכנית החיתוכים.`+(b.unv?' ⚠ עומק המגרעה והמרווח בין המגרעות משוערים – עדכן כשתבדוק.':'')}
+function readBat(){const b=batOf(),v=id=>num($(id).value),old=JSON.stringify([b.dn,b.ang,b.pitch]);
+ if($('bSrc').value)b.src=$('bSrc').value;b.dn=Math.max(0,Math.round(v('bDn')*10));b.ang=Math.min(80,Math.max(10,v('bAng')||45));b.pitch=Math.max(10,Math.round(v('bPitch')*10)||b.pitch);
+ if(old!==JSON.stringify([b.dn,b.ang,b.pitch]))delete b.unv;batOf()}
 function renderSet(){renderEngSet();renderCat();renderBat();$('sKerf').value=S.kerf;$('sMinRem').value=S.minRem;
  $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<label>${esc(p.name)} (₪ למ"ר)<input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></label>`).join('');
  $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML='<div class="crow hdr"><span>גוון</span><span>עלות לנו</span><span>ללקוח</span></div>'+Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
