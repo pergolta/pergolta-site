@@ -46,7 +46,7 @@
    PICTURE: full-bleed photography, slow cinematic motion, wood-slat rhythm as the recurring motif
    COLOUR: deep forest #14281d, warm cream #f6f1e7, wood #a8723f, muted gold #c9a24a
    TYPE: IBM Plex Sans Hebrew throughout
-   LAYOUT: hero → types → why → gallery (real / demo tabs) → packages → about+process → FAQ → contact → footer */
+   LAYOUT: hero → types → why → gallery (real work only) → packages → about+process → FAQ → contact → footer */
 :root{--forest:#14281d;--forest2:#1f3d2c;--cream:#f6f1e7;--cream2:#efe6d4;--ink:#17231b;--soft:#5d6458;--wood:#a8723f;--gold:#c9a24a;--line:#e3d9c4;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -168,7 +168,8 @@ section{position:relative}
 .gal button:hover::after{opacity:1;transform:none}
 .gal .g-a{grid-column:span 7;grid-row:span 3}.gal .g-b{grid-column:span 5;grid-row:span 2}.gal .g-c{grid-column:span 5;grid-row:span 1}
 .gal .g-d{grid-column:span 4;grid-row:span 2}.gal .g-e{grid-column:span 4;grid-row:span 2}.gal .g-f{grid-column:span 4;grid-row:span 2}
-.gal .g-g{grid-column:span 6;grid-row:span 2}.gal .g-h{grid-column:span 6;grid-row:span 2}
+.gal .g-g{grid-column:span 4;grid-row:span 2}.gal .g-h{grid-column:span 4;grid-row:span 2}
+.gal .g-i{grid-column:span 4;grid-row:span 2}
 @media(max-width:760px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:10px}.gal button{grid-column:span 1!important;grid-row:span 1!important}.gal .g-a{grid-column:span 2!important;grid-row:span 2!important}.gal button::after{opacity:1;transform:none;font-size:13px;padding:30px 12px 10px}}
 .galnote{margin-top:18px;color:var(--soft);font-size:14px}
 .lb{position:fixed;inset:0;z-index:60;background:rgba(8,16,11,.94);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -293,11 +294,7 @@ form .btn{grid-column:1/-1;margin-top:6px}
 .why-sec{background:var(--cream2)}
 .why-sec .vals{margin-top:34px}
 .intro-img .tag img{width:54px;height:54px}
-.gtabs{display:inline-flex;justify-self:end;gap:4px;padding:5px;border-radius:999px;background:var(--cream2);border:1px solid var(--line)}
-.gtabs button{all:unset;cursor:pointer;padding:10px 20px;border-radius:999px;font-size:15px;color:var(--soft);transition:background .3s,color .3s}
-.gtabs button[aria-selected=true]{background:var(--forest);color:var(--cream)}
-.gtabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:860px){.gtabs{justify-self:start}}
+@media(max-width:860px){}
 .gal{grid-auto-rows:clamp(120px,13vw,180px)}
 .gal button{opacity:1}
 .pc figure{position:relative}
@@ -311,7 +308,7 @@ form .btn{grid-column:1/-1;margin-top:6px}
 .fnote a{color:inherit}
 .fbot a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.why-sec .vals{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.val b{font-size:16.5px}.val span{font-size:14px;line-height:1.55;display:block}.val svg{width:26px;height:26px;margin-bottom:8px}}
-@media(max-width:760px){.gal button:nth-child(6){grid-column:span 2!important}}
+@media(max-width:760px){.gal button:nth-child(6):last-child{grid-column:span 2!important}}
 .pk-hint{display:none;text-align:center;font-size:13.5px;color:var(--soft);margin-top:8px}
 @media(max-width:760px){.faq summary{padding:20px 0;font-size:18px}.faq .ans p{padding-bottom:20px}}
 @media(max-width:900px){.pk{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin:0 calc(-1*max(5vw,20px));padding-inline:max(5vw,20px);scrollbar-width:none}.pk::-webkit-scrollbar{display:none}.pc{scroll-snap-align:center}.pc:hover{transform:none}.pk-hint{display:block}}
@@ -403,13 +400,9 @@ form .btn{grid-column:1/-1;margin-top:6px}
   <div class="wrap">
     <div class="head">
       <div><span class="eyebrow rv">גלריה</span><h2 class="rv d1">עבודות שביצענו</h2></div>
-      <div class="gtabs rv d2" role="tablist" aria-label="סוג התמונות">
-        <button role="tab" aria-selected="true" data-set="real">עבודות שלנו</button>
-        <button role="tab" aria-selected="false" data-set="demo">הדמיות להמחשה</button>
-      </div>
     </div>
-    <div class="gal" id="gal"><button class="g-a" data-i="0" data-cap="פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר" aria-label="הגדלת תמונה: פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר"><img src="/img/real-1.webp" alt="פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר" loading="lazy" width="1600" height="901"></button><button class="g-b" data-i="1" data-cap="פרגולה על הגג – מבט מלמעלה בלילה" aria-label="הגדלת תמונה: פרגולה על הגג – מבט מלמעלה בלילה"><img src="/img/real-2.webp" alt="פרגולה על הגג – מבט מלמעלה בלילה" loading="lazy" width="1600" height="901"></button><button class="g-c" data-i="2" data-cap="הפרגולה מוארת – מבט מהרחוב" aria-label="הגדלת תמונה: הפרגולה מוארת – מבט מהרחוב"><img src="/img/real-3.webp" alt="הפרגולה מוארת – מבט מהרחוב" loading="lazy" width="1600" height="618"></button><button class="g-d" data-i="3" data-cap="פסי לד לאורך הקורות" aria-label="הגדלת תמונה: פסי לד לאורך הקורות"><img src="/img/real-4.webp" alt="פסי לד לאורך הקורות" loading="lazy" width="1200" height="902"></button><button class="g-e" data-i="4" data-cap="גג רפפות עץ עם פסי לד" aria-label="הגדלת תמונה: גג רפפות עץ עם פסי לד"><img src="/img/real-5.webp" alt="גג רפפות עץ עם פסי לד" loading="lazy" width="1200" height="902"></button><button class="g-f" data-i="5" data-cap="פרגולת עץ על הגג – פרט גימור" aria-label="הגדלת תמונה: פרגולת עץ על הגג – פרט גימור"><img src="/img/real-6.webp" alt="פרגולת עץ על הגג – פרט גימור" loading="lazy" width="1200" height="900"></button></div>
-    <p class="galnote" id="galnote">כל התמונות בלשונית הזו צולמו בעבודות אמיתיות שלנו.</p>
+    <div class="gal" id="gal"><button class="g-a" data-i="0" data-cap="פרגולת עץ על מרפסת עם פסי לד ונוף לעיר" aria-label="הגדלת תמונה: פרגולת עץ על מרפסת עם פסי לד ונוף לעיר"><img src="/img/real-9.webp" alt="פרגולת עץ על מרפסת עם פסי לד ונוף לעיר" loading="lazy" width="1600" height="901"></button><button class="g-b" data-i="1" data-cap="פסי לד לאורך הקורות – מבט מתחת לפרגולה" aria-label="הגדלת תמונה: פסי לד לאורך הקורות – מבט מתחת לפרגולה"><img src="/img/real-7.webp" alt="פסי לד לאורך הקורות – מבט מתחת לפרגולה" loading="lazy" width="901" height="1600"></button><button class="g-c" data-i="2" data-cap="פרגולת עץ על מרפסת – פינת ישיבה מתחת לרפפות" aria-label="הגדלת תמונה: פרגולת עץ על מרפסת – פינת ישיבה מתחת לרפפות"><img src="/img/real-8.webp" alt="פרגולת עץ על מרפסת – פינת ישיבה מתחת לרפפות" loading="lazy" width="1600" height="901"></button><button class="g-d" data-i="3" data-cap="פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר" aria-label="הגדלת תמונה: פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר"><img src="/img/real-1.webp" alt="פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר" loading="lazy" width="1600" height="901"></button><button class="g-e" data-i="4" data-cap="פרגולה על הגג – מבט מלמעלה בלילה" aria-label="הגדלת תמונה: פרגולה על הגג – מבט מלמעלה בלילה"><img src="/img/real-2.webp" alt="פרגולה על הגג – מבט מלמעלה בלילה" loading="lazy" width="1600" height="901"></button><button class="g-f" data-i="5" data-cap="הפרגולה מוארת – מבט מהרחוב" aria-label="הגדלת תמונה: הפרגולה מוארת – מבט מהרחוב"><img src="/img/real-3.webp" alt="הפרגולה מוארת – מבט מהרחוב" loading="lazy" width="1600" height="618"></button><button class="g-g" data-i="6" data-cap="פסי לד לאורך הקורות" aria-label="הגדלת תמונה: פסי לד לאורך הקורות"><img src="/img/real-4.webp" alt="פסי לד לאורך הקורות" loading="lazy" width="1200" height="902"></button><button class="g-h" data-i="7" data-cap="גג רפפות עץ עם פסי לד" aria-label="הגדלת תמונה: גג רפפות עץ עם פסי לד"><img src="/img/real-5.webp" alt="גג רפפות עץ עם פסי לד" loading="lazy" width="1200" height="902"></button><button class="g-i" data-i="8" data-cap="פרגולת עץ על הגג – פרט גימור" aria-label="הגדלת תמונה: פרגולת עץ על הגג – פרט גימור"><img src="/img/real-6.webp" alt="פרגולת עץ על הגג – פרט גימור" loading="lazy" width="1200" height="900"></button></div>
+    <p class="galnote" id="galnote">כל התמונות בגלריה צולמו בעבודות אמיתיות שלנו.</p>
   </div>
 </section>
 
@@ -559,20 +552,14 @@ form .btn{grid-column:1/-1;margin-top:6px}
 
   // gallery: real work vs. illustrations, kept apart
   const SETS={
-    real:[['/img/real-1.webp','פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר'],['/img/real-2.webp','פרגולה על הגג – מבט מלמעלה בלילה'],['/img/real-3.webp','הפרגולה מוארת – מבט מהרחוב'],['/img/real-4.webp','פסי לד לאורך הקורות'],['/img/real-5.webp','גג רפפות עץ עם פסי לד'],['/img/real-6.webp','פרגולת עץ על הגג – פרט גימור']],
-    demo:[['/img/g1.webp','הדמיה: פרגולת עץ מעל פינת ישיבה ופינת אוכל בחצר'],['/img/night.webp','הדמיה: פרגולת עץ עם תאורה בערב'],['/img/g3.webp','הדמיה: פרגולת עץ מוארת מעל פינת ישיבה'],['/img/g8.webp','הדמיה: חיבור קורות עץ בפרגולה'],['/img/g6.webp','הדמיה: פרגולת עץ'],['/img/detail.webp','הדמיה: פרט חיבור בפרגולת עץ']]
+    real:[['/img/real-9.webp','פרגולת עץ על מרפסת עם פסי לד ונוף לעיר'],['/img/real-7.webp','פסי לד לאורך הקורות – מבט מתחת לפרגולה'],['/img/real-8.webp','פרגולת עץ על מרפסת – פינת ישיבה מתחת לרפפות'],['/img/real-1.webp','פרגולת עץ על מרפסת גג עם פסי לד ונוף לעיר'],['/img/real-2.webp','פרגולה על הגג – מבט מלמעלה בלילה'],['/img/real-3.webp','הפרגולה מוארת – מבט מהרחוב'],['/img/real-4.webp','פסי לד לאורך הקורות'],['/img/real-5.webp','גג רפפות עץ עם פסי לד'],['/img/real-6.webp','פרגולת עץ על הגג – פרט גימור']]
   };
-  const NOTE={real:'כל התמונות בלשונית הזו צולמו בעבודות אמיתיות שלנו.',demo:'הדמיות להמחשה בלבד, ולא עבודות שביצענו.'};
+  const NOTE={real:'כל התמונות בגלריה צולמו בעבודות אמיתיות שלנו.'};
   let set='real',G=SETS.real;
-  const CL=['g-a','g-b','g-c','g-d','g-e','g-f','g-g','g-h'];
+  const CL=['g-a','g-b','g-c','g-d','g-e','g-f','g-g','g-h','g-i'];
   const gal=document.getElementById('gal'),gnote=document.getElementById('galnote');
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const drawGal=()=>{gal.innerHTML=G.map(([src,c],i)=>`<button class="${CL[i%8]}" data-i="${i}" data-cap="${esc(c)}" aria-label="הגדלת תמונה: ${esc(c)}"><img src="${esc(src)}" alt="${esc(c)}" loading="lazy" width="1200" height="800"></button>`).join('');gnote.textContent=NOTE[set]};
-  for(const t of document.querySelectorAll('.gtabs button'))t.addEventListener('click',()=>{
-    set=t.dataset.set;G=SETS[set];
-    for(const o of document.querySelectorAll('.gtabs button'))o.setAttribute('aria-selected',o===t?'true':'false');
-    drawGal();ev('gallery_tab',{tab:set});
-  });
+  const drawGal=()=>{gal.innerHTML=G.map(([src,c],i)=>`<button class="${CL[i%9]}" data-i="${i}" data-cap="${esc(c)}" aria-label="הגדלת תמונה: ${esc(c)}"><img src="${esc(src)}" alt="${esc(c)}" loading="lazy" width="1200" height="800"></button>`).join('');gnote.textContent=NOTE[set]};
   const lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p');let cur=0,last=null;
   const show=i=>{cur=(i+G.length)%G.length;li.src=G[cur][0];li.alt=G[cur][1];lp.textContent=G[cur][1]};
   const open=i=>{last=document.activeElement;show(i);lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('on'));lb.querySelector('.x').focus();document.body.style.overflow='hidden';ev('gallery_open',{tab:set})};
