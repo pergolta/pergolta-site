@@ -39,13 +39,9 @@ async function load(){
  app.innerHTML=`<div class="card"><h1>שלום ${esc(m.cName||'')}</h1><p class="note">לפניך ${esc(m.title||'הצעת מחיר והזמנת עבודה')}${m.no?' מס\' '+esc(m.no):''} מפרגולתא. אפשר להגדיל את הדף באצבעות כדי לקרוא. בסוף הדף – אישור וחתימה.</p></div>
  <div class="card pages">${DOC.pages.map(p=>`<img alt="עמוד מההצעה" src="data:image/jpeg;base64,${p}">`).join('')}</div>
  <div class="card"><h1>אישור וחתימה</h1>
-  <label>שם מלא<input type="text" id="fn" autocomplete="name" value="${esc(m.cName||'')}"></label>
-  <label>תעודת זהות<input type="tel" id="fi" inputmode="numeric" value="${esc(m.cId||'')}"></label>
-  <label>טלפון<input type="tel" id="fp" inputmode="tel" value="${esc(m.cPhone||'')}"></label>
   <label class="chk"><input type="checkbox" id="ok"> <span>קראתי את הצעת המחיר והזמנת העבודה, ואני מאשר/ת את המפרט, המחיר ותנאי התשלום.</span></label>
   <label style="margin-top:14px">חתימה (עם האצבע)</label><canvas id="sig"></canvas>
   <button class="btn ghost" id="clr" style="margin-top:8px;padding:9px">ניקוי החתימה</button>
-  <p class="note" style="margin-top:10px">לתיעוד החתימה נשמרים: שם, ת.ז., טלפון, תאריך ושעה וכתובת ה-IP של המכשיר.</p>
   <p class="err" id="er"></p><button class="btn" id="go">אישור וחתימה</button></div>`;
  initSig();document.getElementById('clr').onclick=initSig;document.getElementById('go').onclick=submit}
 function initSig(){const c=document.getElementById('sig'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0d2a5c';has=false;
@@ -57,12 +53,11 @@ function trim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,
  if(cc<a)return null;const p=6,o=document.createElement('canvas');o.width=cc-a+2*p;o.height=e-b+2*p;o.getContext('2d').drawImage(c,a-p,b-p,o.width,o.height,0,0,o.width,o.height);return o}
 const li=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function submit(){const er=document.getElementById('er'),go=document.getElementById('go');er.textContent='';
- const nm=document.getElementById('fn').value.trim(),idn=document.getElementById('fi').value.trim(),ph=document.getElementById('fp').value.trim();
- if(!nm||!idn||!ph){er.textContent='יש למלא שם מלא, תעודת זהות וטלפון';return}
+ const m0=DOC.meta||{},nm=String(m0.cName||'').trim(),idn=String(m0.cId||'').trim(),ph=String(m0.cPhone||'').trim(); // הפרטים נקבעים בהצעה – הלקוח רק חותם
  if(!document.getElementById('ok').checked){er.textContent='יש לסמן שקראת ואת/ה מאשר/ת';return}
  if(!has){er.textContent='יש לחתום בתיבת החתימה';return}
  go.disabled=true;go.textContent='שומר את החתימה…';
- try{let ip='';try{const c=new AbortController();setTimeout(()=>c.abort(),4000);ip=(await (await fetch('https://api.ipify.org?format=json',{signal:c.signal})).json()).ip||''}catch(e){}
+ try{const ip='';
   const d=new Date(),when=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   try{await document.fonts.load('400 20px Assistant');await document.fonts.load('700 20px Assistant')}catch(e){}
   const sp=DOC.meta.sp,MM=sp.mm,K=sp.k,base=await li('data:image/jpeg;base64,'+DOC.pages[0]);
@@ -70,7 +65,7 @@ async function submit(){const er=document.getElementById('er'),go=document.getEl
   const DT=(s,X,Y,size,col)=>{x.font=`400 ${size*K}px Assistant, Heebo, Arial`;x.fillStyle=col||'#18231d';x.direction='rtl';x.textAlign='center';x.fillText(s,X,Y)};
   DT(nm,sp.cols[0],sp.y-2*MM,12);DT(d.toLocaleDateString('he-IL'),sp.cols[1],sp.y-2*MM,12);
   const si=trim(document.getElementById('sig'));if(si){const mw=sp.cw,mh=13*MM,sc=Math.min(mw/si.width,mh/si.height),w=si.width*sc,h=si.height*sc;x.drawImage(si,sp.cols[2]-w/2,sp.y-h-1*MM,w,h)}
-  DT(`נחתם דיגיטלית מרחוק ע"י ${nm} · ת.ז. ${idn} · טל' ${ph} · ${when}${ip?' · IP '+ip:''}`,sp.pw/2,sp.y+11.5*MM,8.5,'#2f4a35');
+  DT(`נחתם דיגיטלית מרחוק${nm?' ע"י '+nm:''}${idn?' · ת.ז. '+idn:''}${ph?" · טל' "+ph:''} · ${when}`,sp.pw/2,sp.y+11.5*MM,8.5,'#2f4a35');
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
   doc.addImage(cv.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');
   for(let k=1;k<DOC.pages.length;k++){doc.addPage();doc.addImage('data:image/jpeg;base64,'+DOC.pages[k],'JPEG',0,0,210,297,undefined,'FAST')}
