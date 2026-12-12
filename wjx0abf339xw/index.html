@@ -339,8 +339,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <div class="row" style="margin-top:10px">
      <label>כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
      <label>מחיר כיסוי למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
-     <label>תאורה – מחיר (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0" placeholder="אוטומטי לפי מטר"></label>
-     <label>אורך פסי לד (מ')<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
+     <label hidden>תאורה – מחיר (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0" placeholder="אוטומטי לפי מטר"></label>
+     <label>תאורת לד – כמה מטר (המחיר לפי ההגדרות)<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
     </div>
    </div>
    <div class="card list"><h2>6 · מחיר</h2>
@@ -1115,14 +1115,14 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  const ledM=num(i.LEDM),rk=r.roofKind;
  if(rk!=='none'){const c=r.area*num(S.costs[rk]);it.push({label:'כיסוי '+ROOFN[rk],extra:true,q:m2(r.area)+' מ"ר',cost:c});mat+=c}
  {const sc=num(S.shipCost);if(sc>0||num(i.SHIP)>0){it.push({label:'משלוח / הובלה',extra:true,q:'',cost:sc});mat+=sc}}
- if(ledM>0||num(i.LED)>0){const c=ledM*num(S.costs.ledM)+num(S.costs.ledFix);it.push({label:'תאורת לד',extra:true,q:ledM?m2(ledM)+" מ'":'',cost:c});mat+=c}
+ if(ledM>0){const c=ledM*num(S.costs.ledM)+num(S.costs.ledFix);it.push({label:'תאורת לד',extra:true,q:ledM?m2(ledM)+" מ'":'',cost:c});mat+=c}
  r.items=it;r.mat=mat;r.posts=nPosts;
  {const wp=it.filter(x=>x.wall!=null),wpa=wp.reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.wallsCost=wp.reduce((a,x)=>a+(x.cost||0),0)+(paintA>0?fin*wpa/paintA:0)}
  {const cv=x=>{const p=num(x.c.p),cp=num(x.c.cp);return p>0?(x.cost||0)*cp/p:x.n*x.len*cp};let sv=0,bv=0,pv=0;
   it.forEach(x=>{if(!x.k||x.wall!=null||!x.c)return;if(x.k==='slat'||x.k==='bat')sv+=cv(x);else if(x.k==='brace')bv+=cv(x);else if(x.k==='purl')pv+=cv(x)});
   r.addSlats=sv;r.addBraces=bv;r.addPurl=pv}
  r.basePPM=num(i.PPM);r.base=r.area*r.basePPM+r.addSlats+r.addBraces+r.addPurl; r.roof=r.roofOpts.length?r.roofOpts[0].v:0; // מחיר בסיס למ"ר + תוספות לפי מחירי הרכיבים
- r.ledM=ledM;r.ledAuto=!(num(i.LED)>0);r.led=r.ledAuto?(ledM>0?ledM*num(S.ledP)+num(S.ledFixP):0):num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
+ r.ledM=ledM;r.ledAuto=true;r.led=ledM>0?ledM*num(S.ledP)+num(S.ledFixP):0;r.extra=num(i.EXTRA);r.disc=num(i.DISC);
  r.paint=col==='none'?0:paintA*num(S.colPrice[col]);r.finCost=fin;
  r.tbp=r.nTB*num(i.TBP);r.ship=num(i.SHIP);
  r.wallsA=r.walls.reduce((a,w)=>a+w.area,0);r.wallPPM=wpOf(i);r.wallsV=r.walls.reduce((a,w)=>a+w.area*r.wallPPM,0);
