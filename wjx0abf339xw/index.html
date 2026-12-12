@@ -312,6 +312,9 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <label style="margin-top:12px">איפה שמים עמודים</label>
     <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
     <p class="note" id="pmNote" hidden>כל מסגרת באמצע עומדת על 2 עמודים בקצוות בלבד, והקורה שלה מחזיקה את כל האורך. המחשבון לא בודק חוזק – וודא שהחתך מתאים.</p>
+    <label style="margin-top:12px">אלכסוני חיזוק לעמודים</label>
+    <div class="seg" id="kb"><button data-k="no">בלי אלכסונים</button><button data-k="yes">עם אלכסוני חיזוק</button></div>
+    <p class="note" id="kbNote" hidden></p>
     <div class="row" style="margin-top:12px">
      <label>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
      <label>מרווח בין קורות רוחב (ס"מ)<input id="RS" type="number" inputmode="decimal" step="5" min="20"></label>
@@ -430,7 +433,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
  <details class="card list" id="techSet"><summary><h2 style="display:inline">2 · חיתוך, סרגל משונן ופרזול – הגדרות טכניות</h2></summary>
   <p class="note" style="margin:8px 0 0">הסרגל המשונן נלקח מהחתך שסומן בטבלה כ"סרגל משונן" (הזול מביניהם). כאן רק צורת המגרעות.</p><div class="row" style="margin-top:8px"><label hidden>הסרגל עשוי מ־ (חתך מהטבלה)<select id="bSrc"></select></label><label>עומק המגרעה (ס"מ)<input id="bDn" type="number" inputmode="decimal" step="0.1"></label><label>זווית המגרעות (°)<input id="bAng" type="number" inputmode="decimal"></label><label>מרווח בין המגרעות (ס"מ)<input id="bPitch" type="number" inputmode="decimal" step="0.1"></label></div>
   <p class="note" id="bNote"></p>
-  <div class="row"><label>עובי להב המסור (מ"מ)<input id="sKerf" type="number" inputmode="decimal" step="0.5"></label><label>שארית שמישה – מאורך (ס"מ)<input id="sMinRem" type="number" inputmode="decimal"></label><label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label><label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
+  <div class="row"><label>עובי להב המסור (מ"מ)<input id="sKerf" type="number" inputmode="decimal" step="0.5"></label><label>שארית שמישה – מאורך (ס"מ)<input id="sMinRem" type="number" inputmode="decimal"></label><label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label><label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label><label>אלכסון חיזוק – אורך רגל על העמוד/הקורה (ס"מ)<input id="sBrLeg" type="number" inputmode="decimal" step="5"></label><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">חתך ברירת מחדל לכל רכיב (מתקדם)</summary>
   <div class="scroll"><table class="stack" id="matT"><thead><tr><th>רכיב</th><th>חתך</th></tr></thead><tbody></tbody></table></div>
   <p class="note">משמש כשהבחירה האוטומטית של חתכים כבויה (פרופיל הנדסי).</p></details>
@@ -567,8 +570,8 @@ ST.quotes=ST.quotes||[];
 const dimsOf=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?[num(m[0]),num(m[1])]:null};
 const ROLE_CAT={post:'post',beam:'beam',wall:'beam',raf:'beam',purl:'beam',slat:'slat',wfr:'beam'};
 // שימושים בפרגולה – כל חתך בטבלה מסומן לאילו שימושים מותר לבחור בו
-const USES={post:'עמודים',beam:'קורות מסגרת',wall:'קורת קיר',raf:'קורות רוחב',slat:'שלבי הצללה',purl:'מרישים לסנטף',batten:'סרגל משונן',wfr:'מסגרת ותמיכות לקיר הצללה',wslat:'שלבים לקיר הצללה'};
-const USES_S={post:'עמודים',beam:'מסגרת',wall:'קורת קיר',raf:'קורות רוחב',slat:'שלבים',purl:'מרישים',batten:'סרגל משונן',wfr:'מסגרת קיר הצללה',wslat:'שלבי קיר הצללה'};
+const USES={post:'עמודים',beam:'קורות מסגרת',wall:'קורת קיר',raf:'קורות רוחב',slat:'שלבי הצללה',purl:'מרישים לסנטף',batten:'סרגל משונן',wfr:'מסגרת ותמיכות לקיר הצללה',wslat:'שלבים לקיר הצללה',brace:'אלכסוני חיזוק לעמודים'};
+const USES_S={post:'עמודים',beam:'מסגרת',wall:'קורת קיר',raf:'קורות רוחב',slat:'שלבים',purl:'מרישים',batten:'סרגל משונן',wfr:'מסגרת קיר הצללה',wslat:'שלבי קיר הצללה',brace:'אלכסונים'};
 const usesOf=c=>Array.isArray(c.uses)?c.uses:c.r==='post'?['post']:c.r==='slat'?['slat','wslat']:c.r==='batten'?[]:['beam','wall','raf','purl','wfr'];
 const rOf=u=>u.includes('post')?'post':u.some(x=>['beam','wall','raf','purl','wfr'].includes(x))?'beam':(u.includes('slat')||u.includes('wslat'))?'slat':u.includes('batten')?'slat':'beam';
 const hasUse=(c,k)=>usesOf(c).includes(k);
@@ -603,7 +606,8 @@ function normCat(){
  {const bt=S.cat.find(c=>c.r==='batten');if((S.catV||0)<6&&!bt.src&&catFind('2×4'))bt.src='2×4'} // יהודה: הסרגל המשונן הוא לייסט 2×4 רגיל עם מגרעות
  S.kerf=S.kerf??4;S.minRem=S.minRem??50;
  if((S.catV||0)<7){const bt=S.cat.find(c=>c.r==='batten');S.cat.forEach(c=>{if(c.r!=='batten'&&!Array.isArray(c.uses))c.uses=usesOf(c).slice()});const src=bt&&bt.src&&catFind(bt.src);if(src&&!src.uses.includes('batten'))src.uses.push('batten')}
- S.catV=7}
+ if((S.catV||0)<8){const c=catFind('5×15');if(c&&Array.isArray(c.uses)&&!c.uses.includes('brace'))c.uses.push('brace')}
+ S.braceLeg=S.braceLeg||60;S.catV=8}
 const batOf=()=>{const b=S.cat.find(c=>c.r==='batten');{const u=S.cat.filter(c=>c.r!=='batten'&&c.t!=='glulam'&&c.avail!==false&&hasUse(c,'batten')).sort((x,y)=>num(x.p)-num(y.p))[0];if(u)b.src=u.s}const sc=b.src&&catFind(b.src);if(sc){b.b=Math.min(sc.b,sc.h);b.h=Math.max(sc.b,sc.h);b.s=sc.s}
  Object.defineProperty(b,'buy',{value:sc||b,enumerable:false,configurable:true,writable:true});return b}; // נקנה ונחתך יחד עם אותו חתך מהספק
 function legacySync(cat){ // התאמה חד-פעמית של מחירים משוערים לפי מחיר למ"ק (מעבר מגרסה ישנה)
@@ -641,11 +645,11 @@ function applySettings(x){if(!x)return;x=clone(x);
 
 /* ---- form ---- */
 const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','SHIP','EXTRA','DISC','NOTE','WPPM'];
-let tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
+let kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
 function wpOf(i){return i&&i.WPPM!=null&&String(i.WPPM).trim()!==''?num(i.WPPM):num(S.wallPPM)} // מחיר ללקוח לקיר הצללה למ"ר – בהצעה, ואם ריק לפי ההגדרות
 function blank(){return{WPPM:S.wallPPM||'',cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null,walls:[],free:'',shape:null}}
-function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
-function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.walls=walls.map(w=>Object.assign({},w));o.free=freeOn&&shape?'1':'';o.shape=shape?JSON.parse(JSON.stringify(shape)):null;o.mount=mount;o.top=top;o.pm=pm;o.pkg=pkg;o.editId=editId;return o}
+function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';kb=o.kb||'no';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
+function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.walls=walls.map(w=>Object.assign({},w));o.free=freeOn&&shape?'1':'';o.shape=shape?JSON.parse(JSON.stringify(shape)):null;o.mount=mount;o.top=top;o.pm=pm;o.kb=kb;o.pkg=pkg;o.editId=editId;return o}
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
 const WPOS={front:'חזית',back:'גב',left:'צד שמאל',right:'צד ימין'},WI={h:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="4" y1="5" x2="30" y2="5" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="9" x2="30" y2="9" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="13" x2="30" y2="13" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="17" x2="30" y2="17" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="21" x2="30" y2="21" stroke="#c6a04e" stroke-width="2"/></svg>',v:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="5" y1="4" x2="5" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="9" y1="4" x2="9" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="13" y1="4" x2="13" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="17" y1="4" x2="17" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="21" y1="4" x2="21" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="25" y1="4" x2="25" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#c6a04e" stroke-width="2"/></svg>'};
 function wallDef(p){const L=num($('L').value),D=num($('D').value),H=num($('H').value)||2.7;return{pos:p,w:p==='left'||p==='right'?D:L,h:H,dir:'h'}}
@@ -886,7 +890,7 @@ function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').h
 function drawSeg(){
  document.querySelectorAll('#mount button').forEach(b=>b.classList.toggle('on',b.dataset.m===mount));
  document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));$('lblG').hidden=true;$('lblPS').hidden=top==='slats';
- document.querySelectorAll('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.p===pm));$('pmNote').hidden=pm!=='perim';
+ document.querySelectorAll('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.p===pm));document.querySelectorAll('#kb button').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));$('pmNote').hidden=pm!=='perim';
  $('pkgs').innerHTML=S.pkgs.map((p,i)=>`<button data-i="${i}" class="${i===pkg?'on':''}">${esc(p.name)}</button>`).join('')+`<button data-i="-1" class="${pkg===-1?'on':''}">מחיר ידני</button>`;
 }
 
@@ -1056,14 +1060,27 @@ function calc(){
 }
 
 /* חלק משותף לכל סוגי הפרגולות: קטלוג → אופטימיזציית חיתוכים → צבע, פרזול, כיסוי → עלות ומחיר */
+function braceSec(){return (S.cat||[]).filter(c=>c.r!=='batten'&&c.t!=='glulam'&&c.avail!==false&&hasUse(c,'brace')).sort((a,b)=>num(a.p)-num(b.p))[0]||catFind(S.mats.raf.sec)||catFind(S.mats.beam.sec)}
+/* אלכסוני חיזוק: בכל עמוד, לכל כיוון שבו יש קורה עליונה באורך רגל לפחות. מלבן – בקואורדינטות הדגם (x מרכזי, z מ-−D/2); צורה – בקואורדינטות השרטוט */
+function braceList(r){const leg=(S.braceLeg||60)/100,B=[],e=1e-6;
+ if(r.free){(r.postsPts||[]).forEach(p=>{r.edges.forEach(ed=>{const ax=ed.q[0]-ed.p[0],ay=ed.q[1]-ed.p[1],L2=ax*ax+ay*ay||1,t=((p[0]-ed.p[0])*ax+(p[1]-ed.p[1])*ay)/L2;if(t<-e||t>1+e)return;
+   if(Math.hypot(ed.p[0]+ax*t-p[0],ed.p[1]+ay*t-p[1])>.05)return;const Ln=Math.sqrt(L2),ux=ax/Ln,uy=ay/Ln;if(t*Ln>=leg-e)B.push({x:p[0],z:p[1],dx:-ux,dz:-uy});if((1-t)*Ln>=leg-e)B.push({x:p[0],z:p[1],dx:ux,dz:uy})})});
+  const seen=new Set();return B.filter(b=>{const k=[b.x,b.z,b.dx,b.dz].map(v=>Math.round(v*100)).join();if(seen.has(k))return false;seen.add(k);return true})}
+ const {L,D,o,lines,cols}=r,zs=k=>k*D/(lines-1)-D/2,P=[];
+ for(let k=r.wall?1:0;k<lines;k++)if(r.isPostRow(k))for(let c=0;c<cols;c++)P.push([c*L/(cols-1)-L/2,zs(k)]);
+ for(let j=0;j<(r.sideN||0);j++)for(const xx of[-L/2,L/2])P.push([xx,zs(j+1)]);
+ P.forEach(([x,z])=>{if(x+leg<=L/2+o+e)B.push({x,z,dx:1,dz:0});if(x-leg>=-L/2-o-e)B.push({x,z,dx:-1,dz:0});
+  if(Math.abs(Math.abs(x)-L/2)<e){if(z+leg<=D/2+e)B.push({x,z,dx:0,dz:1});if(z-leg>=-D/2-e)B.push({x,z,dx:0,dz:-1})}});return B}
 function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
+ r.braces=(i.kb||kb)==='yes'?braceList(r):[];if(r.braces.length){const bs=braceSec(),leg=(S.braceLeg||60)/100;r.braceSec=bs;r.braceLeg=leg;r.braceLen=Math.round((leg*Math.SQRT2+(bs?Math.max(bs.b,bs.h):150)/1000)*100)/100;
+  it.push({k:'brace',cat:bs,label:'אלכסוני חיזוק לעמודים (חיתוך 45° בשני הקצוות)',n:r.braces.length,len:r.braceLen})}
  {const grp=new Map();
   r.walls.forEach((W,wi)=>{const fc=catFind(S.mats.wfr.sec),sc=(r.sunk&&ccOf('slat'))||wallSlat(),bat=batOf(),fw=(fc?Math.min(fc.b,fc.h):50)/1000,ang=(bat.ang||45)*Math.PI/180,sb=(sc?sc.b:20)/1000,sh=(sc?sc.h:40)/1000;
    const proj=sh*Math.cos(ang)+sb*Math.sin(ang),clearX=Math.max(.1,W.cross-2*fw),nS=Math.max(1,Math.floor((clearX-proj)/(bat.pitch/1000))+1),slen=Math.max(.1,W.span-2*fw);
    Object.assign(W,{nSlat:nS,slen,fw,proj,pitch:bat.pitch/1000,ang:bat.ang||45,sb,sh,frameSec:fc&&fc.s,depth:(fc?Math.max(fc.b,fc.h):100)/1000});
    it.forEach(x=>{if(x.wall!==wi)return;if(x.k==='slat'){x.n=nS;x.len=slen;x.sp=slen/Math.max(1,W.nSup-1)}if(x.k==='bat'||(x.k==='wfr'&&/תמיכות/.test(x.label)))x.len=Math.max(.1,W.cross-2*fw);if(x.k==='wfr'&&/צדדים/.test(x.label))x.len=Math.max(.1,W.h-2*fw)})});
   it.forEach(x=>{if(x.k==='wfr'&&x.wall==null)return;});
-  it.forEach(x=>{const c=x.cat||(x.k==='slat'&&x.wall!=null?((r.sunk&&ccOf('slat'))||wallSlat()):null)||(x.k==='wfr'?catFind(S.mats.wfr.sec):null)||ccOf(x.k)||catFind(S.mats[x.k].sec);x.c=c;x.sec=c?c.s:S.mats[x.k].sec;x.estP=!!(c&&(!(c.p>0)||c.e));x.cost=0;
+  it.forEach(x=>{const c=x.cat||(x.k==='slat'&&x.wall!=null?((r.sunk&&ccOf('slat'))||wallSlat()):null)||(x.k==='wfr'?catFind(S.mats.wfr.sec):null)||ccOf(x.k)||catFind((S.mats[x.k]||{}).sec);x.c=c;x.sec=c?c.s:(S.mats[x.k]||{}).sec;x.estP=!!(c&&(!(c.p>0)||c.e));x.cost=0;
    if(!c)return;if(!grp.has(c))grp.set(c,[]);grp.get(c).push(x)});
   r.order=[];r.cut=[];r.joins=0;r.bought=0;r.usedM=0;
   grp.forEach((xs,c)=>{const pcs=[];xs.forEach(x=>{for(let j=0;j<x.n;j++)pcs.push({l:x.len,label:x.label,sp:x.sp,o:x.o})});
@@ -1311,6 +1328,10 @@ function build3DFree(r,T,grp,box,roofOverride){const sw=p=>r.rot?[p[1],p[0]]:p,c
  const HW=V.hw,ang=(a,b)=>{const A=W(a),B=W(b);return Math.atan2(B[1]-A[1],B[0]-A[0])},dseg=(p,a,b)=>{const ax=b[0]-a[0],ay=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*ax+(p[1]-a[1])*ay)/(ax*ax+ay*ay||1)));return Math.hypot(a[0]+ax*t-p[0],a[1]+ay*t-p[1])};
  V.stg=2;V.posts=[];r.postsPts.forEach(p=>{const q=W(p);box(pW,H,pW,q[0],H/2,q[1],V.mat.post);const e=r.edges.find(e=>dseg(p,e.p,e.q)<.05),th=e?ang(e.p,e.q):0;HW.base(1,q[0],q[1],pW,th);HW.cap(3,q[0],q[1],H,pW,bW,th);V.posts.push(q);if(!V.det.base){V.det.base=[q[0],.1,q[1]];V.det.cap=[q[0],H,q[1]]}});
  r.edges.forEach(e=>{V.stg=e.wall?.5:3;seg(e.p,e.q,H+bH/2,bH,bW,V.mat.beam)});V.stg=3;r.fseg.forEach(f=>seg([f.a,f.y],[f.b,f.y],H+bH/2,bH,bW,V.mat.beam));
+ if(r.braces&&r.braces.length){V.stg=3.5;const bs=r.braceSec,bb=(bs?Math.min(bs.b,bs.h):50)/1000,bh=(bs?Math.max(bs.b,bs.h):150)/1000,leg=r.braceLeg;
+  r.braces.forEach(b=>{const A=W([b.x,b.z]),Bq=W([b.x+b.dx,b.z+b.dz]),dx=Bq[0]-A[0],dz=Bq[1]-A[1],off=pW/2,g=new T.Group();g.position.set(A[0]+dx*(off+leg/2),H-leg/2,A[1]+dz*(off+leg/2));g.rotation.y=-Math.atan2(dz,dx);
+   const m=new T.Mesh(new T.BoxGeometry(leg*Math.SQRT2+bh*.7,bh,bb),V.mat.raf);m.rotation.z=Math.PI/4;m.castShadow=true;g.add(m);grp.add(g);
+   HW.screw(3.5,A[0]+dx*(off+leg-.06),H-.002,A[1]+dz*(off+leg-.06),'y');if(!V.det.brace)V.det.brace=[A[0]+dx*(off+leg/2),H-leg/2,A[1]+dz*(off+leg/2)]})}
  {const cx0=r.poly.reduce((a,p)=>a+p[0],0)/r.poly.length,cy0=r.poly.reduce((a,p)=>a+p[1],0)/r.poly.length,sp=Math.max(num(S.br.wallSp),20)/100;
   r.edges.filter(e=>e.wall).forEach(e=>{const A=W(e.p),B=W(e.q),th=ang(e.p,e.q),Ln=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(Ln/sp-1e-9)+1,C=W([cx0,cy0]),nx=-Math.sin(th),nz=Math.cos(th),sd=((C[0]-A[0])*nx+(C[1]-A[1])*nz)>0?1:-1;
    for(let j=0;j<n;j++){const t=(.12+(Ln-.24)*(n>1?j/(n-1):.5))/Ln,x=A[0]+(B[0]-A[0])*t,z=A[1]+(B[1]-A[1])*t;HW.anchor(.5,x+nx*sd*bW/2,H+bH/2,z+nz*sd*bW/2,th,sd);if(!V.det.ledger)V.det.ledger=[x,H+bH/2,z]}})}
@@ -1381,6 +1402,11 @@ function build3D_(r,roofOverride){
  V.stg=3;for(let k=0;k<r.lines;k++){if(wall&&k===0){V.stg=.5;box(L,bH,bW,0,H+bH/2,zOff+bW/2,V.mat.beam);V.stg=3}else box(L+2*o,bH,bW,0,H+bH/2,zs(k),V.mat.beam)}
  if(wall){const n=Math.ceil(L/(Math.max(num(S.br.wallSp),20)/100)-1e-9)+1;for(let j=0;j<n;j++){const x=-L/2+.12+(L-.24)*(n>1?j/(n-1):.5);HW.anchor(.5,x,H+bH/2,zOff+bW,0,1)}V.det.ledger=[-L/2+.12,H+bH/2,zOff+bW]}
  const Hb=H+bH;
+ if(r.braces&&r.braces.length){V.stg=3.5;const bs=r.braceSec,bb=(bs?Math.min(bs.b,bs.h):50)/1000,bh=(bs?Math.max(bs.b,bs.h):150)/1000,leg=r.braceLeg;
+  r.braces.forEach((b,j)=>{const g=new T.Group(),Ln=leg*Math.SQRT2,off=pW/2;g.position.set(b.x+b.dx*(off+leg/2),H-leg/2,b.z+b.dz*(off+leg/2));g.rotation.y=-Math.atan2(b.dz,b.dx);
+   const m=new T.Mesh(new T.BoxGeometry(Ln+bh*.7,bh,bb),V.mat.raf);m.rotation.z=Math.PI/4;m.castShadow=true;g.add(m);grp.add(g);
+   HW.screw(3.5,b.x+b.dx*(off+.002),H-leg+.06,b.z+b.dz*(off+.002),b.dx?'u':'v');HW.screw(3.5,b.x+b.dx*(off+leg-.06),H-.002,b.z+b.dz*(off+leg-.06),'y');
+   if(!V.det.brace)V.det.brace=[b.x+b.dx*(off+leg/2),H-leg/2,b.z+b.dz*(off+leg/2)]})}
  const wallsMesh=()=>{V.stg=7;(r.walls||[]).forEach(W=>{const fw=W.fw,dp=W.depth,y0=H+bH-W.h,yC=H+bH-W.h/2,side=W.pos==='left'||W.pos==='right';
   const xs=W.pos==='left'?-(L/2+o)+dp/2:W.pos==='right'?(L/2+o)-dp/2:0,zs0=W.pos==='front'?zOff+D:W.pos==='back'?zOff:0;
   const sh=W.sft||0,put=(a,b,len,u,v)=>{ u+=sh; /* a: along-wall pos, v: height pos */ if(side)box(dp,b,a,xs,v,zOff+D/2+u,V.mat.beam);else box(a,b,dp,u,v,zs0,V.mat.beam)};
@@ -1529,6 +1555,7 @@ function render(){
  $('colNote').textContent=R.ok?($('COL').value==='none'?'ללא צבע – אין עלות צבע.':`צביעת כל הקרשים: ${m2(Math.round(R.paintA))} מ"ר עץ (כ-${R.paintL} ליטר) · עלות לנו: ${ils(R.finCost)} · ללקוח: `+(R.paint?ils(R.paint):'כלול במחיר למ"ר')):'';
  if(!tbMan&&R.ok)$('TB').value=R.nTB;$('TB').placeholder=R.ok?'אוטומטי: '+R.posts:'';$('TB').style.color=tbMan?'':'var(--mut)';
  {const n=(R.walls||[]).length;$('wallsPr').hidden=!n;$('wallsSum').textContent=n?`מתומחר בנפרד מהפרגולה: ${n} ${n>1?'קירות':'קיר'} · ${m2(R.wallsA)} מ"ר`+(R.wallPPM>0?` · ${Math.round(R.wallsV).toLocaleString('he-IL')} ₪ ללקוח (שורה נפרדת בהצעה)`:' · אין מחיר ללקוח – הקיר לא נכלל במחיר'):''}
+ {const nb=(R.braces||[]).length;$('kbNote').hidden=!(R.ok&&kb==='yes');if(R.ok&&kb==='yes')$('kbNote').textContent=nb?`${nb} אלכסונים · ${R.braceSec?R.braceSec.s:''} · ${m2(nb*R.braceLen)} מ' רץ – העלות נכנסת לעלות החומרים, המחיר ללקוח לפי המ"ר`:'אין מקום לאלכסונים (הקורות קצרות מאורך הרגל)'}
  $('tbNote').textContent=R.ok?`${R.nTB} תושבות – ${tbMan?'מספר ידני (מחק כדי לחזור לאוטומטי)':'אוטומטי, תושבת לכל עמוד'}`+(R.tbp?` · מחיר: ${ils(R.tbp)}`:' · כלול במחיר למ"ר'):'';
  drawPlan(R);drawSec(R);renderEng(R);
  if(!pend&&!$('side').classList.contains('small')){pend=requestAnimationFrame(()=>{pend=0;build3D(R)})}
@@ -1539,7 +1566,7 @@ function render(){
 function lines(roofKind){
  const i=read(),r=R,rk=roofKind||r.roofKind,pk=pkg>=0&&S.pkgs[pkg]?` – חבילת ${S.pkgs[pkg].name}`:'';
  const rv=rk==='none'?0:((r.roofOpts.find(q=>q.k===rk)||{}).v||0);
- const L=[{t:r.free?`פרגולת עץ בהתאמה אישית לפי שרטוט, ${m2(Math.round(r.area*100)/100)} מ"ר`:`פרגולת עץ ${r.wall?'צמודה לקיר':'עומדת חופשית'}, ${m2(r.L)} × ${m2(r.D)} מ'`+(r.col==='none'?', ללא צבע':`, בגוון ${COLS[r.col][0]}`)+pk,v:r.base}];
+ const L=[{t:r.free?`פרגולת עץ בהתאמה אישית לפי שרטוט, ${m2(Math.round(r.area*100)/100)} מ"ר`:`פרגולת עץ ${r.wall?'צמודה לקיר':'עומדת חופשית'}, ${m2(r.L)} × ${m2(r.D)} מ'`+(r.col==='none'?', ללא צבע':`, בגוון ${COLS[r.col][0]}`)+((r.braces||[]).length?', כולל אלכסוני חיזוק לעמודים':'')+pk,v:r.base}];
  if(rv)L.push({t:`כיסוי ${ROOFN[rk]} לחורף`,v:rv});
  (r.walls||[]).filter(w=>num(r.wallPPM)>0).forEach(w=>L.push({t:`קיר הצללה מעץ – ${w.name||WPOS[w.pos]}, ${m2(w.w)} × ${m2(w.h)} מ', שלבים ${w.dir==='h'?'אופקיים':'אנכיים'}`,v:w.area*num(r.wallPPM)}));
  if(r.paint)L.push({t:`צבע בגוון ${COLS[r.col][0]}`,v:r.paint});
@@ -1780,7 +1807,7 @@ function stageSnap(o){const {rd,cam,ct,sc,T}=V;if(!rd)return null;o=o||{};const 
  V.grp.traverse(m=>{if(m.userData.m0){m.material=m.userData.m0;delete m.userData.m0}});ch.forEach(([c,v])=>c.visible=v);
  cam.position.copy(pos);ct.target.copy(tg);ct.autoRotate=ar;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));build3D(R);V.size();cam.lookAt(tg);return url}
 function stagesIn(){V.forceHW=true;build3D(R);V.forceHW=false;const s=new Set();(V.grp?V.grp.children:[]).forEach(c=>{const st=c.userData.stg;if(st>0)s.add(st)});build3D(R);return s}
-function manParts(r){const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';let k=0;const stOf=x=>x.wall!=null?7:x.k==='post'?2:x.k==='wall'?.5:(x.k==='beam'||x.k==='wfr')?3:x.k==='raf'?4:x.k==='bat'?5:6;
+function manParts(r){const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';let k=0;const stOf=x=>x.wall!=null?7:x.k==='post'?2:x.k==='wall'?.5:x.k==='brace'?3.5:(x.k==='beam'||x.k==='wfr')?3:x.k==='raf'?4:x.k==='bat'?5:6;
  return r.items.filter(x=>x.k&&x.n>0).map(x=>({L:LET[k++]||'Z'+k,lab:x.label,sec:x.sec,n:x.n,len:x.len,st:stOf(x),wall:x.wall}))}
 /* פרזול סטנדרטי לכל חיבור (ברגים מגולוונים/נירוסטה לחוץ) + כמויות מדויקות מהחישוב, עם 10% רזרבה לברגים */
 function manHW(r){const br=r.br||{nFB:0,nWB:0,nRB:0},nTB=r.nTB||0,rs=Math.max(num(read().RS),15)/100,up=n=>Math.ceil(n*1.1),L=[],add=(st,cat,name,spec,q,note)=>{if(q>0)L.push({st,cat,name,spec,q:Math.ceil(q),note})};
@@ -1793,6 +1820,7 @@ function manHW(r){const br=r.br||{nFB:0,nWB:0,nRB:0},nTB=r.nTB||0,rs=Math.max(nu
  add(.5,'a','עוגן לקיר (בורג עיגון + דסקית)','M10×140',br.nWB,'כל '+Math.max(num(S.br.wallSp),20)+' ס"מ');
  if(r.sunk){add(4,'t','מתלה קורה (U)','לחתך '+((it.find(x=>x.k==='raf')||{}).sec||''),br.nRB);add(4,'s','בורג למתלה','5×40',up(br.nRB*8),'8 לכל מתלה')}
  else{add(4,'t','זוויתן 70×70','מגולוון',br.nRB);add(4,'s','בורג לזוויתן','5×40',up(br.nRB*4),'4 לכל זוויתן')}
+ add(3.5,'s','בורג עץ לאלכסון','8×160',up((r.braces||[]).length*4),'2 בכל קצה');
  add(5,'s','בורג לסרגל','5×70',up(sumBy(x=>x.k==='bat'&&x.wall==null)),'כל 40 ס"מ');
  const sl=it.filter(x=>(x.k==='slat'||x.k==='purl')&&x.wall==null);
  if(r.top==='purl')add(6,'s','בורג למריש','6×100',up(cross(x=>(x.k==='slat'||x.k==='purl')&&x.wall==null)),'בכל מפגש עם קורת רוחב');
@@ -1869,6 +1897,7 @@ function stepsList(r,has,parts,hw,sp,walls,sk,br,i){const P=st=>parts.filter(p=>
  if(has.has(1))S.push({st:1,t:'תושבות',det:'base',dist:.7,rep:`×${r.nTB||np}`,hw:Hs(1).filter(h=>h.cat!=='s'||/חוצה/.test(h.name)===false),txt:`מניחים כל תושבת על הסימון, מסמנים חורים, קודחים 10 מ"מ ומעגנים ב-4 עוגנים. כל התושבות בקו ישר ובאותו גובה.`});
  if(has.has(2))S.push({st:2,t:'הצבת העמודים',det:'base',dist:.9,rep:`×${np}`,parts:P(2),hw:Hs(1).filter(h=>/חוצה/.test(h.name)),txt:`מכניסים עמוד לתושבת, מאזנים אנכית בשני כיוונים וקודחים 12 מ"מ דרך העמוד. מבריגים 2 ברגים חוצים. מקבעים 2 תמוכות זמניות לכל עמוד.`});
  if(has.has(3))S.push({st:3,t:'קורות מסגרת',det:'cap',dist:.95,parts:P(3).filter(p=>p.wall==null),hw:Hs(3),txt:`שני אנשים מרימים כל קורה ומניחים על ראשי העמודים. מצמידים פלטה משני צידי הקורה ומבריגים 4 ברגים בכל פלטה (2 לעמוד, 2 לקורה). בודקים פלס לכל אורך הקורה ורק אז מהדקים סופית.`});
+ if(has.has(3.5))S.push({st:3.5,t:'אלכסוני חיזוק',det:'brace',dist:1.1,rep:`×${(r.braces||[]).length}`,parts:P(3.5),hw:Hs(3.5),txt:`מצמידים כל אלכסון בזווית 45° בין העמוד לקורה – ${Math.round((r.braceLeg||.6)*100)} ס"מ על העמוד ו-${Math.round((r.braceLeg||.6)*100)} ס"מ על הקורה. קודחים קדח מקדים ומבריגים 2 ברגים בכל קצה. בודקים שהעמוד נשאר באנך.`});
  if(has.has(4))S.push({st:4,t:'קורות רוחב',det:r.sunk?'hang':'tie',dist:.6,parts:P(4),hw:Hs(4),txt:r.sunk?`מסמנים את מיקום קורות הרוחב כל ${m2(num(i.RS)/100||0)} מ'. מבריגים מתלה בכל קצה – תחתית המתלה ${sk?Math.round(sk.drop*100):''} ס"מ מתחת לראש המסגרת. מכניסים את הקורה ומבריגים 8 ברגים בכל מתלה.`:`מניחים את קורות הרוחב על הקורות כל ${m2(num(i.RS)/100||0)} מ', ומחברים בזוויתן בכל מפגש.`});
  if(has.has(5))S.push({st:5,t:'סרגלים משוננים',det:'bat',dist:.55,parts:P(5).filter(p=>p.wall==null),hw:Hs(5),txt:`מבריגים סרגל משונן על כל קורת רוחב ולצידי המסגרת, בורג כל 40 ס"מ. כל המגרעות חייבות להיות בקו אחד לרוחב הפרגולה – מותחים חוט לבדיקה.`});
  if(has.has(6))S.push({st:6,t:r.top==='purl'?'מרישים':'שלבי הצללה',det:'slat',dist:.6,parts:P(6).filter(p=>p.wall==null),hw:Hs(6),txt:r.sunk?`מכניסים את השלבים למגרעות בזווית ${sk?sk.ang:45}°, משלב אחד לשני, ומבריגים בורג אחד בכל מפגש עם סרגל. השלבים לא בולטים מעל המסגרת.`:r.top==='purl'?`מבריגים את המרישים לרוחב קורות הרוחב, בורג בכל מפגש. מרווח שווה לכל האורך.`:`מבריגים את השלבים מעל קורות הרוחב במרווחים שווים (שבלונה), בורג בכל מפגש.`});
@@ -1983,14 +2012,14 @@ function readBat(){const b=batOf(),v=id=>num($(id).value),old=JSON.stringify([b.
 function renderSet(){renderEngSet();renderCat();renderBat();$('sKerf').value=S.kerf;$('sMinRem').value=S.minRem;
  $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<div class="crow"><span>חבילת ${esc(p.name)}</span><i class="pc">לפי חומרים</i><input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></div>`).join('');
  $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML=Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
- $('sShip').value=S.ship||0;$('sOsek').value=S.osek||'206761520';$('sOsekName').value=S.osekName||'יהודה מנדלסון';$('sPay').value=S.payTerms||'';$('sValid').value=S.validDays||14;$('sVat').value=S.vat??18;$('sCover').value=S.cover||10;$('brFrame').value=S.br.frame;$('brWall').value=S.br.wall;$('brWallSp').value=S.br.wallSp;$('brRaf').value=S.br.raf;$('sShipCost').value=S.shipCost||0;$('cTarp').value=S.costs.tarp;$('cSantaf').value=S.costs.santaf;$('cSantafBH').value=S.costs.santafBH;$('cLedM').value=S.costs.ledM;$('cLedFix').value=S.costs.ledFix;
+ $('sShip').value=S.ship||0;$('sOsek').value=S.osek||'206761520';$('sOsekName').value=S.osekName||'יהודה מנדלסון';$('sPay').value=S.payTerms||'';$('sValid').value=S.validDays||14;$('sVat').value=S.vat??18;$('sCover').value=S.cover||10;$('brFrame').value=S.br.frame;$('brWall').value=S.br.wall;$('brWallSp').value=S.br.wallSp;$('sBrLeg').value=S.braceLeg||60;$('brRaf').value=S.br.raf;$('sShipCost').value=S.shipCost||0;$('cTarp').value=S.costs.tarp;$('cSantaf').value=S.costs.santaf;$('cSantafBH').value=S.costs.santafBH;$('cLedM').value=S.costs.ledM;$('cLedFix').value=S.costs.ledFix;
  $('sTarp').value=S.roof.tarp;$('sWallPPM').value=S.wallPPM||0;$('sSantaf').value=S.roof.santaf;$('sSantafBH').value=S.roof.santafBH;
  $('dSv').value=S.d.S;$('dRS').value=S.d.RS;$('dG').value=S.d.G;$('dO').value=S.d.O;$('dH').value=S.d.H;
 }
 function readSet(){readEngSet();readCat();readBat();S.kerf=Math.max(0,num($('sKerf').value));S.minRem=Math.max(0,num($('sMinRem').value));
  document.querySelectorAll('#pkgSet input').forEach(e=>S.pkgs[+e.dataset.p].price=num(e.value));
  S.face=num($('sFace').value)||5;S.hw=num($('sHw').value);S.plate=num($('sPlate').value);document.querySelectorAll('#colSet input[data-col]').forEach(e=>S.colCost[e.dataset.col]=num(e.value));document.querySelectorAll('#colSet input[data-cp]').forEach(e=>S.colPrice[e.dataset.cp]=num(e.value));
- S.ship=num($('sShip').value);S.osek=$('sOsek').value.trim();S.osekName=$('sOsekName').value.trim();S.payTerms=$('sPay').value.trim();S.validDays=num($('sValid').value)||14;S.vat=$('sVat').value===''?18:num($('sVat').value);S.cover=num($('sCover').value)||10;S.br={frame:num($('brFrame').value),wall:num($('brWall').value),wallSp:num($('brWallSp').value)||80,raf:num($('brRaf').value)};S.shipCost=num($('sShipCost').value);
+ S.ship=num($('sShip').value);S.osek=$('sOsek').value.trim();S.osekName=$('sOsekName').value.trim();S.payTerms=$('sPay').value.trim();S.validDays=num($('sValid').value)||14;S.vat=$('sVat').value===''?18:num($('sVat').value);S.cover=num($('sCover').value)||10;S.br={frame:num($('brFrame').value),wall:num($('brWall').value),wallSp:num($('brWallSp').value)||80,raf:num($('brRaf').value)};S.braceLeg=Math.min(150,Math.max(30,num($('sBrLeg').value)||60));S.shipCost=num($('sShipCost').value);
  S.costs={tarp:num($('cTarp').value),santaf:num($('cSantaf').value),santafBH:num($('cSantafBH').value),ledM:num($('cLedM').value),ledFix:num($('cLedFix').value)};
  S.wallPPM=num($('sWallPPM').value);S.roof={tarp:num($('sTarp').value),santaf:num($('sSantaf').value),santafBH:num($('sSantafBH').value)};
  S.d={S:num($('dSv').value)||3.5,RS:num($('dRS').value)||60,G:num($('dG').value),O:num($('dO').value),H:num($('dH').value)||2.7};
@@ -2016,6 +2045,7 @@ $('wallsBox').addEventListener('input',e=>{const c=e.target.closest('[data-w]'),
  if(f==='e'){const E=fwEdges(shape),old=E[w.e],ne=E[+e.target.value];if(old&&Math.abs(w.w-old.L)<.02||w.w>ne.L)w.w=Math.round(ne.L*100)/100;w.e=ne.k;drawWalls()}
  else if(f==='pos'){const L=num($('L').value),D=num($('D').value),full=w.w===(w.pos==='left'||w.pos==='right'?D:L);w.pos=e.target.value;if(full){w.w=w.pos==='left'||w.pos==='right'?D:L;drawWalls()}}else w[f]=num(e.target.value);render()});
 $('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.p;drawSeg();render()};
+$('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;kb=b.dataset.k;drawSeg();render()};
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
 $('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
 $('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)$('PPM').value=S.pkgs[pkg].price;drawSeg();render();if(pkg<0)$('PPM').focus()};
