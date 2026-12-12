@@ -1366,7 +1366,8 @@ function HWc(T){const L={};const K=(st,kind)=>{const k=st+'|'+kind;return L[k]||
    Object.values(L).forEach(g=>{if(!g.m.length)return;const im=new T.InstancedMesh(g.kind==='p'?bx:cy,g.kind==='p'?mats.steel:mats.bolt,g.m.length);
     g.m.forEach((m,j)=>{mx.compose(new T.Vector3(...m[0]),m[1],new T.Vector3(...m[2]));im.setMatrixAt(j,mx)});im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.userData.stg=g.st;im.userData.metal=1;grp.add(im)})}};
  return H}
-function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);if(V.grp&&r.ok){const add=V.grp.add.bind(V.grp);V.hw.flush({add:o=>add(o)},V.mat)}V.stg=0}
+function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);if(V.grp&&r.ok&&V.showHW){ // פרזול לא מוצג בדגם (הכמויות נשארות בחישוב ובהזמנה)
+ const add=V.grp.add.bind(V.grp);V.hw.flush({add:o=>add(o)},V.mat)}V.stg=0}
 function build3D_(r,roofOverride){
  if(!V.T)return;const T=V.T;
  if(r.col&&V.mat){const c=new T.Color(COLS[r.col][1]);[['post',.86],['beam',.92],['raf',.96],['slat',1]].forEach(([k,f])=>V.mat[k].color.copy(c).multiplyScalar(f))}
@@ -1805,7 +1806,7 @@ async function buildManual(){if(!R||!R.ok)return null;await fontsReady();const r
  const steps=[];
  steps.push({t:'סימון על הקרקע',plan:1,txt:`מסמנים את מיקומי העמודים לפי השרטוט. מודדים אלכסונים – בפרגולה ישרה שני האלכסונים שווים. בודקים שהרצפה מתחת לכל עמוד יציבה (בטון/יסוד).`});
  if(has.has(1))steps.push({st:1,t:'תושבות לעמודים',det:'base',dist:.75,txt:`קודחים ומעגנים ${nTB} תושבות לרצפה – 4 עוגנים לכל תושבת. כל התושבות בקו ישר ובאותו גובה (פלס לייזר).`,hw:[[nTB,'תושבות עמוד']]});
- if(has.has(2))steps.push({st:2,t:'הצבת העמודים',txt:`מכניסים כל עמוד לתושבת, מאזנים אנכית בשני כיוונים ומבריגים את הברגים החוצים. גובה עמוד: ${m2(r.H)} מ'. מקבעים זמנית עם תמוכות.`});
+ if(has.has(2))steps.push({st:2,t:'תושבות והצבת העמודים',hw:[[nTB,'תושבות עמוד']],txt:`מעגנים ${nTB} תושבות לרצפה – 4 עוגנים לכל תושבת, כולן בקו ישר ובאותו גובה. מכניסים כל עמוד לתושבת, מאזנים אנכית בשני כיוונים ומבריגים את הברגים החוצים. גובה עמוד: ${m2(r.H)} מ'. מקבעים זמנית עם תמוכות.`});
  if(has.has(3))steps.push({st:3,t:'קורות מסגרת',det:r.wall&&V.det.ledger?'ledger':'cap',dist:r.wall?1.2:.9,txt:(r.wall?`מעגנים את קורת הקיר לקיר בעוגנים כל ${sp} ס"מ (${br.nWB} עוגנים) – רק לקיר שאושר כמתאים לעיגון. `:'')+`מניחים את קורות המסגרת על העמודים ומחברים בזוויתנים משני הצדדים (${br.nFB} זוגות). בודקים פלס לכל אורך הקורה.`,hw:[[br.nFB,'זוויתני עמוד–קורה'],[br.nWB,'עוגני קיר']]});
  if(has.has(4))steps.push({st:4,t:'קורות רוחב',det:r.sunk?'hang':'tie',dist:.6,txt:r.sunk?`מתקינים ${br.nRB} מתלים על פני הקורות במפלס המונמך (${sk?Math.round(sk.drop*100):''} ס"מ מתחת לראש המסגרת), ומכניסים את קורות הרוחב למתלים. מרווח: ${m2(num(i.RS)/100||0)} מ'.`:`מניחים את קורות הרוחב על קורות המסגרת במרווחים שווים ומחברים בזוויתנים (${br.nRB}).`,hw:[[br.nRB,r.sunk?'מתלים':'זוויתנים']]});
  if(has.has(5))steps.push({st:5,t:'סרגלים משוננים',txt:`מבריגים את הסרגלים המשוננים על קורות הרוחב ולצידי המסגרת, כשהמגרעות מיושרות בקו אחד לכל הרוחב.`});
@@ -1828,8 +1829,8 @@ async function buildManual(){if(!R||!R.ok)return null;await fontsReady();const r
   chip(x,String(j+1),RX-8*MM,Y+9*MM,16*MM);txt(x,s.t,RX-20*MM,Y+11.5*MM,{f:'Rubik',w:700,s:20,c:C.g});
   const iy=Y+20*MM,ih=SH-62*MM;
   if(s.plan){rr(x,14*MM,iy,BW,ih,10*K,'#fbf8f1',C.bd,2);drawPlan(x,14*MM,iy,BW,ih)}
-  else{const main=await loadU(stageSnap({upto:s.fin?99:s.st,hl:s.fin?null:s.st,dim:!s.fin,zoom:s.det?.82:.74,w:1400,h:Math.round(1400*ih/BW)}));
-   if(s.det&&V.det[s.det]){const dw=BW*.36,mw=BW-dw-4*MM;cover(x,main,14*MM+dw+4*MM,iy,mw,ih,10*K);const d=await loadU(stageSnap({upto:s.st,hl:s.st,det:s.det,dist:s.dist,w:800,h:Math.round(800*ih/dw)}));cover(x,d,14*MM,iy,dw,ih,10*K);
+  else{const main=await loadU(stageSnap({upto:s.fin?99:s.st,hl:s.fin?null:s.st,dim:!s.fin,zoom:s.det&&V.showHW?.82:.74,w:1400,h:Math.round(1400*ih/BW)}));
+   if(s.det&&V.showHW&&V.det[s.det]){const dw=BW*.36,mw=BW-dw-4*MM;cover(x,main,14*MM+dw+4*MM,iy,mw,ih,10*K);const d=await loadU(stageSnap({upto:s.st,hl:s.st,det:s.det,dist:s.dist,w:800,h:Math.round(800*ih/dw)}));cover(x,d,14*MM,iy,dw,ih,10*K);
     rr(x,14*MM,iy,dw,ih,10*K,null,C.gold,4);txt(x,'🔍 פרט חיבור',14*MM+dw-4*MM,iy+8*MM,{s:12.5,w:700,c:C.g})}
    else cover(x,main,14*MM,iy,BW,ih,10*K)}
   let ty=iy+ih+7*MM;const ps=s.st?partsOf(s.st):[];let cx=RX;
