@@ -104,7 +104,15 @@ tfoot td{font-weight:700;border:0}
 .list .seg{margin-bottom:6px}.list .seg+label,.list .note+label{margin-top:4px!important}
 .list label:not(:has(input,select)){margin-top:14px!important}
 input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;padding:0;vertical-align:middle;accent-color:#0f2c20}
-.crow{display:grid;grid-template-columns:minmax(0,1fr) 30% 30%;gap:8px;align-items:center;padding:1px 0;border-bottom:1px solid var(--line);font-size:13.5px}.crow input{min-height:30px;padding:2px 8px;margin:0}.crow.hdr{color:var(--mut);font-size:12px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 30% 30%;gap:8px;align-items:center;padding:1px 0;border-bottom:1px solid var(--line);font-size:13.5px}.crow input{min-height:30px;padding:2px 8px;margin:0}@media(max-width:760px){#catT thead{display:none}#catT tbody tr{display:grid!important;grid-template-columns:116px 1fr 1fr 74px 34px;grid-template-areas:"d u u p a" "n n l l x";gap:5px 6px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+#catT td{display:block!important;padding:0!important;border:0!important;min-width:0}#catT td::before{display:none!important}
+#catT td:nth-child(1){grid-area:d}#catT td:nth-child(2){grid-area:n}#catT td:nth-child(3){grid-area:u}#catT td:nth-child(4){grid-area:p}#catT td:nth-child(5){grid-area:l}#catT td:nth-child(6){grid-area:a;text-align:center}#catT td:nth-child(7){grid-area:x}
+#catT input,#catT select{min-height:32px!important;padding:2px 6px!important;font-size:14px!important;width:100%}#catT .cdim input{width:50px!important;padding:2px 3px!important;text-align:center}#catT:not(.all) tbody tr.na{display:none!important}#catT td:nth-child(7) .btn{width:100%;padding:4px 2px!important;font-size:12.5px}
+.catcap{display:block!important}}
+.catcap{display:none;font-size:11.5px;color:var(--mut);margin:4px 0 0}
+.pgrp{font-weight:700;font-size:13px;color:var(--g,#0f2c20);background:#f3efe4;padding:3px 8px;margin-top:6px;border-radius:6px}.pc{font-style:normal;color:var(--mut);font-size:12.5px;text-align:center}.ptab .crow input{text-align:center}#priceCard .crow small{color:var(--mut)}
+#techSet>summary{cursor:pointer;list-style:none}
+.crow.hdr{color:var(--mut);font-size:12px}
 #saveSet{position:sticky;bottom:8px;box-shadow:0 4px 16px #0003}
 #matT input{min-height:30px;padding:2px 6px;margin:0;font-size:14px}#matT td,#matT th{padding:3px 4px}
 .list h2+.row,.list .note+.row{margin-top:0}
@@ -366,7 +374,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <h2 style="margin-top:14px;font-size:16px">2. הזמנה לספק (מה קונים)</h2>
      <div class="scroll"><table class="stack" id="ordT"><thead><tr><th>חתך</th><th>אורך קורה</th><th>כמות</th><th class="n">מחיר לקורה</th><th class="n">סה"כ</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">תוכנית חיתוכים</summary><div id="cutBox"></div></details>
-     <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← עלות לנו – חומרי עץ.</p>
+     <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← מחירים ללקוח ← עץ.</p>
      <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button></div>
     </div>
    </div>
@@ -389,68 +397,43 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 </section>
 
 <section class="view" id="v-settings">
- <p class="note sstep" style="margin:0 0 4px">ההגדרות מסודרות לפי הסדר: קודם מה שהלקוח משלם, אחר כך כמה זה עולה לנו, ובסוף ברירות מחדל ואבטחה. בסוף – "שמור הגדרות".</p>
- <div class="card list"><h2>1 · מחירים ללקוח</h2>
-  <h2 style="font-size:16px;margin-top:4px">חבילות – מחיר למ"ר פרגולה</h2>
-  <div class="row" id="pkgSet"></div>
-  <h2 style="margin-top:14px;font-size:16px">תוספות – מחיר ללקוח</h2>
-  <div class="row">
-   <label>קיר הצללה – מחיר למ"ר קיר, ברירת מחדל להצעה חדשה (₪)<input id="sWallPPM" type="number" inputmode="decimal"></label>
-   <label>ברזנט (₪)<input id="sTarp" type="number" inputmode="decimal"></label>
-   <label>סנטף רגיל (₪)<input id="sSantaf" type="number" inputmode="decimal"></label>
-   <label>סנטף BH (₪)<input id="sSantafBH" type="number" inputmode="decimal"></label>
-   <label>משלוח – מחיר ברירת מחדל ללקוח (₪)<input id="sShip" type="number" inputmode="decimal"></label>
+ <div class="card list" id="priceCard"><h2>1 · מחירים ללקוח</h2>
+  <p class="note" style="margin:0 0 6px">בכל שורה: כמה זה עולה לנו, וכמה הלקוח משלם. "לפי חומרים" = המחשבון מחשב לבד מהעץ והפרזול.</p>
+  <div class="ptab">
+  <div class="crow hdr"><span>פריט</span><span>עלות לנו (₪)</span><span>ללקוח (₪)</span></div>
+  <div class="pgrp">פרגולה – למ"ר</div>
+  <div id="pkgSet"></div>
+  <div class="crow"><span>קיר הצללה <small>למ"ר קיר</small></span><i class="pc">לפי חומרים</i><input id="sWallPPM" type="number" inputmode="decimal"></div>
+  <div class="pgrp">כיסוי – למ"ר</div>
+  <div class="crow"><span>ברזנט</span><input id="cTarp" type="number" inputmode="decimal"><input id="sTarp" type="number" inputmode="decimal"></div>
+  <div class="crow"><span>סנטף רגיל</span><input id="cSantaf" type="number" inputmode="decimal"><input id="sSantaf" type="number" inputmode="decimal"></div>
+  <div class="crow"><span>סנטף BH</span><input id="cSantafBH" type="number" inputmode="decimal"><input id="sSantafBH" type="number" inputmode="decimal"></div>
+  <div class="pgrp">צבע – למ"ר עץ</div>
+  <div id="colSet"></div>
+  <div class="pgrp">תאורה, משלוח</div>
+  <div class="crow"><span>פס לד <small>למטר</small></span><input id="cLedM" type="number" inputmode="decimal"><i class="pc">בהצעה</i></div>
+  <div class="crow"><span>תאורה – חיבורים ושנאי <small>לפרגולה</small></span><input id="cLedFix" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="crow"><span>משלוח / הובלה</span><input id="sShipCost" type="number" inputmode="decimal"><input id="sShip" type="number" inputmode="decimal"></div>
+  <div class="pgrp">פרזול – עלות ליחידה (כלול במחיר למ"ר)</div>
+  <div class="crow"><span>תושבת לעמוד</span><input id="sPlate" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="crow"><span>תושבת לקורות מסגרת</span><input id="brFrame" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="crow"><span>תושבת לקורת קיר</span><input id="brWall" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="crow"><span>תושבת לקורות רוחב</span><input id="brRaf" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="crow"><span>ברגים ופרזול <small>למ"ר</small></span><input id="sHw" type="number" inputmode="decimal"><i class="pc">—</i></div>
+  <div class="pgrp">עץ – עלות למטר רץ (כלול במחיר למ"ר)</div>
   </div>
- </div>
- <div class="card list"><h2>2 · עלות לנו – חומרי עץ</h2>
-  <div class="scroll"><table class="stack" id="catT"><thead><tr><th>חתך – רוחב × גובה (ס"מ)</th><th>שם (אופציונלי)</th><th>שימוש</th><th>מחיר למטר רץ (₪)</th><th>אורכים אצל הספק (מ')</th><th>זמין</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="catcap">בכל חתך: מידות · שימוש · ₪ למטר · זמין<br>שורה שנייה: שם · אורכים אצל הספק · מחק</p><div class="scroll"><table class="stack" id="catT"><thead><tr><th>חתך – רוחב × גובה (ס"מ)</th><th>שם (אופציונלי)</th><th>שימוש</th><th>מחיר למטר רץ (₪)</th><th>אורכים אצל הספק (מ')</th><th>זמין</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="catAdd">+ הוספת חתך</button><label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="catAll" style="width:auto;min-height:0"> הצג גם חתכים לא זמינים</label></div>
-  <p class="note">זה המקום היחיד שבו מוגדרים חתכים, מחירים ואורכים – כל החישובים, השרטוט, ההזמנה לספק ותוכנית החיתוכים מתעדכנים מכאן. אורכים: כמה אורכים מופרדים בפסיק, למשל 3, 4, 5, 6.</p>
-  <h2 style="margin-top:14px;font-size:16px">סרגל עץ משונן לשלבי הצללה</h2>
-  <div class="row">
-   <label>הסרגל עשוי מ־ (חתך מהטבלה)<select id="bSrc"></select></label>
-   <label>עומק המגרעה (ס"מ)<input id="bDn" type="number" inputmode="decimal" step="0.1"></label>
-   <label>זווית המגרעות (°)<input id="bAng" type="number" inputmode="decimal"></label>
-   <label>מרווח בין המגרעות (ס"מ)<input id="bPitch" type="number" inputmode="decimal" step="0.1"></label>
-  </div>
+ </div>
+ <details class="card list" id="techSet"><summary><h2 style="display:inline">2 · חיתוך, סרגל משונן ופרזול – הגדרות טכניות</h2></summary>
+  <div class="row" style="margin-top:8px"><label>הסרגל עשוי מ־ (חתך מהטבלה)<select id="bSrc"></select></label><label>עומק המגרעה (ס"מ)<input id="bDn" type="number" inputmode="decimal" step="0.1"></label><label>זווית המגרעות (°)<input id="bAng" type="number" inputmode="decimal"></label><label>מרווח בין המגרעות (ס"מ)<input id="bPitch" type="number" inputmode="decimal" step="0.1"></label></div>
   <p class="note" id="bNote"></p>
-  <h2 style="margin-top:14px;font-size:16px">חיתוך</h2>
-  <div class="row">
-   <label>עובי להב המסור (מ"מ)<input id="sKerf" type="number" inputmode="decimal" step="0.5"></label>
-   <label>שארית שמישה – מאורך (ס"מ)<input id="sMinRem" type="number" inputmode="decimal"></label>
-   <label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label>
-  </div>
-  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">חתך ברירת מחדל לכל רכיב (מתקדם)</summary>
+  <div class="row"><label>עובי להב המסור (מ"מ)<input id="sKerf" type="number" inputmode="decimal" step="0.5"></label><label>שארית שמישה – מאורך (ס"מ)<input id="sMinRem" type="number" inputmode="decimal"></label><label>רוחב שלב הצללה מלמעלה (ס"מ)<input id="sFace" type="number" inputmode="decimal" step="0.5"></label><label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">חתך ברירת מחדל לכל רכיב (מתקדם)</summary>
   <div class="scroll"><table class="stack" id="matT"><thead><tr><th>רכיב</th><th>חתך</th></tr></thead><tbody></tbody></table></div>
   <p class="note">משמש כשהבחירה האוטומטית של חתכים כבויה (פרופיל הנדסי).</p></details>
- </div>
- <div class="card list"><h2>3 · עלות לנו – תושבות ופרזול</h2>
-  <p class="note" style="margin:0 0 10px">הכמויות מחושבות אוטומטית: לעמודים – תושבת לכל עמוד · לקורות מסגרת – תושבת על ראש כל עמוד · לקורת קיר – תושבת לקיר לפי המרווח · לקורות רוחב – תושבת בכל מקום שקורת רוחב יושבת על קורת מסגרת או קורת קיר.</p>
-  <div class="row">
-   <label>תושבת לעמוד – מחיר לתושבת אחת (₪)<input id="sPlate" type="number" inputmode="decimal"></label>
-   <label>תושבת לקורות מסגרת (₪)<input id="brFrame" type="number" inputmode="decimal"></label>
-   <label>תושבת לקורת קיר (₪)<input id="brWall" type="number" inputmode="decimal"></label>
-   <label>מרווח בין תושבות בקורת קיר (ס"מ)<input id="brWallSp" type="number" inputmode="decimal"></label>
-   <label>תושבת לקורות רוחב (₪)<input id="brRaf" type="number" inputmode="decimal"></label>
-   <label>ברגים ופרזול – לכל מ"ר (₪)<input id="sHw" type="number" inputmode="decimal"></label>
-  </div>
- </div>
- <div class="card list"><h2>4 · צבע – עלות ומחיר</h2>
-  <p class="note" style="margin:0 0 10px">המחשבון מחשב לבד את שטח כל הקרשים ומכפיל. "ללקוח" 0 = כלול במחיר למ"ר. "ללא צבע" = 0.</p>
-  <div id="colSet"></div>
-  <div class="row" style="margin-top:10px"><label>כמה מ"ר עץ צובעים בליטר צבע<input id="sCover" type="number" inputmode="decimal"></label></div>
- </div>
- <div class="card list"><h2>5 · עלות לנו – כיסוי, תאורה והובלה</h2>
-  <p class="note" style="margin:0 0 10px">העלויות האלה נכנסות לעלות החומרים ולחישוב הרווח. הלקוח לא רואה אותן.</p>
-  <div class="row">
-   <label>ברזנט – עלות למ"ר (₪)<input id="cTarp" type="number" inputmode="decimal"></label>
-   <label>סנטף רגיל – עלות למ"ר (₪)<input id="cSantaf" type="number" inputmode="decimal"></label>
-   <label>סנטף BH – עלות למ"ר (₪)<input id="cSantafBH" type="number" inputmode="decimal"></label>
-  </div>
-  <div class="row" style="margin-top:10px"><label>פס לד – עלות למטר (₪)<input id="cLedM" type="number" inputmode="decimal"></label><label>תאורה – עלות קבועה לפרגולה (₪)<input id="cLedFix" type="number" inputmode="decimal"></label><label>משלוח / הובלה – עלות לנו (₪)<input id="sShipCost" type="number" inputmode="decimal"></label></div>
-  <p class="note">עלות קבועה = שנאי, כבלים וחיבורים. נספרת רק כשיש תאורה בהצעה.</p>
- </div>
- <div class="card list"><h2>6 · פרטי העסק בהצעה</h2>
+ </details>
+ <div class="card list"><h2>3 · פרטי העסק בהצעה</h2>
   <div class="row">
    <label>שם העוסק (להצעה הרשמית)<input id="sOsekName"></label>
    <label>מספר עוסק מורשה<input id="sOsek" inputmode="numeric"></label>
@@ -459,7 +442,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    <label>תוקף הצעה ברירת מחדל (ימים)<input id="sValid" type="number" inputmode="numeric"></label>
   </div>
  </div>
- <div class="card list"><h2>7 · ברירות מחדל להצעה חדשה</h2>
+ <div class="card list"><h2>4 · ברירות מחדל להצעה חדשה</h2>
   <div class="row">
    <label>גובה עמוד (מ')<input id="dH" type="number" inputmode="decimal" step="0.1"></label>
    <label>מרחק מקס' בין עמודים (מ')<input id="dS" type="number" inputmode="decimal" step="0.1"></label>
@@ -468,7 +451,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    <label>בליטה (ס"מ)<input id="dO" type="number" inputmode="decimal"></label>
   </div>
  </div>
- <details class="card list" id="engSet"><summary style="cursor:pointer"><h2 style="display:inline">8 · פרופיל הנדסי (מתקדם)</h2></summary>
+ <details class="card list" id="engSet"><summary style="cursor:pointer"><h2 style="display:inline">5 · פרופיל הנדסי (מתקדם)</h2></summary>
   <div class="row" style="margin-top:10px">
    <label>בחירת חתכים אוטומטית<select id="eOn"><option value="1">פעיל</option><option value="0">כבוי – לפי החתכים בטבלת החומרים</option></select></label>
    <label>דרגת חוזק עץ גושני<select id="eGrade"><option>C16</option><option>C18</option><option>C24</option></select></label>
@@ -482,8 +465,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
   <ul class="note" id="engSrc" style="padding-inline-start:18px;margin:0"></ul>
   <p class="note">הנחות: סוג שירות 3 (חוץ); קורות על שני תמכים עם שלוחה; עמודים מקובעים בראשם (Lef=H); שקיעה מיידית L/300, סופית L/250, שלוחה L/150; עומס נקודתי 1 ק"נ על קורות (לא על שלבי הצללה – אינם מיועדים לדריכה). חיבורים, עיגון, יסודות ויציבות רוחבית – לתכנון מהנדס.</p>
  </details>
- <div class="card list" id="usersCard" hidden><h2>9 · משתמשים והרשאות</h2><p class="note">רק אתה רואה את זה. כל כניסה של מישהו שאינו אתה נשלחת אליך במייל.</p><div id="usersBox"></div><h2 style="margin-top:14px;font-size:16px">מכשירים עם טביעת אצבע</h2><div id="credsBox"></div></div>
- <div class="card list" id="secCardSet"><h2>10 · קוד כניסה</h2><p class="note" style="margin:0 0 10px">קוד של 6 ספרות שנדרש בכל פתיחה של המחשבון. כל ההצעות וההגדרות מגובות בגוגל דרייב של פרגולתא, מוצפנות בקוד הזה.</p><div class="btns"><button class="btn ghost" id="chPin">שנה קוד</button></div></div>
+ <div class="card list" id="usersCard" hidden><h2>6 · משתמשים והרשאות</h2><p class="note">רק אתה רואה את זה. כל כניסה של מישהו שאינו אתה נשלחת אליך במייל.</p><div id="usersBox"></div><h2 style="margin-top:14px;font-size:16px">מכשירים עם טביעת אצבע</h2><div id="credsBox"></div></div>
+ <div class="card list" id="secCardSet"><h2>7 · קוד כניסה</h2><p class="note" style="margin:0 0 10px">קוד של 6 ספרות שנדרש בכל פתיחה של המחשבון. כל ההצעות וההגדרות מגובות בגוגל דרייב של פרגולתא, מוצפנות בקוד הזה.</p><div class="btns"><button class="btn ghost" id="chPin">שנה קוד</button></div></div>
  <div class="card list"><h2>גיבוי</h2><p class="note" id="bkSt" style="margin:0 0 10px">…</p><div class="btns"><button class="btn ghost" id="bkNow">גבה עכשיו</button></div></div>
  <div class="savebar"><div class="btns"><button class="btn" id="saveSet">שמור הגדרות</button></div></div>
  <p class="note">מחירי החומרים שמופיעים כרגע הם לדוגמה בלבד – עדכן אותם לפי המחירון של הספק שלך.</p>
@@ -1959,7 +1942,7 @@ function renderCat(){
  const cm=v=>Math.round(num(v)/10*10)/10;
  $('catT').tBodies[0].innerHTML=ord.filter(([c])=>c.r!=='batten').map(([c,k])=>`<tr class="${c.avail===false?'na':''}"><td><span class="cdim"><input data-c="${k}" data-f="b" type="number" inputmode="decimal" step="0.5" value="${cm(c.b)}"><b>×</b><input data-c="${k}" data-f="h" type="number" inputmode="decimal" step="0.5" value="${cm(c.h)}"></span>${c.e?' <small title="מחיר משוער">*</small>':''}</td>
  <td><input data-c="${k}" data-f="n" value="${esc(c.n||'')}" placeholder="למשל אורן מוקצע"></td>
- <td><select data-c="${k}" data-f="r">${Object.entries(RLN).filter(([v])=>v!=='batten').map(([v,n])=>`<option value="${v}" ${c.r===v?'selected':''}>${n}</option>`).join('')}</select></td><td><input data-c="${k}" data-f="p" type="number" inputmode="decimal" value="${c.p}"></td><td><input data-c="${k}" data-f="lens" inputmode="decimal" value="${catLens(c).join(', ')}" dir="ltr"></td><td><input data-c="${k}" data-f="avail" type="checkbox" style="width:auto;min-height:0" ${c.avail===false?'':'checked'}></td><td><button class="btn ghost" data-cdel="${k}" style="padding:4px 10px">מחק</button></td></tr>`).join('');
+ <td><select data-c="${k}" data-f="r">${Object.entries(RLN).filter(([v])=>v!=='batten').map(([v,n])=>`<option value="${v}" ${c.r===v?'selected':''}>${n}</option>`).join('')}</select></td><td><input data-c="${k}" data-f="p" type="number" inputmode="decimal" placeholder="₪/מ'" value="${c.p}"></td><td><input data-c="${k}" data-f="lens" inputmode="decimal" placeholder="אורכים" value="${catLens(c).join(', ')}" dir="ltr"></td><td><input data-c="${k}" data-f="avail" type="checkbox" style="width:auto;min-height:0" ${c.avail===false?'':'checked'}></td><td><button class="btn ghost" data-cdel="${k}" style="padding:4px 10px">מחק</button></td></tr>`).join('');
  $('matT').tBodies[0].innerHTML=Object.entries(S.mats).map(([k,m])=>`<tr><td>${esc(m.name)}</td><td><select data-k="${k}">${S.cat.filter(c=>c.t!=='glulam'&&c.r===ROLE_CAT[k]).map(c=>`<option ${c.s===m.sec?'selected':''}>${esc(c.s)}</option>`).join('')}</select></td></tr>`).join('')}
 function readCat(){
  document.querySelectorAll('#catT [data-c]').forEach(x=>{const c=S.cat[+x.dataset.c],f=x.dataset.f;if(!c)return;
@@ -1982,8 +1965,8 @@ function readBat(){const b=batOf(),v=id=>num($(id).value),old=JSON.stringify([b.
  if($('bSrc').value)b.src=$('bSrc').value;b.dn=Math.max(0,Math.round(v('bDn')*10));b.ang=Math.min(80,Math.max(10,v('bAng')||45));b.pitch=Math.max(10,Math.round(v('bPitch')*10)||b.pitch);
  if(old!==JSON.stringify([b.dn,b.ang,b.pitch]))delete b.unv;batOf()}
 function renderSet(){renderEngSet();renderCat();renderBat();$('sKerf').value=S.kerf;$('sMinRem').value=S.minRem;
- $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<label>${esc(p.name)} (₪ למ"ר)<input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></label>`).join('');
- $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML='<div class="crow hdr"><span>גוון</span><span>עלות לנו</span><span>ללקוח</span></div>'+Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
+ $('pkgSet').innerHTML=S.pkgs.map((p,i)=>`<div class="crow"><span>חבילת ${esc(p.name)}</span><i class="pc">לפי חומרים</i><input data-p="${i}" type="number" inputmode="decimal" value="${esc(p.price)}"></div>`).join('');
+ $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML=Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><input data-cp="${k}" type="number" inputmode="decimal" value="${esc(S.colPrice[k])}"></div>`).join('');
  $('sShip').value=S.ship||0;$('sOsek').value=S.osek||'206761520';$('sOsekName').value=S.osekName||'יהודה מנדלסון';$('sPay').value=S.payTerms||'';$('sValid').value=S.validDays||14;$('sVat').value=S.vat??18;$('sCover').value=S.cover||10;$('brFrame').value=S.br.frame;$('brWall').value=S.br.wall;$('brWallSp').value=S.br.wallSp;$('brRaf').value=S.br.raf;$('sShipCost').value=S.shipCost||0;$('cTarp').value=S.costs.tarp;$('cSantaf').value=S.costs.santaf;$('cSantafBH').value=S.costs.santafBH;$('cLedM').value=S.costs.ledM;$('cLedFix').value=S.costs.ledFix;
  $('sTarp').value=S.roof.tarp;$('sWallPPM').value=S.wallPPM||0;$('sSantaf').value=S.roof.santaf;$('sSantafBH').value=S.roof.santafBH;
  $('dSv').value=S.d.S;$('dRS').value=S.d.RS;$('dG').value=S.d.G;$('dO').value=S.d.O;$('dH').value=S.d.H;
