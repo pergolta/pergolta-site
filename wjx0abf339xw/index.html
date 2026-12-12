@@ -1294,7 +1294,7 @@ function init3D(){
   const sun=new T.DirectionalLight(0xfff3df,.95);sun.position.set(7,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});sun.shadow.bias=-.0005;sc.add(sun);
   const g=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0xd9d4c7,roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);
-  const grid=new T.GridHelper(40,67,0xc5bfae,0xc5bfae);grid.position.y=.003;grid.material.opacity=.5;grid.material.transparent=true;sc.add(grid);
+  const grid=new T.GridHelper(40,67,0xc5bfae,0xc5bfae);grid.position.y=.003;grid.material.opacity=.5;grid.material.transparent=true;sc.add(grid);V.ground=g;V.gridH=grid;V.sun=sun;
   const ct=new T.OrbitControls(cam,rd.domElement);
   Object.assign(ct,{enableDamping:true,dampingFactor:.08,autoRotate:true,autoRotateSpeed:1.4,maxPolarAngle:Math.PI/2-.04,enablePan:true,screenSpacePanning:true,minDistance:.25,maxDistance:70});
   ct.addEventListener('start',()=>{ct.autoRotate=false;$('vRot').classList.remove('on')});
@@ -1317,19 +1317,19 @@ function build3DFree(r,T,grp,box,roofOverride){const sw=p=>r.rot?[p[1],p[0]]:p,c
  const seg=(a,b,y,hh,ww,m)=>{const A=W(a),B=W(b),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.01)return;const g=new T.Mesh(new T.BoxGeometry(L,hh,ww),m);g.position.set((A[0]+B[0])/2,y,(A[1]+B[1])/2);g.rotation.y=-Math.atan2(B[1]-A[1],B[0]-A[0]);g.castShadow=true;g.receiveShadow=true;grp.add(g)};
  const HW=V.hw,ang=(a,b)=>{const A=W(a),B=W(b);return Math.atan2(B[1]-A[1],B[0]-A[0])},dseg=(p,a,b)=>{const ax=b[0]-a[0],ay=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*ax+(p[1]-a[1])*ay)/(ax*ax+ay*ay||1)));return Math.hypot(a[0]+ax*t-p[0],a[1]+ay*t-p[1])};
  V.stg=2;V.posts=[];r.postsPts.forEach(p=>{const q=W(p);box(pW,H,pW,q[0],H/2,q[1],V.mat.post);const e=r.edges.find(e=>dseg(p,e.p,e.q)<.05),th=e?ang(e.p,e.q):0;HW.base(1,q[0],q[1],pW,th);HW.cap(3,q[0],q[1],H,pW,bW,th);V.posts.push(q);if(!V.det.base){V.det.base=[q[0],.1,q[1]];V.det.cap=[q[0],H,q[1]]}});
- V.stg=3;r.edges.forEach(e=>seg(e.p,e.q,H+bH/2,bH,bW,V.mat.beam));r.fseg.forEach(f=>seg([f.a,f.y],[f.b,f.y],H+bH/2,bH,bW,V.mat.beam));
+ r.edges.forEach(e=>{V.stg=e.wall?.5:3;seg(e.p,e.q,H+bH/2,bH,bW,V.mat.beam)});V.stg=3;r.fseg.forEach(f=>seg([f.a,f.y],[f.b,f.y],H+bH/2,bH,bW,V.mat.beam));
  {const cx0=r.poly.reduce((a,p)=>a+p[0],0)/r.poly.length,cy0=r.poly.reduce((a,p)=>a+p[1],0)/r.poly.length,sp=Math.max(num(S.br.wallSp),20)/100;
   r.edges.filter(e=>e.wall).forEach(e=>{const A=W(e.p),B=W(e.q),th=ang(e.p,e.q),Ln=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(Ln/sp-1e-9)+1,C=W([cx0,cy0]),nx=-Math.sin(th),nz=Math.cos(th),sd=((C[0]-A[0])*nx+(C[1]-A[1])*nz)>0?1:-1;
-   for(let j=0;j<n;j++){const t=(.12+(Ln-.24)*(n>1?j/(n-1):.5))/Ln,x=A[0]+(B[0]-A[0])*t,z=A[1]+(B[1]-A[1])*t;HW.anchor(3,x+nx*sd*bW/2,H+bH/2,z+nz*sd*bW/2,th,sd);if(!V.det.ledger)V.det.ledger=[x,H+bH/2,z]}})}
+   for(let j=0;j<n;j++){const t=(.12+(Ln-.24)*(n>1?j/(n-1):.5))/Ln,x=A[0]+(B[0]-A[0])*t,z=A[1]+(B[1]-A[1])*t;HW.anchor(.5,x+nx*sd*bW/2,H+bH/2,z+nz*sd*bW/2,th,sd);if(!V.det.ledger)V.det.ledger=[x,H+bH/2,z]}})}
  const sk=r.sk,rt=r.sunk&&sk?top-sk.drop:top+rH/2+.0;
  r.rafSeg.forEach(s=>{V.stg=4;seg([s.x,s.a],[s.x,s.b],r.sunk&&sk?rt-rH/2:top+rH/2,rH,rW,V.mat.raf);V.stg=5;if(r.sunk&&sk)seg([s.x,s.a],[s.x,s.b],rt+sk.batH/2,sk.batH,sk.batB,V.mat.raf);
   const A=W([s.x,s.a]),B=W([s.x,s.b]),th=Math.atan2(B[1]-A[1],B[0]-A[0]);
-  if(r.sunk&&sk){HW.hanger(4,A[0],rt-rH,A[1],rW,rH,th);HW.hanger(4,B[0],rt-rH,B[1],rW,rH,th+Math.PI);if(!V.det.hang)V.det.hang=[A[0],rt-rH/2,A[1]]}
+  if(r.sunk&&sk){HW.hanger(4,A[0],rt-rH,A[1],rW,rH,th);HW.hanger(4,B[0],rt-rH,B[1],rW,rH,th+Math.PI);if(!V.det.hang)V.det.hang=[A[0],rt-rH/2,A[1]];const Lr=Math.hypot(B[0]-A[0],B[1]-A[1]),c=Math.cos(th),sn=Math.sin(th),nb=Math.max(2,Math.round(Lr/.4));for(let t=0;t<nb;t++){const d=.15+(Lr-.3)*(t/Math.max(1,nb-1));HW.screw(5,A[0]+c*d,rt+sk.batH+.002,A[1]+sn*d,'y')}if(!V.det.bat)V.det.bat=[A[0]+c*.15,rt+sk.batH,A[1]+sn*.15]}
   else{const Lr=Math.hypot(B[0]-A[0],B[1]-A[1]),c=Math.cos(th),sn=Math.sin(th);HW.tie(4,A[0]+c*.12,top,A[1]+sn*.12,rW,th);HW.tie(4,B[0]-c*.12,top,B[1]-sn*.12,rW,th);if(!V.det.tie)V.det.tie=[A[0]+c*.12,top,A[1]+sn*.12]}});
  V.stg=6;const sl=r.slatSeg||[];if(sl.length){const im=new T.InstancedMesh(new T.BoxGeometry(1,r.sunk&&sk?sk.sh:.05,r.sunk&&sk?sk.sb:.05),V.mat.slat,sl.length),mx=new T.Matrix4(),one=new T.Vector3();
   const q0=r.sunk&&sk?new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),sk.ang*Math.PI/180):new T.Quaternion(),yy=r.sunk&&sk?top-sk.e/2:top+rH+.03;
   sl.forEach((s,j)=>{const A=W([s.a,s.y]),B=W([s.b,s.y]),L=Math.hypot(B[0]-A[0],B[1]-A[1]),q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.atan2(B[1]-A[1],B[0]-A[0])).multiply(q0);
-   mx.compose(new T.Vector3((A[0]+B[0])/2,yy,(A[1]+B[1])/2),q,new T.Vector3(L,1,1));im.setMatrixAt(j,mx)});im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im)}
+   mx.compose(new T.Vector3((A[0]+B[0])/2,yy,(A[1]+B[1])/2),q,new T.Vector3(L,1,1));im.setMatrixAt(j,mx);if(!V.det.slat&&j===Math.floor(sl.length/2))V.det.slat=[(A[0]+B[0])/2,yy,(A[1]+B[1])/2]});im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im)}
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
  V.stg=8;if(rk&&rk!=='none'&&V.mat[rk]){const sh=new T.Shape(r.poly.map(p=>{const q=W(p);return new T.Vector2(q[0],-q[1])}));const m=new T.Mesh(new T.ShapeGeometry(sh),V.mat[rk]);m.rotation.x=-Math.PI/2;m.position.y=top+.06;grp.add(m)}
  V.stg=-1;r.edges.filter(e=>e.wall).forEach(e=>seg(e.p,e.q,(H+1.5)/2,H+1.5,.25,V.mat.wall));
@@ -1338,7 +1338,10 @@ function build3DFree(r,T,grp,box,roofOverride){const sw=p=>r.rot?[p[1],p[0]]:p,c
   bx(Wl.w,fw,dp,0,y0+fw/2,0);bx(Wl.w,fw,dp,0,top-fw/2,0);for(const s1 of [-1,1])bx(fw,Wl.h,dp,s1*(Wl.w/2-fw/2),yC,0);
   const hor=Wl.dir==='h',n=Wl.nSlat,geo=hor?new T.BoxGeometry(Wl.slen,Wl.sh,Wl.sb):new T.BoxGeometry(Wl.sb,Wl.slen,Wl.sh),im=new T.InstancedMesh(geo,V.mat.slat,n),mx=new T.Matrix4(),q=new T.Quaternion().setFromAxisAngle(hor?new T.Vector3(1,0,0):new T.Vector3(0,1,0),Wl.ang*Math.PI/180),one=new T.Vector3(1,1,1);
   const span=hor?Wl.h-2*fw:Wl.w-2*fw,st=(span-(n-1)*Wl.pitch)/2;for(let j=0;j<n;j++){const t=-span/2+st+j*Wl.pitch;mx.compose(hor?new T.Vector3(0,yC+t,0):new T.Vector3(t,yC,0),q,one);im.setMatrixAt(j,mx)}
-  im.instanceMatrix.needsUpdate=true;im.castShadow=true;g.add(im);grp.add(g)});
+  im.instanceMatrix.needsUpdate=true;im.castShadow=true;g.add(im);grp.add(g);
+  {const th=Math.atan2(B[1]-A[1],B[0]-A[0]),f=HW.fr((A[0]+B[0])/2,(A[1]+B[1])/2,th),vf=dp/2+.0015;
+   for(const u of[-(Wl.w/2-fw),Wl.w/2-fw])for(const y of[y0+fw,top-fw]){HW.plate(7,f,u+(u<0?.03:-.03),y+(y<yC?.03:-.03),vf,.06,.06,.003);HW.bolt(7,f,u+(u<0?.015:-.015),y+(y<yC?.045:-.045),vf+.002,'v',.0055,.004);HW.bolt(7,f,u+(u<0?.045:-.045),y+(y<yC?.015:-.015),vf+.002,'v',.0055,.004)}
+   if(!V.det.wall){V.det.wall=f.P(-(Wl.w/2-fw),y0+fw,0);V.det.wallDir=[-Math.sin(th)+.35*Math.cos(th),.45,Math.cos(th)+.35*Math.sin(th)]}}});
  V.stg=0;const key='free'+JSON.stringify(r.poly).length+r.area;V.ct.target.set(0,H*.55,0);if(V.first||V.key!==key){fit(V.first?'iso':null);V.first=false}V.key=key}
 
 /* ---- פרזול בדגם: תושבות, זוויתנים, מתלים, עוגנים וברגים (InstancedMesh לפי שלב בנייה) ----
@@ -1367,7 +1370,7 @@ function HWc(T){const L={};const K=(st,kind)=>{const k=st+'|'+kind;return L[k]||
    Object.values(L).forEach(g=>{if(!g.m.length)return;const im=new T.InstancedMesh(g.kind==='p'?bx:cy,g.kind==='p'?mats.steel:mats.bolt,g.m.length);
     g.m.forEach((m,j)=>{mx.compose(new T.Vector3(...m[0]),m[1],new T.Vector3(...m[2]));im.setMatrixAt(j,mx)});im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.userData.stg=g.st;im.userData.metal=1;grp.add(im)})}};
  return H}
-function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);if(V.grp&&r.ok&&V.showHW){ // פרזול לא מוצג בדגם (הכמויות נשארות בחישוב ובהזמנה)
+function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);if(V.grp&&r.ok&&(V.showHW||V.forceHW)){ // פרזול לא מוצג בדגם (הכמויות נשארות בחישוב ובהזמנה)
  const add=V.grp.add.bind(V.grp);V.hw.flush({add:o=>add(o)},V.mat)}V.stg=0}
 function build3D_(r,roofOverride){
  if(!V.T)return;const T=V.T;
@@ -1382,8 +1385,8 @@ function build3D_(r,roofOverride){
  for(let k=wall?1:0;k<r.lines;k++)if(r.isPostRow(k))for(let c=0;c<r.cols;c++){const x=c*L/(r.cols-1)-L/2;box(pW,H,pW,x,H/2,zs(k),V.mat.post);PP.push([x,zs(k)])}
  for(let j=0;j<(r.sideN||0);j++)for(const xx of [-L/2,L/2]){box(pW,H,pW,xx,H/2,zs(j+1),V.mat.post);PP.push([xx,zs(j+1)])}
  PP.forEach(p=>{HW.base(1,p[0],p[1],pW,0);HW.cap(3,p[0],p[1],H,pW,bW,0)});V.posts=PP;if(PP.length){const p=PP[0];V.det.base=[p[0],.1,p[1]];V.det.cap=[p[0],H,p[1]]}
- V.stg=3;for(let k=0;k<r.lines;k++){if(wall&&k===0)box(L,bH,bW,0,H+bH/2,zOff+bW/2,V.mat.beam);else box(L+2*o,bH,bW,0,H+bH/2,zs(k),V.mat.beam)}
- if(wall){const n=Math.ceil(L/(Math.max(num(S.br.wallSp),20)/100)-1e-9)+1;for(let j=0;j<n;j++){const x=-L/2+.12+(L-.24)*(n>1?j/(n-1):.5);HW.anchor(3,x,H+bH/2,zOff+bW,Math.PI/2*0,1)}V.det.ledger=[-L/2+.12,H+bH/2,zOff+bW]}
+ V.stg=3;for(let k=0;k<r.lines;k++){if(wall&&k===0){V.stg=.5;box(L,bH,bW,0,H+bH/2,zOff+bW/2,V.mat.beam);V.stg=3}else box(L+2*o,bH,bW,0,H+bH/2,zs(k),V.mat.beam)}
+ if(wall){const n=Math.ceil(L/(Math.max(num(S.br.wallSp),20)/100)-1e-9)+1;for(let j=0;j<n;j++){const x=-L/2+.12+(L-.24)*(n>1?j/(n-1):.5);HW.anchor(.5,x,H+bH/2,zOff+bW,0,1)}V.det.ledger=[-L/2+.12,H+bH/2,zOff+bW]}
  const Hb=H+bH;
  const wallsMesh=()=>{V.stg=7;(r.walls||[]).forEach(W=>{const fw=W.fw,dp=W.depth,y0=H+bH-W.h,yC=H+bH-W.h/2,side=W.pos==='left'||W.pos==='right';
   const xs=W.pos==='left'?-(L/2+o)+dp/2:W.pos==='right'?(L/2+o)-dp/2:0,zs0=W.pos==='front'?zOff+D:W.pos==='back'?zOff:0;
@@ -1393,17 +1396,20 @@ function build3D_(r,roofOverride){
   const im=new T.InstancedMesh(geo,V.mat.slat,n),mx=new T.Matrix4(),ax=hor?(side?new T.Vector3(0,0,1):new T.Vector3(1,0,0)):new T.Vector3(0,1,0),q=new T.Quaternion().setFromAxisAngle(ax,W.ang*Math.PI/180),one=new T.Vector3(1,1,1);
   const span=hor?W.h-2*fw:W.w-2*fw,st=(span-(n-1)*W.pitch)/2;
   for(let j=0;j<n;j++){const t=-span/2+st+j*W.pitch;let p;if(hor)p=side?new T.Vector3(xs,yC+t,zOff+D/2+sh):new T.Vector3(sh,yC+t,zs0);else p=side?new T.Vector3(xs,yC,zOff+D/2+sh+t):new T.Vector3(sh+t,yC,zs0);mx.compose(p,q,one);im.setMatrixAt(j,mx)}
-  im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im)})};wallsMesh();
+  im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im);
+  {const th=side?Math.PI/2:0,cx=side?xs:sh,cz=side?zOff+D/2+sh:zs0,f=HW.fr(cx,cz,th),vf=(side?-1:1)*(dp/2+.0015);
+   for(const u of[-(W.w/2-fw),W.w/2-fw])for(const y of[y0+fw,H+bH-fw]){HW.plate(7,f,u+(u<0?.03:-.03),y+(y<yC?.03:-.03),vf,.06,.06,.003);HW.bolt(7,f,u+(u<0?.015:-.015),y+(y<yC?.045:-.045),vf+(vf>0?.002:-.002),'v',.0055,.004);HW.bolt(7,f,u+(u<0?.045:-.045),y+(y<yC?.015:-.015),vf+(vf>0?.002:-.002),'v',.0055,.004)}
+   if(!V.det.wall){const P=f.P(-(W.w/2-fw),y0+fw,0);V.det.wall=P;const sg=vf>0?1:-1;V.det.wallDir=[-Math.sin(th)*sg+.35*Math.cos(th),.45,Math.cos(th)*sg+.35*Math.sin(th)]}}})};wallsMesh();
  if(r.sunk&&r.sk){const k=r.sk,top=H+bH,rt=top-k.drop,xL=L/2+o-bW/2,bay=D/r.bays,cl=k.clear,sx=L+2*o-2*bW;
   V.stg=3;for(const xx of [-xL,xL])box(bW,bH,D,xx,H+bH/2,0,V.mat.beam); // מסגרת צד
   for(let b=0;b<r.bays;b++){const zc=zOff+b*bay+bay/2;
    for(let q=1;q<r.nRaf-1;q++){const x=q*L/(r.nRaf-1)-L/2;V.stg=4;box(k.rw,k.rh,cl,x,rt-k.rh/2,zc,V.mat.raf);V.stg=5;box(k.batB,k.batH,cl,x,rt+k.batH/2,zc,V.mat.raf);
-    HW.hanger(4,x,rt-k.rh,zc-cl/2,k.rw,k.rh,Math.PI/2);HW.hanger(4,x,rt-k.rh,zc+cl/2,k.rw,k.rh,-Math.PI/2);if(!V.det.hang)V.det.hang=[x,rt-k.rh/2,zc-cl/2];
+    HW.hanger(4,x,rt-k.rh,zc-cl/2,k.rw,k.rh,Math.PI/2);HW.hanger(4,x,rt-k.rh,zc+cl/2,k.rw,k.rh,-Math.PI/2);if(!V.det.hang)V.det.hang=[x,rt-k.rh/2,zc-cl/2];if(!V.det.bat&&q===1){V.det.bat=[x,rt+k.batH,zc-cl/2+.15];V.det.slat=[x,top-k.e/2,zc]}
     for(let t=0;t<Math.max(2,Math.round(cl/.4));t++)HW.screw(5,x,rt+k.batH+.002,zc-cl/2+.15+(cl-.3)*(t/Math.max(1,Math.round(cl/.4)-1)),'y')}
    V.stg=5;for(const xx of [-xL+bW/2+k.batB/2,xL-bW/2-k.batB/2]){box(k.batB,k.batH,cl,xx,rt+k.batH/2,zc,V.mat.raf);for(let t=0;t<Math.max(2,Math.round(cl/.4));t++)HW.screw(5,xx+k.batB/2+.002,rt+k.batH/2,zc-cl/2+.15+(cl-.3)*(t/Math.max(1,Math.round(cl/.4)-1)),'u')}}
   V.stg=6;const im=new T.InstancedMesh(new T.BoxGeometry(sx,k.sh,k.sb),V.mat.slat,r.nSlat);im.castShadow=true;im.receiveShadow=true;
   const mx=new T.Matrix4(),q4=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),k.ang*Math.PI/180),sc1=new T.Vector3(1,1,1);
-  for(let j=0;j<r.nSlat;j++){mx.compose(new T.Vector3(0,top-k.e/2,zOff+r.slatZ[j]),q4,sc1);im.setMatrixAt(j,mx)}
+  for(let j=0;j<r.nSlat;j++){mx.compose(new T.Vector3(0,top-k.e/2,zOff+r.slatZ[j]),q4,sc1);im.setMatrixAt(j,mx);for(let q=0;q<r.nRaf;q++){const xq=q===0?-xL+bW/2+k.batB/2:q===r.nRaf-1?xL-bW/2-k.batB/2:q*L/(r.nRaf-1)-L/2;HW.screw(6,xq,top-k.e/2+k.sh*.7,zOff+r.slatZ[j],'y')}}
   im.instanceMatrix.needsUpdate=true;grp.add(im);
   V.stg=-1;if(wall){const w=box(L+3,H+1.5,.25,0,(H+1.5)/2,zOff-.125,V.mat.wall);w.castShadow=false}V.stg=0;
   const key=[L,D,H,wall].join();V.ct.target.set(0,H*.55,0);if(V.first||V.key!==key){fit(V.first?'iso':null);V.first=false}V.key=key;return}
@@ -1413,6 +1419,7 @@ function build3D_(r,roofOverride){
  const sw=r.topW,tz=k=>z0+r.topFrac(k)*dz-(r.top==='purl'?(r.topFrac(k)-.5)*sw*2:0);
  V.stg=6;const im=new T.InstancedMesh(new T.BoxGeometry(L+2*o,.1,sw),V.mat.slat,r.topN);im.castShadow=true;im.receiveShadow=true;
  const mx=new T.Matrix4();for(let k=0;k<r.topN;k++){mx.makeTranslation(0,Hb+rH+.05,tz(k));im.setMatrixAt(k,mx);for(let q=0;q<r.nRaf;q++)HW.screw(6,q*L/(r.nRaf-1)-L/2,Hb+rH+.102,tz(k),'y')}
+ if(r.topN>1)V.det.slat=[L/(r.nRaf-1)-L/2,Hb+rH+.1,tz(1)];
  im.instanceMatrix.needsUpdate=true;grp.add(im);
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
  V.stg=8;if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+rH+.11,(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
@@ -1752,97 +1759,141 @@ async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  btn.disabled=false;btn.textContent='הצעת מחיר PDF';return ok
 }
 
-/* ===== ספר הוראות בנייה (סגנון איקאה) – נוצר מאותה תוצאת חישוב R ומאותו דגם ===== */
-function stageSnap(o){const {rd,cam,ct,sc,T}=V;if(!rd||!V.grp)return null;o=o||{};const w=o.w||1200,h=o.h||800;
- const pos=cam.position.clone(),tg=ct.target.clone(),ar=ct.autoRotate;ct.autoRotate=false;build3D(R,o.roof);const ch=[];
- V.grp.children.forEach(c=>{const st=c.userData.stg;const vis=st==null||st<=0||st<=(o.upto??99);ch.push([c,c.visible]);c.visible=vis;
-  if(o.hl!=null&&st===o.hl)c.traverse(m=>{if(m.material&&!m.userData.m0){m.userData.m0=m.material;m.material=c.userData.metal?V.mat.hlm:V.mat.hl}});
-  if(o.dim&&st!=null&&st>0&&st<o.hl)c.traverse(m=>{if(m.material&&!m.userData.m0&&!c.userData.metal){m.userData.m0=m.material;const d=m.material.clone();d.color.lerp(new T.Color(0xffffff),.35);m.material=d}})});
+/* ===== תוכנית בנייה (סגנון איקאה) – ציורי קווים מהדגם, עם פרזול (רק כאן, לא בדגם במחשבון) ===== */
+function lineify(hl){const T=V.T,added=[],EC=new Map(),PO={polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1};
+ const LM=new T.LineBasicMaterial({color:0x161616}),LMo=new T.LineBasicMaterial({color:0x6f6f6f}),LMw=new T.LineBasicMaterial({color:0xb5b5b5});
+ const F=c=>new T.MeshBasicMaterial(Object.assign({color:c},PO)),fl={cur:F(0xf2cf94),old:F(0xffffff),met:F(0xdbe2e6),metCur:F(0x7fb6e0),wall:F(0xf4f4f4),roof:new T.MeshBasicMaterial(Object.assign({color:0xe9f2f6,transparent:true,opacity:.45,depthWrite:false},PO))};
+ const eg=g=>{if(!EC.has(g))EC.set(g,new T.EdgesGeometry(g,24));return EC.get(g)};V.grp.updateMatrixWorld(true);
+ V.grp.children.forEach(c=>{if(!c.visible)return;const st=c.userData.stg,cur=st===hl,met=c.userData.metal;
+  c.traverse(m=>{if(!m.isMesh)return;m.userData.m0=m.material;m.material=st===-1?fl.wall:st===8?fl.roof:met?(cur?fl.metCur:fl.met):(cur?fl.cur:fl.old);
+   const lm=st===-1?LMw:(cur||met)?LM:LMo,g=eg(m.geometry);
+   if(m.isInstancedMesh){const mx=new T.Matrix4();for(let i=0;i<m.count;i++){m.getMatrixAt(i,mx);const l=new T.LineSegments(g,lm);l.matrixAutoUpdate=false;l.matrix.multiplyMatrices(m.matrixWorld,mx);added.push(l)}}
+   else{const l=new T.LineSegments(g,lm);l.matrixAutoUpdate=false;l.matrix.copy(m.matrixWorld);added.push(l)}})});
+ const lg=new T.Group();added.forEach(l=>lg.add(l));V.sc.add(lg);return()=>{V.sc.remove(lg);EC.forEach(g=>g.dispose())}}
+function stageSnap(o){const {rd,cam,ct,sc,T}=V;if(!rd)return null;o=o||{};const w=o.w||1200,h=o.h||800;
+ const pos=cam.position.clone(),tg=ct.target.clone(),ar=ct.autoRotate;ct.autoRotate=false;V.forceHW=!!o.hw;build3D(R,o.roof);V.forceHW=false;if(!V.grp)return null;const ch=[];
+ V.grp.children.forEach(c=>{const st=c.userData.stg;const vis=st==null||st===0||st===-1||st<=(o.upto??99);ch.push([c,c.visible]);c.visible=vis});
+ let undo=null;const bg=sc.background,gv=V.ground&&V.ground.visible,hv=V.gridH&&V.gridH.visible,sm=rd.shadowMap.enabled;
+ if(o.line){undo=lineify(o.hl);sc.background=new T.Color(0xffffff);if(V.ground)V.ground.visible=false;if(V.gridH)V.gridH.visible=false}
+ else{if(o.hl!=null)V.grp.children.forEach(c=>{if(c.userData.stg===o.hl)c.traverse(m=>{if(m.material&&!m.userData.m0){m.userData.m0=m.material;m.material=c.userData.metal?V.mat.hlm:V.mat.hl}})})}
+ V.grp.children.forEach(c=>{if(c.userData.stg===-1&&!o.line)c.traverse(m=>{if(m.material&&!m.userData.m0){m.userData.m0=m.material;const d=m.material.clone();d.transparent=true;d.opacity=.22;d.depthWrite=false;m.material=d}})});
  rd.setPixelRatio(1);rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
  if(o.det&&V.det[o.det]){const t=V.det[o.det],d=o.dist||.9,dir=new T.Vector3(...(o.dir||[1,.55,1.25])).normalize();ct.target.set(...t);cam.position.set(t[0]+dir.x*d,t[1]+dir.y*d,t[2]+dir.z*d)}
  else{const p=vp(o.view||'iso'),kz=Math.max(1,1.0/(w/h))*(o.zoom||1);let px=p[0]*kz,pz=p[2]*kz;
-  if(R.free&&V.det.ledger&&(o.view||'iso')==='iso'){const l=V.det.ledger,a=Math.atan2(-l[2],-l[0])+.55,hd=Math.hypot(px,pz);px=hd*Math.cos(a);pz=hd*Math.sin(a)} // מצלמה מהצד הרחוק מקיר הבית
+  if(R.free&&V.det.ledger&&(o.view||'iso')==='iso'){const l=V.det.ledger,a=Math.atan2(-l[2],-l[0])+.55,hd=Math.hypot(px,pz);px=hd*Math.cos(a);pz=hd*Math.sin(a)}
   cam.position.set(px,R.H*.5+(p[1]-R.H*.5)*kz,pz);ct.target.set(0,R.H*.45,0)}
- V.grp.children.forEach(c=>{if(c.userData.stg===-1)c.traverse(m=>{if(m.material&&!m.userData.m0){m.userData.m0=m.material;const d=m.material.clone();d.transparent=true;d.opacity=.22;d.depthWrite=false;m.material=d}})});
- cam.lookAt(ct.target);rd.render(sc,cam);const url=rd.domElement.toDataURL('image/jpeg',.9);
+ cam.lookAt(ct.target);rd.render(sc,cam);const url=rd.domElement.toDataURL('image/jpeg',.92);
+ if(undo)undo();sc.background=bg;if(V.ground)V.ground.visible=gv;if(V.gridH)V.gridH.visible=hv;
  V.grp.traverse(m=>{if(m.userData.m0){m.material=m.userData.m0;delete m.userData.m0}});ch.forEach(([c,v])=>c.visible=v);
  cam.position.copy(pos);ct.target.copy(tg);ct.autoRotate=ar;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));build3D(R);V.size();cam.lookAt(tg);return url}
-function stagesIn(){const s=new Set();(V.grp?V.grp.children:[]).forEach(c=>{const st=c.userData.stg;if(st>0)s.add(st)});return s}
-function manParts(r){const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';let k=0;const stOf=x=>x.wall!=null?7:x.k==='post'?2:(x.k==='beam'||x.k==='wall'||x.k==='wfr')?3:x.k==='raf'?4:x.k==='bat'?5:6;
- return r.items.filter(x=>x.k&&x.n>0).map(x=>({L:LET[k++]||'Z'+k,lab:x.label,sec:x.sec,n:x.n,len:x.len,st:stOf(x)}))}
-async function buildManual(){if(!R||!R.ok)return null;await fontsReady();const r=R,i=read(),T=V.T;
- const parts=manParts(r),br=r.br||{nFB:0,nWB:0,nRB:0},nTB=r.nTB||0,has=V.grp?stagesIn():new Set(),pages=[];
- const sp=Math.max(num(S.br.wallSp),20),walls=r.walls||[],rkName=r.roofKind&&r.roofKind!=='none'?ROOFN[r.roofKind]:'',sk=r.sk;
+function stagesIn(){V.forceHW=true;build3D(R);V.forceHW=false;const s=new Set();(V.grp?V.grp.children:[]).forEach(c=>{const st=c.userData.stg;if(st>0)s.add(st)});build3D(R);return s}
+function manParts(r){const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';let k=0;const stOf=x=>x.wall!=null?7:x.k==='post'?2:x.k==='wall'?.5:(x.k==='beam'||x.k==='wfr')?3:x.k==='raf'?4:x.k==='bat'?5:6;
+ return r.items.filter(x=>x.k&&x.n>0).map(x=>({L:LET[k++]||'Z'+k,lab:x.label,sec:x.sec,n:x.n,len:x.len,st:stOf(x),wall:x.wall}))}
+/* פרזול סטנדרטי לכל חיבור (ברגים מגולוונים/נירוסטה לחוץ) + כמויות מדויקות מהחישוב, עם 10% רזרבה לברגים */
+function manHW(r){const br=r.br||{nFB:0,nWB:0,nRB:0},nTB=r.nTB||0,rs=Math.max(num(read().RS),15)/100,up=n=>Math.ceil(n*1.1),L=[],add=(st,cat,name,spec,q,note)=>{if(q>0)L.push({st,cat,name,spec,q:Math.ceil(q),note})};
+ const it=r.items.filter(x=>x.k&&x.n>0),sumBy=f=>it.filter(f).reduce((a,x)=>a+x.n*(Math.ceil(x.len/.4)+1),0),cross=f=>it.filter(f).reduce((a,x)=>a+x.n*(Math.ceil(x.len/rs)+1),0);
+ add(1,'t','תושבת U לעמוד','מגולוונת, לעמוד '+((it.find(x=>x.k==='post')||{}).sec||''),nTB);
+ add(1,'a','עוגן בטון מכני','M10×100 + דסקית',nTB*4,'4 לכל תושבת');
+ add(1,'s','בורג חוצה + אום + 2 דסקיות','M12×'+Math.round(((r.eng&&r.eng.m.post&&r.eng.m.post.c?r.eng.m.post.c.b:150)+40)/10)*10,nTB*2,'2 לכל עמוד');
+ add(3,'t','פלטת חיבור עמוד–קורה','זוג לכל עמוד, מגולוונת',br.nFB*2);
+ add(3,'s','בורג עץ ראש משושה','8×80',up(br.nFB*2*4),'4 לכל פלטה');
+ add(.5,'a','עוגן לקיר (בורג עיגון + דסקית)','M10×140',br.nWB,'כל '+Math.max(num(S.br.wallSp),20)+' ס"מ');
+ if(r.sunk){add(4,'t','מתלה קורה (U)','לחתך '+((it.find(x=>x.k==='raf')||{}).sec||''),br.nRB);add(4,'s','בורג למתלה','5×40',up(br.nRB*8),'8 לכל מתלה')}
+ else{add(4,'t','זוויתן 70×70','מגולוון',br.nRB);add(4,'s','בורג לזוויתן','5×40',up(br.nRB*4),'4 לכל זוויתן')}
+ add(5,'s','בורג לסרגל','5×70',up(sumBy(x=>x.k==='bat'&&x.wall==null)),'כל 40 ס"מ');
+ const sl=it.filter(x=>(x.k==='slat'||x.k==='purl')&&x.wall==null);
+ if(r.top==='purl')add(6,'s','בורג למריש','6×100',up(cross(x=>(x.k==='slat'||x.k==='purl')&&x.wall==null)),'בכל מפגש עם קורת רוחב');
+ else add(6,'s','בורג לשלב','4×50',up(cross(x=>(x.k==='slat'||x.k==='purl')&&x.wall==null)),'בכל מפגש');
+ const ws=r.walls||[];if(ws.length){add(7,'t','זוויתן 50×50 לפינות מסגרת הקיר','מגולוון',ws.length*4);add(7,'s','בורג לזוויתן','5×40',up(ws.length*4*4));
+  add(7,'s','בורג לתמיכה ולמסגרת','6×100',up(ws.reduce((a,w)=>a+(w.nSup||2)*2+4,0)),'2 בכל קצה');add(7,'s','בורג לסרגל בקיר','5×70',up(sumBy(x=>x.k==='bat'&&x.wall!=null)));
+  add(7,'s','בורג לשלב בקיר','4×50',up(it.filter(x=>x.k==='slat'&&x.wall!=null).reduce((a,x)=>a+x.n*((ws[x.wall]||{}).nSup||2),0)));add(7,'s','בורג חיבור ראש הקיר לקורה','8×120',up(ws.reduce((a,w)=>a+Math.ceil(w.w/.5)+1,0)),'כל 50 ס"מ')}
+ const rk=r.roofKind;if(rk==='santaf'||rk==='santafBH')add(8,'s','בורג לגג עם אטם','6.3×90',up(r.area*6),'6 למ"ר');
+ return L}
+function manTools(r){const H=r.H,sunk=r.sunk,t=[['מברגה נטענת','2','+ 4 סוללות'],['מקדחה רוטטת SDS','1','לעוגנים בבטון'],['מקדח בטון 10 מ"מ','2',''],['מקדח עץ ארוך 12 מ"מ','1','לברגים החוצים'],['מקדח עץ 6 מ"מ','2','קדח מקדים'],['ביט TX30 / PH2','5 + 5',''],['מפתח רצ\'ט + בוקסות 13, 17, 19','1',''],['מסור עגול / גרונג','1','לתיקוני אורך בשטח'],['פלס 120 ס"מ','1',''],['פלס לייזר','1','לגובה אחיד'],['מטר 8 מ\'','2',''],['חוט סימון + גיר','1',''],['מלחציים 30 ס"מ','4',''],['תמוכות זמניות (קרש 2.4 מ\')',String((r.posts||0)*2),'2 לכל עמוד'],['סולם',H>2.8?'2 + פיגום':'2',''],['משקפי מגן, כפפות','לכל עובד',''],['אנשי צוות','2–3','הרמת קורות – 2 לפחות']];
+ if(sunk)t.splice(9,0,['סרגל/שבלונה למרווח השלבים','1','']);if(r.roofKind==='santaf'||r.roofKind==='santafBH')t.push(['מסור לסנטף (דיסק דק)','1','']);return t}
+async function buildManual(){if(!R||!R.ok||!V.rd)return null;await fontsReady();const r=R,i=read();
+ const parts=manParts(r),hw=manHW(r),tools=manTools(r),has=stagesIn(),pages=[],sp=Math.max(num(S.br.wallSp),20),walls=r.walls||[],sk=r.sk,br=r.br||{};
  const pg=()=>{const P=newPage();P.y=miniHead(P,'תוכנית בנייה – לשימוש פנימי');footLine(P);txt(P.x,`עמוד ${pages.length+1}`,14*MM,PH-8*MM,{s:10.5,c:C.mut,a:'left'});pages.push(P);return P};
- const RX=PW-14*MM,BW=PW-28*MM;
- const loadU=async u=>u?await loadImg(u):null;
- const chip=(x,L,X,Y,d)=>{x.beginPath();x.arc(X,Y,d/2,0,7);x.fillStyle=C.g;x.fill();txt(x,L,X,Y+d*.17,{f:'Rubik',w:700,s:d/K*.42,c:C.gold,a:'center'})};
- const partsOf=st=>parts.filter(p=>p.st===st);
- const partLine=p=>`${p.n} × ${p.lab.replace(/ – קיר.*$/,'')} · ${p.sec} · ${m2(p.len)} מ'`;
- // ---------- עמוד 1: שער ----------
+ const RX=PW-14*MM,BW=PW-28*MM,loadU=async u=>u?await loadImg(u):null;
+ const chip=(x,L,X,Y,d,bg,fg)=>{x.beginPath();x.arc(X,Y,d/2,0,7);x.fillStyle=bg||C.g;x.fill();txt(x,L,X,Y+d*.17,{f:'Rubik',w:700,s:d/K*.42,c:fg||C.gold,a:'center'})};
+ const H2=(x,t,y)=>{txt(x,t,RX,y,{f:'Rubik',w:700,s:20,c:C.g});x.fillStyle=C.gold;x.fillRect(RX-40*MM,y+3*MM,40*MM,2);return y+11*MM};
+ const row=(x,y,cells,ws,o={})=>{let X=RX;cells.forEach((c,j)=>{txt(x,String(c),X-2*MM,y,Object.assign({s:12.5},o,j===cells.length-1&&o.lastLtr?{ltr:true}:{}));X-=ws[j]});return y+7.2*MM};
+ // ---------- 1: שער ----------
  {const P=pg(),x=P.x;let y=P.y+6*MM;txt(x,'תוכנית בנייה',RX,y+10*MM,{f:'Rubik',w:700,s:34,c:C.g});
   txt(x,`${i.cName||'לקוח'}${i.cAddr?' · '+i.cAddr:''} · ${new Date().toLocaleDateString('he-IL')}`,RX,y+20*MM,{s:15,c:C.mut});y+=27*MM;
   const im=await loadU(stageSnap({w:1500,h:900}));cover(x,im,14*MM,y,BW,BW*.6,12*K);y+=BW*.6+7*MM;
-  const facts=[['מידות',r.free?`${m2(r.area)} מ"ר`:`${m2(r.L)} × ${m2(r.D)} מ'`],['גובה',`${m2(r.H)} מ'`],['עמודים',String(r.posts||0)],['סוג',r.wall?'צמודה לקיר':'עומדת חופשית'],['גג',r.sunk?'הצללה שקועה':r.top==='purl'?'מרישים':'שלבים'],['גוון',r.col==='none'?'ללא צבע':COLS[r.col][0]]];
+  const facts=[['מידות',r.free?`${m2(r.area)} מ"ר`:`${m2(r.L)} × ${m2(r.D)} מ'`],['גובה',`${m2(r.H)} מ'`],['עמודים',String(r.posts||0)],['סוג',r.wall?'צמודה לקיר':'עומדת חופשית'],['גג',r.sunk?'הצללה שקועה':r.top==='purl'?'מרישים':'שלבים'],['קירות הצללה',String(walls.length)]];
   const fw=(BW-5*3*MM)/6;facts.forEach((f,j)=>{const X=RX-j*(fw+3*MM)-fw;rr(x,X,y,fw,22*MM,8*K,C.lt);txt(x,f[0],X+fw-4*MM,y+8*MM,{s:11.5,c:C.mut});txt(x,f[1],X+fw-4*MM,y+16.5*MM,{f:'Rubik',w:700,s:14})});y+=30*MM;
   rr(x,14*MM,y,BW,24*MM,8*K,'#fff6e3','#e3c98a',2);txt(x,'⚠ מסמך פנימי לצוות. החתכים והחיבורים לפי אומדן הנדסי – לפני ביצוע נדרש אישור מהנדס מבנים.',RX-4*MM,y+9*MM,{s:13,w:700,c:'#7a5200'});
-  txt(x,'עבדו עם ציוד מגן, סולמות יציבים ושני אנשים לפחות בהרמת קורות.',RX-4*MM,y+17.5*MM,{s:12.5,c:'#7a5200'});y+=32*MM;
-  txt(x,'כלים נדרשים',RX,y,{f:'Rubik',w:700,s:17,c:C.g});y+=8*MM;
-  y=para(x,'מקדחה רוטטת + מקדחי בטון · מברגה + ביטים · מפתחות 13, 17, 19 · מסור גרונג או מסור עגול · פלס 1 מ\' + פלס לייזר · מטר ואלכסון · חוט סימון · סולמות · מלחציים · מכחול/רולר לצבע',RX,y,BW,{s:13.5},7*MM)}
- // ---------- עמוד 2: חלקים ----------
- {let P=pg(),x=P.x,y=P.y+6*MM;txt(x,'חלקי עץ',RX,y+6*MM,{f:'Rubik',w:700,s:22,c:C.g});y+=14*MM;
-  parts.forEach(p=>{if(y>PH-30*MM){P=pg();x=P.x;y=P.y+6*MM}chip(x,p.L,RX-6*MM,y,11*MM);txt(x,p.lab,RX-15*MM,y-1*MM,{s:13.5,w:700});txt(x,`${p.sec} · ${p.n} יח' × ${m2(p.len)} מ'`,RX-15*MM,y+5.5*MM,{s:12.5,c:C.mut});y+=14*MM});
-  y+=4*MM;txt(x,'פרזול',RX,y+6*MM,{f:'Rubik',w:700,s:22,c:C.g});y+=14*MM;
-  const hw=[[nTB,'תושבות עמוד לרצפה','פלטה + 2 לחיים · 4 עוגני בטון + 4 ברגים חוצים לכל תושבת'],[br.nFB,'זוויתנים עמוד–קורה','זוג פלטות לכל עמוד · 4 ברגים לכל פלטה'],[br.nWB,'עוגנים לקורת קיר',`כל ${sp} ס"מ · בורג + דסקית`],[br.nRB,r.sunk?'מתלים (U) לקורות רוחב':'זוויתנים לקורות רוחב',r.sunk?'בכל קצה של קורת רוחב · 8 ברגים למתלה':'בכל מפגש קורת רוחב–קורה · 4 ברגים']].filter(h=>h[0]>0);
-  hw.forEach(h=>{if(y>PH-30*MM){P=pg();x=P.x;y=P.y+6*MM}rr(x,RX-11*MM,y-5.5*MM,11*MM,11*MM,3*K,'#dfe5e8');txt(x,String(h[0]),RX-5.5*MM,y+1.8*MM,{f:'Rubik',w:700,s:13,a:'center'});txt(x,h[1],RX-15*MM,y-1*MM,{s:13.5,w:700});txt(x,h[2],RX-15*MM,y+5.5*MM,{s:12.5,c:C.mut});y+=14*MM});
-  // תוכנית חיתוכים
-  if(r.cut&&r.cut.length){y+=4*MM;if(y>PH-60*MM){P=pg();x=P.x;y=P.y+6*MM}txt(x,'תוכנית חיתוכים – מה קונים ואיך חותכים',RX,y+6*MM,{f:'Rubik',w:700,s:22,c:C.g});y+=14*MM;
+  txt(x,'העץ מגיע צבוע מהמפעל. ברגים ופרזול – מגולוונים או נירוסטה לשימוש חוץ.',RX-4*MM,y+17.5*MM,{s:12.5,c:'#7a5200'});y+=32*MM;
+  const nB=(r.order||[]).reduce((a,o)=>a+o.q,0),nS=hw.filter(h=>h.cat==='s').reduce((a,h)=>a+h.q,0);
+  y=para(x,`בחבילה: ${nB} קרשים וקורות · ${hw.filter(h=>h.cat==='t').reduce((a,h)=>a+h.q,0)} תושבות ופלטות · ${hw.filter(h=>h.cat==='a').reduce((a,h)=>a+h.q,0)} עוגנים · כ-${nS} ברגים · ${steps0(r,has)} שלבי עבודה`,RX,y,BW,{s:14,w:700},7*MM)}
+ // ---------- 2: כלים + פרזול ----------
+ {let P=pg(),x=P.x,y=P.y+8*MM;y=H2(x,'כלים וציוד',y);
+  y=row(x,y,['כלי','כמות','הערה'],[95*MM,25*MM,60*MM],{s:11.5,c:C.mut,w:700});
+  tools.forEach(t=>{y=row(x,y,t,[95*MM,25*MM,60*MM])});y+=6*MM;
+  y=H2(x,'פרזול וברגים – כמויות מדויקות',y);y=row(x,y,['פריט','מידה','כמות','הערה'],[70*MM,48*MM,22*MM,40*MM],{s:11.5,c:C.mut,w:700});
+  hw.forEach(h=>{if(y>PH-26*MM){P=pg();x=P.x;y=P.y+8*MM}const yy=y;rr(x,RX-3.5*MM-2.4*MM,yy-4*MM,4.8*MM,4.8*MM,1.2*K,h.cat==='t'?'#7fb6e0':h.cat==='a'?'#9aa7ad':'#555');y=row(x,y,['    '+h.name,h.spec,h.q,h.note||''],[70*MM,48*MM,22*MM,40*MM])});
+  y+=2*MM;txt(x,'ברגים כוללים 10% רזרבה. כל הפרזול לשימוש חוץ.',RX,y,{s:11.5,c:C.mut})}
+ // ---------- 3: חלקי עץ + קנייה ----------
+ {let P=pg(),x=P.x,y=P.y+8*MM;y=H2(x,'חלקי עץ (אחרי חיתוך)',y);
+  parts.forEach(p=>{if(y>PH-30*MM){P=pg();x=P.x;y=P.y+8*MM}chip(x,p.L,RX-5.5*MM,y-1*MM,10*MM);txt(x,p.lab,RX-14*MM,y-1.5*MM,{s:13,w:700});txt(x,`${p.sec} · ${p.n} יח' × ${m2(p.len)} מ'`,RX-14*MM,y+4.5*MM,{s:12,c:C.mut});y+=12.5*MM});
+  y+=4*MM;if(y>PH-60*MM){P=pg();x=P.x;y=P.y+8*MM}y=H2(x,'קרשים לקנייה (מהספק)',y);y=row(x,y,['חתך','אורך','כמות'],[60*MM,40*MM,30*MM],{s:11.5,c:C.mut,w:700});
+  (r.order||[]).forEach(o=>{if(y>PH-26*MM){P=pg();x=P.x;y=P.y+8*MM}y=row(x,y,[o.sec+(o.nm?' '+o.nm:''),m2(o.L)+" מ'",o.q],[60*MM,40*MM,30*MM])});
+  txt(x,`סה"כ ${(r.order||[]).reduce((a,o)=>a+o.q,0)} קרשים · ${m2(r.bought||0)} מ' רץ · פחת ${Math.round((r.waste||0)*100)}%`,RX,y+2*MM,{s:12.5,w:700});y+=10*MM;
+  if(r.cut&&r.cut.length){if(y>PH-60*MM){P=pg();x=P.x;y=P.y+8*MM}y=H2(x,'תרשים חיתוכים',y);
    const maxL=Math.max(...r.cut.flatMap(g=>g.bins.map(b=>b.L))),sc=(BW-40*MM)/maxL;
-   r.cut.forEach(g=>{if(y>PH-30*MM){P=pg();x=P.x;y=P.y+6*MM}txt(x,g.sec,RX,y,{f:'Rubik',w:700,s:14});y+=4*MM;
+   r.cut.forEach(g=>{if(y>PH-30*MM){P=pg();x=P.x;y=P.y+8*MM}txt(x,g.sec,RX,y,{f:'Rubik',w:700,s:14});y+=4*MM;
     const seen={};g.bins.forEach(b=>{const key=b.L+':'+b.parts.map(p=>p.l.toFixed(2)).join(',');seen[key]=seen[key]||{b,n:0};seen[key].n++});
-    Object.values(seen).forEach(({b,n})=>{if(y>PH-24*MM){P=pg();x=P.x;y=P.y+6*MM}txt(x,`${n} ×`,RX,y+5*MM,{s:12.5,w:700});let X=RX-12*MM;
+    Object.values(seen).forEach(({b,n})=>{if(y>PH-24*MM){P=pg();x=P.x;y=P.y+8*MM}txt(x,`${n} ×`,RX,y+5*MM,{s:12.5,w:700});let X=RX-12*MM;
      rr(x,X-b.L*sc,y,b.L*sc,7*MM,2*K,'#f1ede3','#cfc6ae',1);b.parts.forEach(p=>{const w=p.l*sc;rr(x,X-w,y,w-1.2,7*MM,2*K,'#e9d9b5','#a8885a',1);if(w>16*MM)txt(x,m2(p.l),X-w/2,y+5*MM,{s:11,a:'center',ltr:true});X-=w});
-     txt(x,`${m2(b.L)} מ'`,14*MM,y+5*MM,{s:11.5,c:C.mut,a:'left',ltr:true});y+=10*MM})});}}
+     if(b.rem>.005)txt(x,'פחת',X-b.rem*sc/2,y+5*MM,{s:10,a:'center',c:C.mut});txt(x,`${m2(b.L)} מ'`,14*MM,y+5*MM,{s:11.5,c:C.mut,a:'left',ltr:true});y+=10*MM})});}}
  // ---------- שלבים ----------
- const steps=[];
- steps.push({t:'סימון על הקרקע',plan:1,txt:`מסמנים את מיקומי העמודים לפי השרטוט. מודדים אלכסונים – בפרגולה ישרה שני האלכסונים שווים. בודקים שהרצפה מתחת לכל עמוד יציבה (בטון/יסוד).`});
- if(has.has(1))steps.push({st:1,t:'תושבות לעמודים',det:'base',dist:.75,txt:`קודחים ומעגנים ${nTB} תושבות לרצפה – 4 עוגנים לכל תושבת. כל התושבות בקו ישר ובאותו גובה (פלס לייזר).`,hw:[[nTB,'תושבות עמוד']]});
- if(has.has(2))steps.push({st:2,t:'תושבות והצבת העמודים',hw:[[nTB,'תושבות עמוד']],txt:`מעגנים ${nTB} תושבות לרצפה – 4 עוגנים לכל תושבת, כולן בקו ישר ובאותו גובה. מכניסים כל עמוד לתושבת, מאזנים אנכית בשני כיוונים ומבריגים את הברגים החוצים. גובה עמוד: ${m2(r.H)} מ'. מקבעים זמנית עם תמוכות.`});
- if(has.has(3))steps.push({st:3,t:'קורות מסגרת',det:r.wall&&V.det.ledger?'ledger':'cap',dist:r.wall?1.2:.9,txt:(r.wall?`מעגנים את קורת הקיר לקיר בעוגנים כל ${sp} ס"מ (${br.nWB} עוגנים) – רק לקיר שאושר כמתאים לעיגון. `:'')+`מניחים את קורות המסגרת על העמודים ומחברים בזוויתנים משני הצדדים (${br.nFB} זוגות). בודקים פלס לכל אורך הקורה.`,hw:[[br.nFB,'זוויתני עמוד–קורה'],[br.nWB,'עוגני קיר']]});
- if(has.has(4))steps.push({st:4,t:'קורות רוחב',det:r.sunk?'hang':'tie',dist:.6,txt:r.sunk?`מתקינים ${br.nRB} מתלים על פני הקורות במפלס המונמך (${sk?Math.round(sk.drop*100):''} ס"מ מתחת לראש המסגרת), ומכניסים את קורות הרוחב למתלים. מרווח: ${m2(num(i.RS)/100||0)} מ'.`:`מניחים את קורות הרוחב על קורות המסגרת במרווחים שווים ומחברים בזוויתנים (${br.nRB}).`,hw:[[br.nRB,r.sunk?'מתלים':'זוויתנים']]});
- if(has.has(5))steps.push({st:5,t:'סרגלים משוננים',txt:`מבריגים את הסרגלים המשוננים על קורות הרוחב ולצידי המסגרת, כשהמגרעות מיושרות בקו אחד לכל הרוחב.`});
- if(has.has(6))steps.push({st:6,t:r.top==='purl'?'מרישים':'שלבי הצללה',txt:r.sunk?`מכניסים את שלבי ההצללה למגרעות בזווית ${sk?sk.ang:45}°, ${r.nSlat} שלבים. השלבים לא בולטים מעל המסגרת.`:r.top==='purl'?`מבריגים את המרישים לרוחב קורות הרוחב – בסיס לסנטף.`:`מבריגים את השלבים מעל קורות הרוחב במרווחים שווים, בורג בכל מפגש.`});
- if(has.has(7))steps.push({st:7,t:walls.length>1?'קירות הצללה':'קיר הצללה',txt:walls.map(w=>`${w.name||WPOS[w.pos]}: ${m2(w.w)} × ${m2(w.h)} מ', שלבים ${w.dir==='h'?'אופקיים':'אנכיים'}`).join(' · ')+'. בונים מסגרת, מוסיפים תמיכות וסרגלים, ומכניסים את השלבים. מחברים את ראש הקיר לקורה.'});
- if(has.has(8))steps.push({st:8,t:'כיסוי',txt:`מתקינים ${rkName} בשיפוע קל לניקוז, עם ברגים ואטמים לפי הוראות היצרן.`});
- steps.push({t:'צבע וגימור',fin:1,txt:r.col==='none'?'משייפים קצוות, מנקים את השטח ומוסרים.':`צובעים בגוון ${COLS[r.col][0]} – כ-${r.paintL} ליטר לשתי שכבות. מנקים את השטח ומוסרים ללקוח.`});
- const drawPlan=(x,X,Y,Wd,Hd)=>{const ps=V.posts||[];if(!ps.length)return;let pts;
-  if(r.free){const sw=p=>r.rot?[p[1],p[0]]:p,cx=r.rot?r.D/2:r.L/2,cz=r.rot?r.L/2:r.D/2;pts=r.poly.map(p=>{const q=sw(p);return[q[0]-cx,q[1]-cz]})}else pts=[[-r.L/2,-r.D/2],[r.L/2,-r.D/2],[r.L/2,r.D/2],[-r.L/2,r.D/2]];
-  const xs=pts.map(p=>p[0]).concat(ps.map(p=>p[0])),zs=pts.map(p=>p[1]).concat(ps.map(p=>p[1])),mnx=Math.min(...xs),mxx=Math.max(...xs),mnz=Math.min(...zs),mxz=Math.max(...zs),s=Math.min((Wd-40*MM)/(mxx-mnx||1),(Hd-30*MM)/(mxz-mnz||1)),ox=X+(Wd-(mxx-mnx)*s)/2,oz=Y+12*MM;
-  const P2=p=>[ox+(p[0]-mnx)*s,oz+(p[1]-mnz)*s];x.save();x.beginPath();pts.forEach((p,k)=>{const q=P2(p);k?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fillStyle='#f3ead6';x.fill();x.strokeStyle=C.g;x.lineWidth=3;x.stroke();
-  if(r.wall&&!r.free){const a=P2(pts[0]),b=P2(pts[1]);x.fillStyle='#9a9c9d';x.fillRect(a[0]-6*MM,a[1]-4*MM,b[0]-a[0]+12*MM,3*MM)}
-  ps.forEach(p=>{const q=P2(p);x.fillStyle=C.g;x.fillRect(q[0]-2.2*MM,q[1]-2.2*MM,4.4*MM,4.4*MM)});
-  const ux=[...new Set(ps.map(p=>Math.round(p[0]*100)/100))].sort((a,b)=>a-b),uz=[...new Set(ps.map(p=>Math.round(p[1]*100)/100))].sort((a,b)=>a-b),by=oz+(mxz-mnz)*s+8*MM,bx=ox-8*MM;
-  x.strokeStyle=C.gold;x.lineWidth=2;for(let k=0;k+1<ux.length;k++){const a=ox+(ux[k]-mnx)*s,b=ox+(ux[k+1]-mnx)*s;x.beginPath();x.moveTo(a,by);x.lineTo(b,by);x.stroke();txt(x,m2(ux[k+1]-ux[k]),(a+b)/2,by+5*MM,{s:11.5,a:'center',ltr:true,w:700})}
-  for(let k=0;k+1<uz.length;k++){const a=oz+(uz[k]-mnz)*s,b=oz+(uz[k+1]-mnz)*s;x.beginPath();x.moveTo(bx,a);x.lineTo(bx,b);x.stroke();txt(x,m2(uz[k+1]-uz[k]),bx-2*MM,(a+b)/2+1.5*MM,{s:11.5,a:'right',ltr:true,w:700})}
-  txt(x,'מידות בין מרכזי עמודים (מ\')',X+Wd-4*MM,Y+6*MM,{s:11.5,c:C.mut});x.restore()};
+ const S2=stepsList(r,has,parts,hw,sp,walls,sk,br,i);
  const SH=(PH-26*MM-16*MM)/2;let P=null,slot=0;
- for(let j=0;j<steps.length;j++){const s=steps[j];if(!P||slot===2){P=pg();slot=0}const x=P.x,Y=P.y+slot*SH+2*MM;slot++;
+ for(let j=0;j<S2.length;j++){const s=S2[j],big=((s.parts||[]).length+(s.hw||[]).length)>6;if(!P||slot===2||(big&&slot===1)){P=pg();slot=0}const x=P.x,Y=P.y+slot*SH+2*MM;slot+=big?2:1;
   chip(x,String(j+1),RX-8*MM,Y+9*MM,16*MM);txt(x,s.t,RX-20*MM,Y+11.5*MM,{f:'Rubik',w:700,s:20,c:C.g});
-  const iy=Y+20*MM,ih=SH-62*MM;
-  if(s.plan){rr(x,14*MM,iy,BW,ih,10*K,'#fbf8f1',C.bd,2);drawPlan(x,14*MM,iy,BW,ih)}
-  else{const main=await loadU(stageSnap({upto:s.fin?99:s.st,hl:s.fin?null:s.st,dim:!s.fin,zoom:s.det&&V.showHW?.82:.74,w:1400,h:Math.round(1400*ih/BW)}));
-   if(s.det&&V.showHW&&V.det[s.det]){const dw=BW*.36,mw=BW-dw-4*MM;cover(x,main,14*MM+dw+4*MM,iy,mw,ih,10*K);const d=await loadU(stageSnap({upto:s.st,hl:s.st,det:s.det,dist:s.dist,w:800,h:Math.round(800*ih/dw)}));cover(x,d,14*MM,iy,dw,ih,10*K);
-    rr(x,14*MM,iy,dw,ih,10*K,null,C.gold,4);txt(x,'🔍 פרט חיבור',14*MM+dw-4*MM,iy+8*MM,{s:12.5,w:700,c:C.g})}
-   else cover(x,main,14*MM,iy,BW,ih,10*K)}
-  let ty=iy+ih+7*MM;const ps=s.st?partsOf(s.st):[];let cx=RX;
-  ps.forEach(p=>{const t=`${p.n}×  ${p.sec} · ${m2(p.len)} מ'`;fnt(x,{s:12.5,w:700});const w=x.measureText(t).width+16*MM;if(cx-w<14*MM){cx=RX;ty+=11*MM}rr(x,cx-w,ty-5.5*MM,w,10*MM,5*K,C.lt);chip(x,p.L,cx-5.5*MM,ty-.5*MM,8*MM);txt(x,t,cx-11*MM,ty+1.5*MM,{s:12.5,w:700});cx-=w+3*MM});
-  (s.hw||[]).filter(h=>h[0]>0).forEach(h=>{const t=`${h[0]}× ${h[1]}`;fnt(x,{s:12.5,w:700});const w=x.measureText(t).width+10*MM;if(cx-w<14*MM){cx=RX;ty+=11*MM}rr(x,cx-w,ty-5.5*MM,w,10*MM,5*K,'#e4edf4');txt(x,t,cx-5*MM,ty+1.5*MM,{s:12.5,w:700,c:'#1f4f74'});cx-=w+3*MM});
-  if(ps.length||(s.hw||[]).some(h=>h[0]>0))ty+=12*MM;
-  para(x,s.txt,RX,ty,BW,{s:13.5},6.6*MM);
-  if(slot===1&&j<steps.length-1){x.fillStyle=C.bd;x.fillRect(14*MM,P.y+SH,BW,2)}}
+  if(s.rep)txt(x,s.rep,14*MM,Y+11.5*MM,{f:'Rubik',w:700,s:22,c:C.g,a:'left',ltr:true});
+  const iy=Y+18*MM,ih=big?SH*1.15:SH-58*MM;
+  if(s.plan){rr(x,14*MM,iy,BW,ih,10*K,'#fff',C.bd,2);drawPlanM(x,14*MM,iy,BW,ih,r)}
+  else{const main=await loadU(stageSnap({upto:s.st,hl:s.hl??s.st,line:true,hw:true,zoom:big?1:.74,w:1500,h:Math.round(1500*ih/BW)}));cover(x,main,14*MM,iy,BW,ih,10*K);rr(x,14*MM,iy,BW,ih,10*K,null,C.bd,2);
+   if(s.det&&V.det[s.det]){const d0=Math.min(ih*.92,BW*.42),cx=14*MM+d0/2+3*MM,cy=iy+Math.min(ih,d0+8*MM)/2;const d=await loadU(stageSnap({upto:s.st,hl:s.hl??s.st,line:true,hw:true,det:s.det,dist:s.dist,dir:s.det==='wall'?V.det.wallDir:s.dir,w:700,h:700}));
+    x.save();x.beginPath();x.arc(cx,cy,d0/2,0,7);x.fillStyle='#fff';x.fill();x.clip();if(d)x.drawImage(d,cx-d0/2,cy-d0/2,d0,d0);x.restore();x.beginPath();x.arc(cx,cy,d0/2,0,7);x.strokeStyle=C.g;x.lineWidth=4;x.stroke();
+    txt(x,'🔍',cx+d0*.33,cy-d0*.33,{s:16,a:'center'})}}
+  let ty=iy+ih+7*MM,cx=RX;const put=(t,bg,fg,L)=>{fnt(x,{s:12.5,w:700});const w=x.measureText(t).width+(L?16:10)*MM;if(cx-w<14*MM){cx=RX;ty+=11*MM}rr(x,cx-w,ty-5.5*MM,w,10*MM,5*K,bg);if(L)chip(x,L,cx-5.5*MM,ty-.5*MM,8*MM);txt(x,t,cx-(L?11:5)*MM,ty+1.5*MM,{s:12.5,w:700,c:fg||C.ink});cx-=w+3*MM};
+  (s.parts||[]).forEach(p=>put(`${p.n}×  ${p.sec} · ${m2(p.len)} מ'`,C.lt,null,p.L));(s.hw||[]).forEach(h=>put(`${h.q}× ${h.name} ${h.spec}`,h.cat==='s'?'#ececec':'#e4edf4',h.cat==='s'?'#333':'#1f4f74'));
+  if((s.parts||[]).length||(s.hw||[]).length)ty+=12*MM;
+  para(x,s.txt,RX,ty,BW,{s:13},6.3*MM);
+  if(slot===1&&j<S2.length-1){x.fillStyle=C.bd;x.fillRect(14*MM,P.y+SH,BW,2)}}
  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
  pages.forEach((p,k)=>{if(k)doc.addPage();doc.addImage(p.c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST')});
  return{blob:doc.output('blob'),fname:`תוכנית בנייה פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`,pages}}
+function steps0(r,has){return stepsList(r,has,manParts(r),manHW(r),0,r.walls||[],r.sk,r.br||{},read()).length}
+function stepsList(r,has,parts,hw,sp,walls,sk,br,i){const P=st=>parts.filter(p=>p.st===st),Hs=st=>hw.filter(h=>h.st===st),S=[],np=r.posts||0;
+ const diag=!r.free&&V.posts&&V.posts.length?(()=>{const xs=V.posts.map(p=>p[0]),zs=V.posts.map(p=>p[1]);return Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))})():0;
+ S.push({t:'סימון על הקרקע',plan:1,txt:`מסמנים את מרכזי העמודים לפי השרטוט בחוט ובגיר.${diag?` בודקים אלכסון בין העמודים הקיצוניים: ${m2(diag)} מ' – שני האלכסונים חייבים להיות שווים.`:''} בודקים שמתחת לכל עמוד יש בטון/יסוד יציב.`});
+ if(has.has(.5))S.push({st:.5,t:'קורת קיר',det:'ledger',dist:1.1,dir:[.9,.5,1.4],parts:P(.5),hw:Hs(.5),txt:`מסמנים בפלס לייזר קו גובה על הקיר. מצמידים את קורת הקיר, קודחים ומעגנים כל ${sp} ס"מ. הקורה הזו קובעת את הגובה לכל הפרגולה – רק לקיר שאושר לעיגון.`});
+ if(has.has(1))S.push({st:1,t:'תושבות',det:'base',dist:.7,rep:`×${r.nTB||np}`,hw:Hs(1).filter(h=>h.cat!=='s'||/חוצה/.test(h.name)===false),txt:`מניחים כל תושבת על הסימון, מסמנים חורים, קודחים 10 מ"מ ומעגנים ב-4 עוגנים. כל התושבות בקו ישר ובאותו גובה.`});
+ if(has.has(2))S.push({st:2,t:'הצבת העמודים',det:'base',dist:.9,rep:`×${np}`,parts:P(2),hw:Hs(1).filter(h=>/חוצה/.test(h.name)),txt:`מכניסים עמוד לתושבת, מאזנים אנכית בשני כיוונים וקודחים 12 מ"מ דרך העמוד. מבריגים 2 ברגים חוצים. מקבעים 2 תמוכות זמניות לכל עמוד.`});
+ if(has.has(3))S.push({st:3,t:'קורות מסגרת',det:'cap',dist:.95,parts:P(3).filter(p=>p.wall==null),hw:Hs(3),txt:`שני אנשים מרימים כל קורה ומניחים על ראשי העמודים. מצמידים פלטה משני צידי הקורה ומבריגים 4 ברגים בכל פלטה (2 לעמוד, 2 לקורה). בודקים פלס לכל אורך הקורה ורק אז מהדקים סופית.`});
+ if(has.has(4))S.push({st:4,t:'קורות רוחב',det:r.sunk?'hang':'tie',dist:.6,parts:P(4),hw:Hs(4),txt:r.sunk?`מסמנים את מיקום קורות הרוחב כל ${m2(num(i.RS)/100||0)} מ'. מבריגים מתלה בכל קצה – תחתית המתלה ${sk?Math.round(sk.drop*100):''} ס"מ מתחת לראש המסגרת. מכניסים את הקורה ומבריגים 8 ברגים בכל מתלה.`:`מניחים את קורות הרוחב על הקורות כל ${m2(num(i.RS)/100||0)} מ', ומחברים בזוויתן בכל מפגש.`});
+ if(has.has(5))S.push({st:5,t:'סרגלים משוננים',det:'bat',dist:.55,parts:P(5).filter(p=>p.wall==null),hw:Hs(5),txt:`מבריגים סרגל משונן על כל קורת רוחב ולצידי המסגרת, בורג כל 40 ס"מ. כל המגרעות חייבות להיות בקו אחד לרוחב הפרגולה – מותחים חוט לבדיקה.`});
+ if(has.has(6))S.push({st:6,t:r.top==='purl'?'מרישים':'שלבי הצללה',det:'slat',dist:.6,parts:P(6).filter(p=>p.wall==null),hw:Hs(6),txt:r.sunk?`מכניסים את השלבים למגרעות בזווית ${sk?sk.ang:45}°, משלב אחד לשני, ומבריגים בורג אחד בכל מפגש עם סרגל. השלבים לא בולטים מעל המסגרת.`:r.top==='purl'?`מבריגים את המרישים לרוחב קורות הרוחב, בורג בכל מפגש. מרווח שווה לכל האורך.`:`מבריגים את השלבים מעל קורות הרוחב במרווחים שווים (שבלונה), בורג בכל מפגש.`});
+ if(has.has(7))S.push({st:7,t:walls.length>1?'קירות הצללה':'קיר הצללה',det:'wall',dist:.75,parts:P(7),hw:Hs(7),txt:walls.map(w=>`${w.name||WPOS[w.pos]}: ${m2(w.w)} × ${m2(w.h)} מ'`).join(' · ')+'. מרכיבים מסגרת על הקרקע עם זוויתן בכל פינה, מוסיפים תמיכות וסרגלים, מכניסים שלבים, מרימים ומבריגים את ראש הקיר לקורה כל 50 ס"מ.'});
+ if(has.has(8))S.push({st:8,t:'כיסוי',hw:Hs(8),txt:`מתקינים את ה${ROOFN[r.roofKind]||'כיסוי'} בשיפוע קל לניקוז, 6 ברגים עם אטם למ"ר, חפיפה של גל אחד בין לוחות.`});
+ S.push({st:99,hl:-9,t:'בדיקה ומסירה',txt:'עוברים על כל הברגים והחיבורים, בודקים פלס ואנך. מסירים תמוכות זמניות. צובעים בצבע תיקון כל קצה שנחתך בשטח. מנקים את השטח ומצלמים לתיק העבודה.'});
+ return S}
+function drawPlanM(x,X,Y,Wd,Hd,r){const ps=V.posts||[];if(!ps.length)return;let pts;
+ if(r.free){const sw=p=>r.rot?[p[1],p[0]]:p,cx=r.rot?r.D/2:r.L/2,cz=r.rot?r.L/2:r.D/2;pts=r.poly.map(p=>{const q=sw(p);return[q[0]-cx,q[1]-cz]})}else pts=[[-r.L/2,-r.D/2],[r.L/2,-r.D/2],[r.L/2,r.D/2],[-r.L/2,r.D/2]];
+ const xs=pts.map(p=>p[0]).concat(ps.map(p=>p[0])),zs=pts.map(p=>p[1]).concat(ps.map(p=>p[1])),mnx=Math.min(...xs),mxx=Math.max(...xs),mnz=Math.min(...zs),mxz=Math.max(...zs),s=Math.min((Wd-40*MM)/(mxx-mnx||1),(Hd-30*MM)/(mxz-mnz||1)),ox=X+(Wd-(mxx-mnx)*s)/2,oz=Y+12*MM;
+ const P2=p=>[ox+(p[0]-mnx)*s,oz+(p[1]-mnz)*s];x.save();x.beginPath();pts.forEach((p,k)=>{const q=P2(p);k?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fillStyle='#fbf6ea';x.fill();x.strokeStyle='#161616';x.lineWidth=3;x.stroke();
+ if(r.wall&&!r.free){const a=P2(pts[0]),b=P2(pts[1]);x.fillStyle='#9a9c9d';x.fillRect(a[0]-6*MM,a[1]-4*MM,b[0]-a[0]+12*MM,3*MM)}
+ ps.forEach(p=>{const q=P2(p);x.fillStyle='#161616';x.fillRect(q[0]-2.2*MM,q[1]-2.2*MM,4.4*MM,4.4*MM)});
+ if(!r.free&&ps.length>1){const xs2=ps.map(p=>p[0]),zs2=ps.map(p=>p[1]),a=P2([Math.min(...xs2),Math.min(...zs2)]),b=P2([Math.max(...xs2),Math.max(...zs2)]),c=P2([Math.max(...xs2),Math.min(...zs2)]),d=P2([Math.min(...xs2),Math.max(...zs2)]);x.setLineDash([8,6]);x.strokeStyle='#b4561e';x.lineWidth=2;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.moveTo(...c);x.lineTo(...d);x.stroke();x.setLineDash([])}
+ const ux=[...new Set(ps.map(p=>Math.round(p[0]*100)/100))].sort((a,b)=>a-b),uz=[...new Set(ps.map(p=>Math.round(p[1]*100)/100))].sort((a,b)=>a-b),by=oz+(mxz-mnz)*s+8*MM,bx=ox-8*MM;
+ x.strokeStyle=C.gold;x.lineWidth=2;for(let k=0;k+1<ux.length;k++){const a=ox+(ux[k]-mnx)*s,b=ox+(ux[k+1]-mnx)*s;x.beginPath();x.moveTo(a,by);x.lineTo(b,by);x.stroke();txt(x,m2(ux[k+1]-ux[k]),(a+b)/2,by+5*MM,{s:11.5,a:'center',ltr:true,w:700})}
+ for(let k=0;k+1<uz.length;k++){const a=oz+(uz[k]-mnz)*s,b=oz+(uz[k+1]-mnz)*s;x.beginPath();x.moveTo(bx,a);x.lineTo(bx,b);x.stroke();txt(x,m2(uz[k+1]-uz[k]),bx-2*MM,(a+b)/2+1.5*MM,{s:11.5,a:'right',ltr:true,w:700})}
+ txt(x,'מידות בין מרכזי עמודים (מ\') · קו מקווקו = אלכסון לבדיקה',X+Wd-4*MM,Y+6*MM,{s:11.5,c:C.mut});x.restore()}
 async function saveFile(F){if(!F||!F.blob)return;
  if(!downloads&&window.claude&&claude.use){try{downloads=await claude.use('downloads')}catch(e){}}
  if(downloads){try{await downloads.save({filename:F.fname,data:F.blob});return}catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){toast('רגע… נסה שוב בעוד כמה שניות');return}}}
