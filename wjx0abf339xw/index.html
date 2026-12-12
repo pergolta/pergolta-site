@@ -113,6 +113,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0 0 0 8px;paddin
 .ubtn{width:100%;min-height:32px;text-align:right;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font:13px Heebo,sans-serif;color:var(--ink);cursor:pointer;line-height:1.3}.ubtn i{color:#b4561e}
 .upop{position:absolute;z-index:30;top:100%;right:0;background:#fff;border:1px solid #c6a04e;border-radius:10px;box-shadow:0 8px 24px #0003;padding:10px 12px;display:grid;gap:4px;min-width:230px;font-size:14px}.upop label{display:flex!important;gap:8px;align-items:center;font-weight:400;margin:0}.upop input{width:auto!important;min-height:0!important}
 .pkrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pkrow b{min-width:80px}.pkrow label{white-space:nowrap;width:auto!important;display:inline-flex!important;gap:5px;align-items:center;font-weight:400;margin:0}.pkrow input{width:auto!important;min-height:0!important}.pkrow select{min-height:28px;padding:1px 6px;width:auto}
+.pkcmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.pkc{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:right;cursor:pointer;font:14px Heebo,sans-serif;color:var(--ink);display:grid;gap:2px}.pkc.on{border-color:#c6a04e;background:#fbf6e8;box-shadow:0 0 0 2px #c6a04e55}.pkc b{font-size:16px}.pkc .pp{font:700 19px Rubik,Heebo,sans-serif;color:#0f2c20}.pkc small{color:var(--mut);font-size:12px}.pkc ul{list-style:none;margin:4px 0;padding:0;font-size:13px}.pkc li.y{color:#2f6a3f}.pkc li.n{color:#a9a39a}
 .pgrp{font-weight:700;font-size:13px;color:var(--g,#0f2c20);background:#f3efe4;padding:3px 8px;margin-top:6px;border-radius:6px}.pc{font-style:normal;color:var(--mut);font-size:12.5px;text-align:center}.ptab .crow input{text-align:center}#priceCard .crow small{color:var(--mut)}
 #techSet>summary{cursor:pointer;list-style:none}
 .crow.hdr{color:var(--mut);font-size:12px}
@@ -344,11 +345,12 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    <div class="card list"><h2>6 · מחיר</h2>
     <label>חבילה</label>
     <div class="seg" id="pkgs"></div>
+    <div class="pkcmp" id="pkgCmp"></div>
     <div class="row" style="margin-top:12px">
      <label>מחיר למ"ר (₪) <small class="mut">– מחושב לפי הרכיבים; ידני רק ב"מחיר ידני"</small><input id="PPM" type="number" inputmode="decimal" step="10" min="0"></label>
-     <label>מספר תושבות<input id="TB" type="number" inputmode="numeric" step="1" min="0"></label>
-     <label>מחיר לתושבת (₪)<input id="TBP" type="number" inputmode="decimal" step="10" min="0"></label>
-     <p class="note" id="tbNote"></p>
+     <label hidden>מספר תושבות<input id="TB" type="number" inputmode="numeric" step="1" min="0"></label>
+     <label hidden>מחיר לתושבת (₪)<input id="TBP" type="number" inputmode="decimal" step="10" min="0"></label>
+     <p class="note" id="tbNote" hidden></p>
     </div>
     <div class="row" style="margin-top:10px">
      <label>משלוח (₪)<input id="SHIP" type="number" inputmode="decimal" step="50" min="0"></label>
@@ -1025,8 +1027,8 @@ function calcFree(i,r){
  return finishCalc(r,i,it,ccOf,{mat:0,area,nPosts:pts.length,nWB,nRB:2*raf.length})}
 
 /* ---- calculation ---- */
-function calc(){
- const i=read(),L=num(i.L),D=num(i.D),H=num(i.H)||2.7,wall=mount==='wall';
+function calc(ov){
+ const i=Object.assign(read(),ov||{}),L=num(i.L),D=num(i.D),H=num(i.H)||2.7,wall=mount==='wall';
  const Sp=Math.max(num(i.S),.5),rs=Math.max(num(i.RS),15)/100,o=num(i.O)/100,gap=num(i.G),face=Math.max(num(S.face),1);
  if(i.free==='1'&&i.shape&&Array.isArray(i.shape.pts)&&i.shape.pts.length>=3){const r0={face,roofKind:'none',top};try{return calcFree(i,r0)}catch(e){console.error(e)}}
  const r={L,D,H,wall,o,ok:L>0&&D>0&&L<=40&&D<=40,face,roofKind:'none'};
@@ -1114,7 +1116,7 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  {let wv=0;it.forEach(x=>{if(!x.k||x.wall!=null||!x.c)return;const p=num(x.c.p),cp=num(x.c.cp);wv+=p>0?(x.cost||0)*cp/p:x.n*x.len*cp});
   const br=r.br||{};r.hwV=nTB*num(S.plateP)+(br.nFB||0)*num(S.br.frameP)+(br.nWB||0)*num(S.br.wallP)+(br.nRB||0)*num(S.br.rafP)+r.area*num(S.hwP);r.woodV=wv;
   r.compBase=wv+r.hwV}
- r.manualPPM=pkg<0;r.base=r.manualPPM?r.area*num(i.PPM):r.compBase;r.roof=r.roofOpts.length?r.roofOpts[0].v:0;
+ r.manualPPM=(i.__pkg??pkg)<0;r.base=r.manualPPM?r.area*num(i.PPM):r.compBase;r.roof=r.roofOpts.length?r.roofOpts[0].v:0;
  r.ledAuto=!(num(i.LED)>0);r.led=r.ledAuto?(ledM>0?ledM*num(S.ledP)+num(S.ledFixP):0):num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
  r.paint=col==='none'?0:paintA*num(S.colPrice[col]);r.finCost=fin;
  r.tbp=r.nTB*num(i.TBP);r.ship=num(i.SHIP);
@@ -1565,6 +1567,7 @@ function render(){
  if(!tbMan&&R.ok)$('TB').value=R.nTB;$('TB').placeholder=R.ok?'אוטומטי: '+R.posts:'';$('TB').style.color=tbMan?'':'var(--mut)';
  {const n=(R.walls||[]).length;$('wallsPr').hidden=!n;$('wallsSum').textContent=n?`מתומחר בנפרד מהפרגולה: ${n} ${n>1?'קירות':'קיר'} · ${m2(R.wallsA)} מ"ר`+(R.wallPPM>0?` · ${Math.round(R.wallsV).toLocaleString('he-IL')} ₪ ללקוח (שורה נפרדת בהצעה)`:' · אין מחיר ללקוח – הקיר לא נכלל במחיר'):''}
  if(pkg>=0){$('PPM').disabled=true;$('PPM').value=R.ok&&R.area>0?Math.round(R.pergV/R.area):''}else $('PPM').disabled=false;
+ pkgCmpR();
  $('LED').placeholder=R.ok&&R.ledAuto&&R.led>0?`אוטומטי: ${Math.round(R.led)} ₪`:'אוטומטי לפי מטר';
  {const nb=(R.braces||[]).length;$('kbNote').hidden=!(R.ok&&kb==='yes');if(R.ok&&kb==='yes')$('kbNote').textContent=nb?`${nb} אלכסונים · ${R.braceSec?R.braceSec.s:''} · ${m2(nb*R.braceLen)} מ' רץ – העלות נכנסת לעלות החומרים, המחיר ללקוח לפי המ"ר`:'אין מקום לאלכסונים (הקורות קצרות מאורך הרגל)'}
  $('tbNote').textContent=R.ok?`${R.nTB} תושבות – ${tbMan?'מספר ידני (מחק כדי לחזור לאוטומטי)':'אוטומטי, תושבת לכל עמוד'}`+(R.tbp?` · מחיר: ${ils(R.tbp)}`:' · כלול במחיר למ"ר'):'';
@@ -2056,8 +2059,14 @@ $('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset
 $('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;kb=b.dataset.k;drawSeg();render()};
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
 $('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
+function pkgCmpR(){const box=$('pkgCmp');if(!box)return;if(!R||!R.ok){box.innerHTML='';return}const RN={none:'ללא',tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};
+ box.innerHTML=S.pkgs.map((p,k)=>{const o=p.opts||{},lm=o.led?pkgLedM():0;let x;try{x=calc({__pkg:k,kb:o.kb?'yes':'no',roof:o.roof||'none',LEDM:lm?String(lm):'',LED:''})}catch(e){x=null}if(!x||!x.ok)return'';
+  const it=(ok,t)=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${t}</li>`,pf=x.price-x.mat;
+  return`<button type="button" class="pkc ${k===pkg?'on':''}" data-i="${k}"><b>${esc(p.name)}</b><span class="pp">${ils(x.price)}</span><small>${m2(Math.round(x.pergV/x.area))} ₪ למ"ר פרגולה</small><ul>${it(o.kb,'אלכסוני חיזוק')}${it(o.led,'תאורת לד'+(lm?` (${m2(lm)} מ')`:''))}${it(o.roof&&o.roof!=='none','כיסוי: '+RN[o.roof||'none'])}</ul><small class="own">עלות ${ils(x.mat)} · רווח ${ils(pf)} (${x.price>0?Math.round(pf/x.price*100):0}%)</small></button>`}).join('')}
+$('pkgCmp').onclick=e=>{const b=e.target.closest('.pkc');if(!b)return;pkg=+b.dataset.i;applyPkg(pkg);drawSeg();render()};
+function pkgLedM(){const L=num($('L').value),D=num($('D').value);const per=R&&R.ok&&R.free?R.edges.reduce((a,e)=>a+G2.len(e.p,e.q),0):(mount==='wall'?L+2*D:2*(L+D));return per>0?Math.round(per*10)/10:0}
 function applyPkg(k){const p=S.pkgs[k];if(!p||!p.opts)return;const o=p.opts;kb=o.kb?'yes':'no';if($('roof').querySelector(`option[value="${o.roof||'none'}"]`))$('roof').value=o.roof||'none';
- if(o.led){const L=num($('L').value),D=num($('D').value);const per=R&&R.ok&&R.free?R.edges.reduce((a,e)=>a+G2.len(e.p,e.q),0):(mount==='wall'?L+2*D:2*(L+D));$('LEDM').value=per>0?Math.round(per*10)/10:''}else $('LEDM').value=''}
+ if(o.led){const m=pkgLedM();$('LEDM').value=m||''}else $('LEDM').value=''}
 $('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)applyPkg(pkg);else if(!(num($('PPM').value)>0)&&R&&R.ok&&R.area>0)$('PPM').value=Math.round(R.compBase/R.area);drawSeg();render();if(pkg<0)$('PPM').focus()};
 $('vRot').onclick=()=>{if(!V.ct)return;V.ct.autoRotate=!V.ct.autoRotate;$('vRot').classList.toggle('on',V.ct.autoRotate)};
 document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{if(!V.ct)return;V.ct.autoRotate=false;$('vRot').classList.remove('on');fit(b.dataset.vp)});
