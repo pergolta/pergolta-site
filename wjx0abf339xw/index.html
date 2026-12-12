@@ -1122,7 +1122,7 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
   it.forEach(x=>{if(!x.k||x.wall!=null||!x.c)return;if(x.k==='slat'||x.k==='bat')sv+=cv(x);else if(x.k==='brace')bv+=cv(x);else if(x.k==='purl')pv+=cv(x)});
   r.addSlats=sv;r.addBraces=bv;r.addPurl=pv}
  r.basePPM=num(i.PPM);r.base=r.area*r.basePPM+r.addSlats+r.addBraces+r.addPurl; r.roof=r.roofOpts.length?r.roofOpts[0].v:0; // מחיר בסיס למ"ר + תוספות לפי מחירי הרכיבים
- r.ledAuto=!(num(i.LED)>0);r.led=r.ledAuto?(ledM>0?ledM*num(S.ledP)+num(S.ledFixP):0):num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
+ r.ledM=ledM;r.ledAuto=!(num(i.LED)>0);r.led=r.ledAuto?(ledM>0?ledM*num(S.ledP)+num(S.ledFixP):0):num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
  r.paint=col==='none'?0:paintA*num(S.colPrice[col]);r.finCost=fin;
  r.tbp=r.nTB*num(i.TBP);r.ship=num(i.SHIP);
  r.wallsA=r.walls.reduce((a,w)=>a+w.area,0);r.wallPPM=wpOf(i);r.wallsV=r.walls.reduce((a,w)=>a+w.area*r.wallPPM,0);
@@ -1330,6 +1330,7 @@ function init3D(){
    santafBH:new T.MeshStandardMaterial({color:0xb89a66,transparent:true,opacity:.5,roughness:.35,side:T.DoubleSide,depthWrite:false}),
    tarp:new T.MeshStandardMaterial({color:0xefe8da,transparent:true,opacity:.93,roughness:.9,side:T.DoubleSide}),
    steel:new T.MeshStandardMaterial({color:0xb3bbc0,metalness:.45,roughness:.38}),bolt:new T.MeshStandardMaterial({color:0x4d5357,metalness:.5,roughness:.45}),
+   led:new T.MeshStandardMaterial({color:0xfff6d8,emissive:0xffd97a,emissiveIntensity:1.6,roughness:.4}),ledGlow:new T.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.28,depthWrite:false}),ledFloor:new T.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:.2,depthWrite:false}),
    hl:new T.MeshStandardMaterial({color:0xe9a94c,roughness:.65,emissive:0x2a1600,emissiveIntensity:.3}),hlm:new T.MeshStandardMaterial({color:0x3f8fd0,metalness:.3,roughness:.35,emissive:0x0b3050,emissiveIntensity:.4})};
   Object.assign(V,{T,rd,sc,cam,ct,st,first:true});
   const size=()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
@@ -1362,6 +1363,11 @@ function build3DFree(r,T,grp,box,roofOverride){const sw=p=>r.rot?[p[1],p[0]]:p,c
    mx.compose(new T.Vector3((A[0]+B[0])/2,yy,(A[1]+B[1])/2),q,new T.Vector3(L,1,1));im.setMatrixAt(j,mx);if(!V.det.slat&&j===Math.floor(sl.length/2))V.det.slat=[(A[0]+B[0])/2,yy,(A[1]+B[1])/2]});im.instanceMatrix.needsUpdate=true;im.castShadow=true;grp.add(im)}
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
  V.stg=8;if(rk&&rk!=='none'&&V.mat[rk]){const sh=new T.Shape(r.poly.map(p=>{const q=W(p);return new T.Vector2(q[0],-q[1])}));const m=new T.Mesh(new T.ShapeGeometry(sh),V.mat[rk]);m.rotation.x=-Math.PI/2;m.position.y=top+.06;grp.add(m)}
+ if(r.ledM>0){V.stg=9;const C=W([r.poly.reduce((a,p)=>a+p[0],0)/r.poly.length,r.poly.reduce((a,p)=>a+p[1],0)/r.poly.length]);r.edges.filter(e=>!e.wall).forEach(e=>{const A=W(e.p),B=W(e.q),mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,dx=B[0]-A[0],dz=B[1]-A[1],Ln=Math.hypot(dx,dz);if(Ln<.1)return;
+   let nx=-dz/Ln,nz=dx/Ln;if((C[0]-mx)*nx+(C[1]-mz)*nz<0){nx=-nx;nz=-nz}const g=new T.Group(),off=bW/2+.012;g.position.set(mx+nx*off,H+.012,mz+nz*off);g.rotation.y=-Math.atan2(dz,dx);
+   const m=new T.Mesh(new T.BoxGeometry(Ln-2*off,.012,.022),V.mat.led);g.add(m);const gl=new T.Mesh(new T.BoxGeometry(Ln-2*off,.004,.09),V.mat.ledGlow);gl.position.y=-.008;g.add(gl);
+   const sd=(nx*(-Math.sin(Math.atan2(dz,dx)))+nz*Math.cos(Math.atan2(dz,dx)))>0?1:-1,vs=new T.Mesh(new T.BoxGeometry(Ln-2*off,.025,.006),V.mat.led);vs.position.set(0,.03,sd*(-.012+.003));g.add(vs);const vg=new T.Mesh(new T.BoxGeometry(Ln-2*off,.09,.003),V.mat.ledGlow);vg.position.set(0,.035,sd*.006);g.add(vg);grp.add(g)});
+  {const sh=new T.Shape(r.poly.map(p=>{const q=W(p);return new T.Vector2(q[0],-q[1])}));const f=new T.Mesh(new T.ShapeGeometry(sh),V.mat.ledFloor);f.rotation.x=-Math.PI/2;f.position.y=.006;grp.add(f)}}
  V.stg=-1;r.edges.filter(e=>e.wall).forEach(e=>seg(e.p,e.q,(H+1.5)/2,H+1.5,.25,V.mat.wall));
  V.stg=7;(r.walls||[]).forEach(Wl=>{if(!Wl.a||!Wl.fw)return;const A=W(Wl.a),B=W(Wl.b),g=new T.Group();g.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);g.rotation.y=-Math.atan2(B[1]-A[1],B[0]-A[0]);
   const bx=(w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),V.mat.beam);m.position.set(x,y,z);m.castShadow=true;g.add(m)},fw=Wl.fw,dp=Wl.depth,y0=top-Wl.h,yC=top-Wl.h/2;
@@ -1446,7 +1452,17 @@ function build3D_(r,roofOverride){
   const mx=new T.Matrix4(),q4=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),k.ang*Math.PI/180),sc1=new T.Vector3(1,1,1);
   for(let j=0;j<r.nSlat;j++){mx.compose(new T.Vector3(0,top-k.e/2,zOff+r.slatZ[j]),q4,sc1);im.setMatrixAt(j,mx);for(let q=0;q<r.nRaf;q++){const xq=q===0?-xL+bW/2+k.batB/2:q===r.nRaf-1?xL-bW/2-k.batB/2:q*L/(r.nRaf-1)-L/2;HW.screw(6,xq,top-k.e/2+k.sh*.7,zOff+r.slatZ[j],'y')}}
   im.instanceMatrix.needsUpdate=true;grp.add(im);
-  V.stg=-1;if(wall){const w=box(L+3,H+1.5,.25,0,(H+1.5)/2,zOff-.125,V.mat.wall);w.castShadow=false}V.stg=0;
+ if(r.ledM>0){V.stg=9;const yb=H+.012,ins=bW/2+.012,x0=-L/2,x1=L/2,z0=zOff,z1=zOff+D,st=(a,b,c,d)=>{const dx=c-a,dz=d-b,Ln=Math.hypot(dx,dz);if(Ln<.05)return;const g=new T.Group();g.position.set((a+c)/2,yb,(b+d)/2);g.rotation.y=-Math.atan2(dz,dx);
+   const m=new T.Mesh(new T.BoxGeometry(Ln,.012,.022),V.mat.led);g.add(m);const gl=new T.Mesh(new T.BoxGeometry(Ln,.004,.09),V.mat.ledGlow);gl.position.y=-.008;g.add(gl);
+   const sd=((0-g.position.x)*(-Math.sin(-g.rotation.y))+((zOff+D/2)-g.position.z)*Math.cos(-g.rotation.y))>0?1:-1,vs=new T.Mesh(new T.BoxGeometry(Ln,.025,.006),V.mat.led);vs.position.set(0,.03,sd*(-.012+.003));g.add(vs);const vg=new T.Mesh(new T.BoxGeometry(Ln,.09,.003),V.mat.ledGlow);vg.position.set(0,.035,sd*.006);g.add(vg);grp.add(g)};
+  st(x0+ins,z1-ins,x1-ins,z1-ins);st(x0+ins,z0+ins,x0+ins,z1-ins);st(x1-ins,z0+ins,x1-ins,z1-ins);if(!wall)st(x0+ins,z0+ins,x1-ins,z0+ins);
+  {const f=new T.Mesh(new T.PlaneGeometry(L*.96,D*.96),V.mat.ledFloor);f.rotation.x=-Math.PI/2;f.position.set(0,.006,zOff+D/2);grp.add(f);const f2=new T.Mesh(new T.PlaneGeometry(L*.7,D*.7),V.mat.ledFloor);f2.rotation.x=-Math.PI/2;f2.position.set(0,.007,zOff+D/2);grp.add(f2)}}
+  if(r.ledM>0){V.stg=9;const yb=H+.012,ins=bW/2+.012,x0=-L/2,x1=L/2,z0=zOff,z1=zOff+D,st=(a,b,c,d)=>{const dx=c-a,dz=d-b,Ln=Math.hypot(dx,dz);if(Ln<.05)return;const g=new T.Group();g.position.set((a+c)/2,yb,(b+d)/2);g.rotation.y=-Math.atan2(dz,dx);
+   const m=new T.Mesh(new T.BoxGeometry(Ln,.012,.022),V.mat.led);g.add(m);const gl=new T.Mesh(new T.BoxGeometry(Ln,.004,.09),V.mat.ledGlow);gl.position.y=-.008;g.add(gl);
+   const sd=((0-g.position.x)*(-Math.sin(-g.rotation.y))+((zOff+D/2)-g.position.z)*Math.cos(-g.rotation.y))>0?1:-1,vs=new T.Mesh(new T.BoxGeometry(Ln,.025,.006),V.mat.led);vs.position.set(0,.03,sd*(-.012+.003));g.add(vs);const vg=new T.Mesh(new T.BoxGeometry(Ln,.09,.003),V.mat.ledGlow);vg.position.set(0,.035,sd*.006);g.add(vg);grp.add(g)};
+  st(x0+ins,z1-ins,x1-ins,z1-ins);st(x0+ins,z0+ins,x0+ins,z1-ins);st(x1-ins,z0+ins,x1-ins,z1-ins);if(!wall)st(x0+ins,z0+ins,x1-ins,z0+ins);
+  {const f=new T.Mesh(new T.PlaneGeometry(L*.96,D*.96),V.mat.ledFloor);f.rotation.x=-Math.PI/2;f.position.set(0,.006,zOff+D/2);grp.add(f);const f2=new T.Mesh(new T.PlaneGeometry(L*.7,D*.7),V.mat.ledFloor);f2.rotation.x=-Math.PI/2;f2.position.set(0,.007,zOff+D/2);grp.add(f2)}}
+ V.stg=-1;if(wall){const w=box(L+3,H+1.5,.25,0,(H+1.5)/2,zOff-.125,V.mat.wall);w.castShadow=false}V.stg=0;
   const key=[L,D,H,wall].join();V.ct.target.set(0,H*.55,0);if(V.first||V.key!==key){fit(V.first?'iso':null);V.first=false}V.key=key;return}
  const z0=wall?zOff+bW:zOff-o,z1=zOff+D+o,dz=z1-z0;
  V.stg=4;for(let k=0;k<r.nRaf;k++){const x=k*L/(r.nRaf-1)-L/2;box(rW,rH,dz,x,Hb+rH/2,(z0+z1)/2,V.mat.raf);
