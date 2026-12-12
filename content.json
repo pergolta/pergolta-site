@@ -5,21 +5,15 @@
     "title2": "בכל עונות השנה",
     "text": "פרגולות עץ איכותיות בהתאמה אישית מלאה, שהופכות את המרפסת למקום נעים, מזמין ומרשים בכל עונה."
   },
-  "about": {
-    "image": "/img/g1.webp"
-  },
   "packages": [
     {
-      "name": "קלאסיק",
-      "image": "/img/g4.webp"
+      "name": "קלאסיק"
     },
     {
-      "name": "פרימיום",
-      "image": "/img/g2.webp"
+      "name": "פרימיום"
     },
     {
-      "name": "לוקסוס",
-      "image": "/img/g5.webp"
+      "name": "לוקסוס"
     }
   ],
   "gallery": [
@@ -59,12 +53,5 @@
       "image": "/img/real-6.webp",
       "caption": "פרגולת עץ על הגג – פרט גימור"
     }
-  ],
-  "extras": {
-    "lighting_image": "/img/night.webp",
-    "winter_image": "/img/g8.webp"
-  },
-  "final": {
-    "image": "/img/g3.webp"
-  }
+  ]
 }
