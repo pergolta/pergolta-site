@@ -311,7 +311,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    </div>
    <div class="card list"><h2>3 · מבנה וגג</h2>
     <label>מה מניחים למעלה</label>
-    <div class="seg" id="top"><button data-t="none">בלי שלבים (בסיסית)</button><button data-t="slats">שלבי הצללה</button><button data-t="purl">קורות אורך לסנטף</button></div>
+    <div class="seg" id="top"><button data-t="none">בלי שלבים (בסיסית)</button><button data-t="slats">שלבי הצללה</button></div>
     <label style="margin-top:12px">איפה שמים עמודים</label>
     <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
     <p class="note" id="pmNote" hidden>כל מסגרת באמצע עומדת על 2 עמודים בקצוות בלבד, והקורה שלה מחזיקה את כל האורך. המחשבון לא בודק חוזק – וודא שהחתך מתאים.</p>
@@ -658,7 +658,7 @@ const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H'
 let kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
 function wpOf(i){return i&&i.WPPM!=null&&String(i.WPPM).trim()!==''?num(i.WPPM):num(S.wallPPM)} // מחיר ללקוח לקיר הצללה למ"ר – בהצעה, ואם ריק לפי ההגדרות
 function blank(){return{WPPM:S.wallPPM||'',cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null,walls:[],free:'',shape:null}}
-function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');if(o.LEDE==null)$('LEDE').value=num(o.LEDM)>0?'':'none';$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=o.top||'slats';pm=o.pm||'grid';kb=o.kb||'no';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
+function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');if(o.LEDE==null)$('LEDE').value=num(o.LEDM)>0?'':'none';$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=topOf(o.top||'slats');pm=o.pm||'grid';kb=o.kb||'no';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
 function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.walls=walls.map(w=>Object.assign({},w));o.free=freeOn&&shape?'1':'';o.shape=shape?JSON.parse(JSON.stringify(shape)):null;o.mount=mount;o.top=top;o.pm=pm;o.kb=kb;o.pkg=pkg;o.editId=editId;return o}
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
 const WPOS={front:'חזית',back:'גב',left:'צד שמאל',right:'צד ימין'},WI={h:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="4" y1="5" x2="30" y2="5" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="9" x2="30" y2="9" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="13" x2="30" y2="13" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="17" x2="30" y2="17" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="21" x2="30" y2="21" stroke="#c6a04e" stroke-width="2"/></svg>',v:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="5" y1="4" x2="5" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="9" y1="4" x2="9" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="13" y1="4" x2="13" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="17" y1="4" x2="17" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="21" y1="4" x2="21" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="25" y1="4" x2="25" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#c6a04e" stroke-width="2"/></svg>'};
@@ -979,6 +979,7 @@ function wallItems(i,it,r,list,nm){r.walls=[];const bat=batOf(),rsW=Math.max(num
 // קירות הצללה בצורה חופשית: מיקום = מספר צלע בשרטוט, הקיר ממורכז על הצלע
 function fwEdges(sh){const n=sh.pts.length,w=sh.wall||[];return sh.pts.map((p,k)=>({k,p,q:sh.pts[(k+1)%n],L:G2.len(p,sh.pts[(k+1)%n]),house:!!w[k]}))}
 function fwList(sh,sw){const E=fwEdges(sh);return(sh.walls||[]).filter(w=>E[w.e]&&!E[w.e].house).map(w=>{const e=E[w.e],ww=Math.min(num(w.w),e.L),t0=.5+wallSh(w,e.L)/e.L-ww/e.L/2,t1=t0+ww/e.L,P=sw(e.p),Q=sw(e.q),at=t=>[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];return Object.assign({},w,{pos:'e'+w.e,w:ww,a:at(t0),b:at(t1)})})}
+function topOf(t){return t==='purl'?'none':t}
 function calcFree(i,r){
  const sh=i.shape,rot=!!sh.rot,sw=p=>rot?[p[1],p[0]]:[p[0],p[1]];let P=sh.pts.map(sw);if(G2.area(P)<0){P=P.reverse()}
  const wallE=(()=>{const n=sh.pts.length,w=sh.wall||[];const m=new Set();// אינדקס הצלעות אחרי היפוך כיוון
@@ -1034,7 +1035,7 @@ function calcFree(i,r){
 function calc(ov){
  const i=Object.assign(read(),ov||{}),L=num(i.L),D=num(i.D),H=num(i.H)||2.7,wall=mount==='wall';
  const Sp=Math.max(num(i.S),.5),rs=Math.max(num(i.RS),15)/100,o=num(i.O)/100,gap=num(i.G),face=Math.max(num(S.face),1);
- if(i.free==='1'&&i.shape&&Array.isArray(i.shape.pts)&&i.shape.pts.length>=3){const r0={face,roofKind:'none',top:i.__top??top};try{return calcFree(i,r0)}catch(e){console.error(e)}}
+ if(i.free==='1'&&i.shape&&Array.isArray(i.shape.pts)&&i.shape.pts.length>=3){const r0={face,roofKind:'none',top:topOf(i.__top??top)};try{return calcFree(i,r0)}catch(e){console.error(e)}}
  const r={L,D,H,wall,o,ok:L>0&&D>0&&L<=40&&D<=40,face,roofKind:'none'};
  {const ar=L*D;r.roofOpts=(i.roof&&i.roof!=='none'&&ROOFN[i.roof])?[{k:i.roof,name:ROOFN[i.roof],v:ar*num(i.RPM),cost:ar*num(S.costs[i.roof])}]:[];r.roofKind=r.roofOpts.length?r.roofOpts[0].k:'none'}
  if(!r.ok){r.items=[];r.area=0;r.mat=0;r.price=0;r.base=0;r.pergV=0;r.roof=0;return r}
@@ -1043,7 +1044,7 @@ function calc(ov){
  const depthOut=D+(wall?o:2*o), lenOut=L+2*o;
  Object.assign(r,{cols,lines,postRows,depthOut,lenOut});
  r.nRaf=Math.ceil(L/rs-1e-9)+1;
- const top_=i.__top??top;r.top=top_;r.sunk=top_==='slats';
+ const top_=topOf(i.__top??top);r.top=top_;r.sunk=top_==='slats';
  if(top_==='none'){r.nSlat=0;r.topN=0;r.topFrac=k=>.5;r.topW=0}
  else if(top_==='purl'){const ps=Math.max(num(i.PS),20)/100;r.nSlat=0;r.topN=Math.max(2,Math.ceil(depthOut/ps-1e-9)+1);r.topFrac=k=>k/(r.topN-1);r.topW=.05}
  else{r.nSlat=Math.max(1,Math.ceil(depthOut*100/(face+gap)));r.topN=r.nSlat;r.topFrac=k=>(k+.5)/r.topN;r.topW=face/100}
@@ -1461,6 +1462,7 @@ function build3D_(r,roofOverride){
   const mx=new T.Matrix4(),q4=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),k.ang*Math.PI/180),sc1=new T.Vector3(1,1,1);
   for(let j=0;j<r.nSlat;j++){mx.compose(new T.Vector3(0,top-k.e/2,zOff+r.slatZ[j]),q4,sc1);im.setMatrixAt(j,mx);for(let q=0;q<r.nRaf;q++){const xq=q===0?-xL+bW/2+k.batB/2:q===r.nRaf-1?xL-bW/2-k.batB/2:q*L/(r.nRaf-1)-L/2;HW.screw(6,xq,top-k.e/2+k.sh*.7,zOff+r.slatZ[j],'y')}}
   im.instanceMatrix.needsUpdate=true;grp.add(im);
+  {const rk=roofOverride!==undefined?roofOverride:r.roofKind;if(rk&&rk!=='none'&&V.mat[rk]){V.stg=8;const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,D+(wall?o:2*o)),V.mat[rk]);p.position.set(0,top+.008,zOff+D/2+(wall?o/2:0));p.castShadow=rk==='tarp';grp.add(p)}}
   if(r.ledM>0){V.stg=9;const sg=[];if(r.ledEvery>0){for(let q=0;q<r.nRaf;q+=r.ledEvery){const ed=q===0||q===r.nRaf-1,x=q===0?-xL:q===r.nRaf-1?xL:q*L/(r.nRaf-1)-L/2;sg.push({a:[x,zOff+(ed?0:bW/2)],b:[x,zOff+D-(ed?0:bW/2)],y:ed?H:rt-k.rh})}}
    else{const i2=bW/2+.03;sg.push({a:[-L/2+i2,zOff+D-i2],b:[L/2-i2,zOff+D-i2],y:H},{a:[-L/2+i2,zOff+i2],b:[-L/2+i2,zOff+D-i2],y:H},{a:[L/2-i2,zOff+i2],b:[L/2-i2,zOff+D-i2],y:H});if(!wall)sg.push({a:[-L/2+i2,zOff+i2],b:[L/2-i2,zOff+i2],y:H})}
    const fl=new T.PlaneGeometry(L*.96,D*.96);fl.translate(0,-(zOff+D/2),0);ledMesh(grp,T,sg,fl)}
@@ -1475,7 +1477,7 @@ function build3D_(r,roofOverride){
  if(r.topN>1)V.det.slat=[L/(r.nRaf-1)-L/2,Hb+rH+.1,tz(1)];
  im.instanceMatrix.needsUpdate=true;grp.add(im);
  const rk=roofOverride!==undefined?roofOverride:r.roofKind;
- V.stg=8;if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+rH+.11,(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
+ V.stg=8;if(rk&&rk!=='none'&&V.mat[rk]){const p=new T.Mesh(new T.BoxGeometry(L+2*o,.012,dz),V.mat[rk]);p.position.set(0,Hb+rH+(r.topN>0?.11:.008),(z0+z1)/2);p.castShadow=rk==='tarp';grp.add(p)}
  if(r.ledM>0){V.stg=9;const sg=[];if(r.ledEvery>0){for(let q=0;q<r.nRaf;q+=r.ledEvery){const x=q*L/(r.nRaf-1)-L/2;sg.push({a:[x,z0],b:[x,z1],y:Hb})}}
   else{const i2=bW/2+.03;sg.push({a:[-L/2+i2,zOff+D-i2],b:[L/2-i2,zOff+D-i2],y:H},{a:[-L/2+i2,zOff+i2],b:[-L/2+i2,zOff+D-i2],y:H},{a:[L/2-i2,zOff+i2],b:[L/2-i2,zOff+D-i2],y:H});if(!wall)sg.push({a:[-L/2+i2,zOff+i2],b:[L/2-i2,zOff+i2],y:H})}
   const fl=new T.PlaneGeometry(L*.96,D*.96);fl.translate(0,-(zOff+D/2),0);ledMesh(grp,T,sg,fl)}
@@ -1958,7 +1960,7 @@ async function saveFile(F){if(!F||!F.blob)return;
  try{const f=new File([F.blob],F.fname,{type:F.blob.type||'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.fname});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{const u=URL.createObjectURL(F.blob),a=document.createElement('a');a.href=u;a.download=F.fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('אם הקובץ לא ירד – פתח את המחשבון בכרום',4000);return}catch(e){}
  noSave()}
-let MANUAL=null;window.__pg={get V(){return V},stageSnap,buildManual};
+let MANUAL=null;window.__pg={get V(){return V},get R(){return R},stageSnap,buildManual};
 async function mkManual(inModal){if(!R||!R.ok){toast('הכנס מידות קודם');return}if(!V.rd){toast('הדגם התלת-ממדי לא נטען – אי אפשר ליצור תוכנית בנייה');return}
  const b=$('mkMan');if(b){b.disabled=true;b.textContent='יוצר תוכנית בנייה…'}
  try{MANUAL=await buildManual();if(!MANUAL)return;
@@ -2098,7 +2100,7 @@ function pkgCmpR(){const box=$('pkgCmp');if(!box)return;if(!R||!R.ok){box.innerH
   return`<button type="button" class="pkc ${k===pkg?'on':''}" data-i="${k}"><b>${esc(p.name)}</b><span class="pp">${ils(x.price)}</span><small>בסיס ${m2(num(p.ppm??p.price))} ₪ למ"ר</small><ul>${it(o.slats,'שלבי הצללה')}${it(o.kb,'אלכסוני חיזוק')}${it(o.paint!==false,'צבע')}${it(o.led,'תאורת לד'+(x.ledM>0?` (${m2(x.ledM)} מ')`:''))}${it(o.roof&&o.roof!=='none','כיסוי: '+RN[o.roof||'none'])}</ul><small class="own">עלות ${ils(x.mat)} · רווח ${ils(pf)} (${x.price>0?Math.round(pf/x.price*100):0}%)</small></button>`}).join('')}
 $('pkgCmp').onclick=e=>{const b=e.target.closest('.pkc');if(!b)return;pkg=+b.dataset.i;applyPkg(pkg);drawSeg();render()};
 function pkgLedM(){const L=num($('L').value),D=num($('D').value);const per=R&&R.ok&&R.free?R.edges.reduce((a,e)=>a+G2.len(e.p,e.q),0):(mount==='wall'?L+2*D:2*(L+D));return per>0?Math.round(per*10)/10:0}
-function pkgTop(o){return(o.roof==='santaf'||o.roof==='santafBH')?'purl':o.slats?'slats':'none'}
+function pkgTop(o){return o.slats?'slats':'none'}
 function applyPkg(k){const p=S.pkgs[k];if(!p||!p.opts)return;const o=p.opts;kb=o.kb?'yes':'no';top=pkgTop(o);$('PPM').value=num(p.ppm??p.price)||'';if(o.paint===false)$('COL').value='none';else if($('COL').value==='none')$('COL').value='walnut';if($('roof').querySelector(`option[value="${o.roof||'none'}"]`))$('roof').value=o.roof||'none';
  if(o.led){if(!(num($('LEDE').value)>0))$('LEDE').value='1'}else{$('LEDE').value='none';$('LEDM').value=''}}
 $('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)applyPkg(pkg);drawSeg();render();if(pkg<0)$('PPM').focus()};
