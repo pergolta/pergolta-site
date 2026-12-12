@@ -61,7 +61,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .big .l1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .big .tot{font:400 clamp(30px,7vw,44px)/1 "Secular One",sans-serif;color:var(--gold);white-space:nowrap}
 .big .sub{font-size:14px;color:#cfc6ae}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ksplit{margin-top:8px;font-size:13px;line-height:1.55;background:#ffffff12;border-radius:10px;padding:6px 10px;color:#e9e1cc}.ksplit b{color:#fff}.ksplit .w{color:#ffb39f}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .kpis div{background:#ffffff12;border-radius:10px;padding:6px 10px}.kpis b{display:block;font-size:18px;white-space:nowrap}.kpis span{font-size:13px;color:#cfc6ae}
 .mini{background:none;border:1px solid #ffffff40;color:#f3ead6;border-radius:8px;min-height:36px;padding:0 10px;font:500 13px Heebo,sans-serif;cursor:pointer}
 .side.small .stage{display:none!important}.side.small .big{border-radius:14px}
@@ -189,6 +190,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
 @media(max-width:700px){.fd{padding:0;place-items:stretch}.fdin{border-radius:0;max-height:none;height:100%;padding:10px}}
 .fdsum{font-weight:700;color:#2f6a3f;margin:6px 0 0;font-size:15px}
 #v-settings>.savebar,#v-settings>p{grid-column:1/-1}
+#v-settings.on{grid-template-columns:minmax(0,1fr)!important}
+.big .kpis{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .savebar{position:sticky;bottom:0;z-index:5;background:var(--bg,#f5f2ea);padding:10px 0;margin-top:6px}.savebar .btns{margin:0}.savebar .btn{width:100%}
 .fdh{display:flex;justify-content:space-between;align-items:center;font-size:18px}
 .fdc{background:#fff;border:1px solid #d8d3c4;border-radius:12px;touch-action:none}.fdc svg{width:100%;height:min(52vh,420px);display:block;touch-action:none}
@@ -263,7 +266,9 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <div><span>שטח</span><b id="kArea">0 מ"ר</b></div>
      <div class="own"><span>עלות חומרים</span><b id="kCost">0 ₪</b></div>
      <div class="own"><span>רווח</span><b id="kProfit">0 ₪</b></div>
+     <div class="own"><span>אחוז רווח</span><b id="kPct">–</b></div>
     </div>
+    <div class="own ksplit" id="kSplit" hidden></div>
    </div>
   </div>
   <div class="inputs">
@@ -353,13 +358,15 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
      <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
     </details>
-    <div class="card own" id="bomCard" style="grid-column:1/-1"><h2>רשימת חומרים לספק</h2>
+    <div class="card own" id="bomCard" style="grid-column:1/-1"><h2>חומרים</h2>
+     <p class="note" style="margin:0 0 6px"><b>1. רשימת רכיבים</b> – ממה בנויה הפרגולה: כל רכיב, כמה חתיכות ובאיזה אורך (לשימוש בעבודה). <b>2. הזמנה לספק</b> – מה קונים בפועל: אחרי שהמחשבון מחלק את כל החתיכות לקורות באורכים שהספק מוכר, עם מינימום פחת.</p>
+     <h2 style="font-size:16px;margin-top:4px">1. רשימת רכיבים (מה בונים)</h2>
      <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>חתיכות</th><th></th><th class="n">עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-     <h2 style="margin-top:14px;font-size:16px">הזמנה לספק</h2>
+     <h2 style="margin-top:14px;font-size:16px">2. הזמנה לספק (מה קונים)</h2>
      <div class="scroll"><table class="stack" id="ordT"><thead><tr><th>חתך</th><th>אורך קורה</th><th>כמות</th><th class="n">מחיר לקורה</th><th class="n">סה"כ</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">תוכנית חיתוכים</summary><div id="cutBox"></div></details>
      <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← עלות לנו – חומרי עץ.</p>
-     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק רשימה לספק</button></div>
+     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button></div>
     </div>
    </div>
    <div class="card"><h2>7 · שליחה ושמירה</h2>
@@ -1086,6 +1093,7 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  {const sc=num(S.shipCost);if(sc>0||num(i.SHIP)>0){it.push({label:'משלוח / הובלה',extra:true,q:'',cost:sc});mat+=sc}}
  if(ledM>0||num(i.LED)>0){const c=ledM*num(S.costs.ledM)+num(S.costs.ledFix);it.push({label:'תאורת לד',extra:true,q:ledM?m2(ledM)+" מ'":'',cost:c});mat+=c}
  r.items=it;r.mat=mat;r.posts=nPosts;
+ {const wp=it.filter(x=>x.wall!=null),wpa=wp.reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.wallsCost=wp.reduce((a,x)=>a+(x.cost||0),0)+(paintA>0?fin*wpa/paintA:0)}
  r.base=r.area*num(i.PPM);r.roof=r.roofOpts.length?r.roofOpts[0].v:0;
  r.led=num(i.LED);r.extra=num(i.EXTRA);r.disc=num(i.DISC);
  r.paint=col==='none'?0:paintA*num(S.colPrice[col]);r.finCost=fin;
@@ -1462,6 +1470,9 @@ function render(){
  $('kArea').textContent=m2(R.area)+' מ"ר';
  $('kCost').textContent=ils(R.mat);
  const p=R.price-R.mat;$('kProfit').textContent=ils(p);$('kProfit').style.color=p<0?'#ff8a7a':'';
+ const pc=x=>R.price>0||x?Math.round(x*100)+'%':'–';$('kPct').textContent=R.price>0?pc(p/R.price):'–';$('kPct').style.color=p<0?'#ff8a7a':'';
+ {const nW=(R.walls||[]).length,ks=$('kSplit');ks.hidden=!(R.ok&&nW);if(R.ok&&nW){const wv=R.wallsV||0,wc=R.wallsCost||0,pv=R.price-wv,pcst=R.mat-wc,pp=pv-pcst,wpf=wv-wc,pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'–';
+  ks.innerHTML=`<div><b>פרגולה:</b> מחיר ${ils(pv)} · עלות ${ils(pcst)} · רווח ${ils(pp)} (${pct(pp,pv)})</div><div><b>קירות הצללה:</b> מחיר ${ils(wv)} · עלות ${ils(wc)} · רווח <span class="${wpf<0?'w':''}">${ils(wpf)}</span> (${pct(wpf,wv)})</div>`+(wv<=0?`<div class="w">⚠ לקירות אין מחיר ללקוח (כרטיס 4) – לכן הם רק מוסיפים עלות ומורידים את הרווח.</div>`:wpf<0?`<div class="w">⚠ המחיר לקיר נמוך מהעלות שלו – הקיר מוריד את הרווח. עלות הקיר כ-${ils((R.wallsA>0?wc/R.wallsA:0))} למ"ר.</div>`:'')}}
  $('bom').tBodies[0].innerHTML=R.items.map(x=>x.extra?`<tr><td>${esc(x.label)}</td><td></td><td>${esc(x.q||'')}</td><td></td><td class="n">${ils(x.cost)}</td></tr>`:
   `<tr><td>${esc(x.label)}</td><td>${esc(x.sec)}</td><td>${x.n} × ${m2(x.len)} מ'${x.joined?' *':''}</td><td></td><td class="n">${ils(x.cost)}${x.estP?' ≈':''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">הכנס מידות</td></tr>';
  $('ordT').tBodies[0].innerHTML=R.ok?R.order.map(o=>`<tr><td>${esc(o.sec)}</td><td>${m2(o.L)} מ'</td><td>${o.q}</td><td class="n">${ils2(o.pu)}${o.est?' ≈':''}</td><td class="n">${ils(o.cost)}</td></tr>`).join(''):'';
