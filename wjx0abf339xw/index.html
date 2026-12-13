@@ -420,8 +420,8 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
   <div class="crow"><span>ברזנט</span><input id="cTarp" type="number" inputmode="decimal"><input id="sTarp" type="number" inputmode="decimal"></div>
   <div class="crow"><span>סנטף רגיל</span><input id="cSantaf" type="number" inputmode="decimal"><input id="sSantaf" type="number" inputmode="decimal"></div>
   <div class="crow"><span>סנטף BH</span><input id="cSantafBH" type="number" inputmode="decimal"><input id="sSantafBH" type="number" inputmode="decimal"></div>
-  <div class="pgrp">צבע – למ"ר עץ</div>
-  <div id="colSet"></div>
+  <div class="pgrp">צבע</div>
+  <div class="crow"><span>צבע – כל הגוונים <small>למ"ר פרגולה</small></span><input id="sPaintM2" type="number" inputmode="decimal"><i class="pc">במחיר למ"ר</i></div>
   <div class="pgrp">תאורה, משלוח</div>
   <div class="crow"><span>פס לד <small>למטר</small></span><input id="cLedM" type="number" inputmode="decimal"><input id="sLedP" type="number" inputmode="decimal"></div>
   <div class="crow"><span>תאורה – חיבורים ושנאי <small>לפרגולה</small></span><input id="cLedFix" type="number" inputmode="decimal"><input id="sLedFixP" type="number" inputmode="decimal"></div>
@@ -619,6 +619,7 @@ function normCat(){
   S.plateP=S.plateP??rd(S.plate);Object.keys(S.colCost||{}).forEach(k=>{if(!(num((S.colPrice||{})[k])>0)){S.colPrice=S.colPrice||{};S.colPrice[k]=rd(S.colCost[k])}});S.hwP=S.hwP??rd(S.hw);S.br.frameP=S.br.frameP??rd(S.br.frame);S.br.wallP=S.br.wallP??rd(S.br.wall);S.br.rafP=S.br.rafP??rd(S.br.raf);
   const def=[{kb:false,led:false,roof:'none'},{kb:true,led:false,roof:'none'},{kb:true,led:true,roof:'none'}];S.pkgs.forEach((p,k)=>{if(!p.opts)p.opts=Object.assign({},def[Math.min(k,2)])})}
  if((S.catV||0)<10){S.pkgs.forEach((p,k)=>{p.ppm=p.ppm??Math.round(num(p.price)*.4/10)*10;p.price=p.ppm;p.opts=Object.assign({slats:true,paint:true},p.opts||{})})}
+ if(S.paintM2==null)S.paintM2=80;
  S.catV=10}
 const batOf=()=>{const b=S.cat.find(c=>c.r==='batten');{const u=S.cat.filter(c=>c.r!=='batten'&&c.t!=='glulam'&&c.avail!==false&&hasUse(c,'batten')).sort((x,y)=>num(x.p)-num(y.p))[0];if(u)b.src=u.s}const sc=b.src&&catFind(b.src);if(sc){b.b=Math.min(sc.b,sc.h);b.h=Math.max(sc.b,sc.h);b.s=sc.s}
  Object.defineProperty(b,'buy',{value:sc||b,enumerable:false,configurable:true,writable:true});return b}; // נקנה ונחתך יחד עם אותו חתך מהספק
@@ -649,6 +650,7 @@ const saveQuote=(q,msg)=>dbw(()=>db.doc(base+'/'+q.id).set(clone(q)),msg);
 const delQuote=id=>dbw(()=>db.doc(base+'/'+id).delete(),'ההצעה נמחקה');
 const nextNo=()=>Math.max(1000,+ST.lastNo||0,...ST.quotes.map(q=>+q.no||0))+1;
 function applySettings(x){if(!x)return;x=clone(x);
+ {const SK=new Set(['cat','eng','mats','pkgs','roof','d','costs','br','colCost','colPrice']);for(const k in x)if(!SK.has(k)&&x[k]!=null)S[k]=x[k]}
  if(Array.isArray(x.cat)&&x.cat.length)S.cat=x.cat;else delete S.cat;if(x.eng)S.eng=x.eng;if(x.kerf!=null)S.kerf=x.kerf;if(x.minRem!=null)S.minRem=x.minRem;
  {const src=x.mats||{};S.mats={};for(const k in DEF.mats)S.mats[k]=Object.assign({},DEF.mats[k],(k==='wall'&&!src[k]?src.beam:k==='purl'&&!src.purl?src.raf:src[k])||{},{name:DEF.mats[k].name})}
  if(Array.isArray(x.pkgs)&&x.pkgs.length===3)S.pkgs=x.pkgs;
@@ -1117,8 +1119,8 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  const col=COLS[i.COL]?i.COL:'walnut';r.col=col;const secA=t=>{const m=String(t||'').match(/[\d.]+/g)||[];return m.length>=2?2*(num(m[0])+num(m[1]))/100:0};
  const paintA=it.filter(x=>x.k).reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.paintA=paintA;const lit=Math.ceil(paintA/Math.max(num(S.cover),1));r.paintL=lit;
  const nPosts=X.nPosts,nTB=String(i.TB).trim()===''?nPosts:Math.max(0,Math.round(num(i.TB)));r.nTB=nTB;
- const hw=r.area*num(S.hw),tbc=nTB*num(S.plate),fin=col==='none'?0:paintA*num(S.colCost[col]??S.fin);
- it.push({label:'תושבות לעמודים',extra:true,q:nTB+' יח\'',cost:tbc},{label:'ברגים ופרזול',extra:true,q:m2(r.area)+' מ"ר',cost:hw});if(fin)it.push({label:'צבע – '+COLS[col][0],extra:true,q:`${m2(Math.round(paintA))} מ"ר עץ · כ-${lit} ליטר`,cost:fin});
+ const hw=r.area*num(S.hw),tbc=nTB*num(S.plate),wA0=(r.walls||[]).reduce((a,w)=>a+(w.area||0),0),fin=col==='none'?0:(r.area+wA0)*num(S.paintM2);
+ it.push({label:'תושבות לעמודים',extra:true,q:nTB+' יח\'',cost:tbc},{label:'ברגים ופרזול',extra:true,q:m2(r.area)+' מ"ר',cost:hw});if(fin)it.push({label:'צבע – '+COLS[col][0],extra:true,q:`${m2(Math.round((r.area+wA0)*10)/10)} מ"ר${wA0?' (כולל קירות)':''} · כ-${lit} ליטר`,cost:fin});
  mat+=hw+tbc+fin;
  {const nFB=nPosts,nWB=X.nWB,nRB=X.nRB;
   r.br={nFB,nWB,nRB};
@@ -1131,7 +1133,7 @@ function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
  {const sc=num(S.shipCost);if(sc>0||num(i.SHIP)>0){it.push({label:'משלוח / הובלה',extra:true,q:'',cost:sc});mat+=sc}}
  if(ledM>0){const c=ledM*num(S.costs.ledM)+num(S.costs.ledFix);it.push({label:'תאורת לד',extra:true,q:ledM?m2(ledM)+" מ'":'',cost:c});mat+=c}
  r.items=it;r.mat=mat;r.posts=nPosts;
- {const wp=it.filter(x=>x.wall!=null),wpa=wp.reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.wallsCost=wp.reduce((a,x)=>a+(x.cost||0),0)+(paintA>0?fin*wpa/paintA:0)}
+ {const wp=it.filter(x=>x.wall!=null),wpa=wp.reduce((a,x)=>a+x.n*x.len*secA(x.sec),0);r.wallsCost=wp.reduce((a,x)=>a+(x.cost||0),0)+(col==='none'?0:wA0*num(S.paintM2))}
  {const cv=x=>{const p=num(x.c.p),cp=num(x.c.cp);return p>0?(x.cost||0)*cp/p:x.n*x.len*cp};let sv=0,bv=0,pv=0;
   it.forEach(x=>{if(!x.k||x.wall!=null||!x.c)return;if(x.k==='slat'||x.k==='bat')sv+=cv(x);else if(x.k==='brace')bv+=cv(x);else if(x.k==='purl')pv+=cv(x)});
   r.addSlats=0;r.addBraces=0;r.addPurl=0}
@@ -2077,14 +2079,14 @@ function renderSet(){renderEngSet();renderCat();renderBat();$('sKerf').value=S.k
   row('צבע',k=>`<input type="checkbox" data-po="paint" data-p="${k}" ${(P[k].opts||{}).paint===false?'':'checked'}>`)+
   row('כיסוי לחורף <small>שורה נפרדת בהצעה</small>',k=>`<select data-po="roof" data-p="${k}">${RO.map(([v,n])=>`<option value="${v}" ${((P[k].opts||{}).roof||'none')===v?'selected':''}>${n}</option>`).join('')}</select>`)+
   row('תאורת לד <small>לאורך ההיקף · שורה נפרדת</small>',k=>cb(k,'led'))+'</tbody></table>'}
- $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('colSet').innerHTML=Object.keys(COLS).filter(k=>k!=='none').map(k=>`<div class="crow"><span>${COLS[k][0]}</span><input data-col="${k}" type="number" inputmode="decimal" value="${esc(S.colCost[k])}"><i class="pc">במחיר למ"ר</i></div>`).join('');
+ $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('sPaintM2').value=S.paintM2??80;
  $('sShip').value=S.ship||0;$('sPlateP').value=S.plateP||0;$('sHwP').value=S.hwP||0;$('brFrameP').value=S.br.frameP||0;$('brWallP').value=S.br.wallP||0;$('brRafP').value=S.br.rafP||0;$('sLedP').value=S.ledP||0;$('sLedFixP').value=S.ledFixP||0;$('sOsek').value=S.osek||'206761520';$('sOsekName').value=S.osekName||'יהודה מנדלסון';$('sPay').value=S.payTerms||'';$('sValid').value=S.validDays||14;$('sVat').value=S.vat??18;$('sCover').value=S.cover||10;$('brFrame').value=S.br.frame;$('brWall').value=S.br.wall;$('brWallSp').value=S.br.wallSp;$('sBrLeg').value=S.braceLeg||60;$('brRaf').value=S.br.raf;$('sShipCost').value=S.shipCost||0;$('cTarp').value=S.costs.tarp;$('cSantaf').value=S.costs.santaf;$('cSantafBH').value=S.costs.santafBH;$('cLedM').value=S.costs.ledM;$('cLedFix').value=S.costs.ledFix;
  $('sTarp').value=S.roof.tarp;$('sWallPPM').value=S.wallPPM||0;$('sSantaf').value=S.roof.santaf;$('sSantafBH').value=S.roof.santafBH;
  $('dSv').value=S.d.S;$('dRS').value=S.d.RS;$('dG').value=S.d.G;$('dO').value=S.d.O;$('dH').value=S.d.H;
 }
 function readSet(){readEngSet();readCat();readBat();S.kerf=Math.max(0,num($('sKerf').value));S.minRem=Math.max(0,num($('sMinRem').value));
  document.querySelectorAll('#pkgSet [data-po]').forEach(e=>{const p=S.pkgs[+e.dataset.p],f=e.dataset.po;if(f==='ppm'){p.ppm=num(e.value);p.price=p.ppm;return}p.opts=p.opts||{};p.opts[f]=e.type==='checkbox'?e.checked:e.value});
- S.face=num($('sFace').value)||5;S.hw=num($('sHw').value);S.plate=num($('sPlate').value);document.querySelectorAll('#colSet input[data-col]').forEach(e=>S.colCost[e.dataset.col]=num(e.value));document.querySelectorAll('#colSet input[data-cp]').forEach(e=>S.colPrice[e.dataset.cp]=num(e.value));
+ S.face=num($('sFace').value)||5;S.hw=num($('sHw').value);S.plate=num($('sPlate').value);S.paintM2=num($('sPaintM2').value);
  S.ship=num($('sShip').value);S.osek=$('sOsek').value.trim();S.osekName=$('sOsekName').value.trim();S.payTerms=$('sPay').value.trim();S.validDays=num($('sValid').value)||14;S.vat=$('sVat').value===''?18:num($('sVat').value);S.cover=num($('sCover').value)||10;S.br={frame:num($('brFrame').value),wall:num($('brWall').value),wallSp:num($('brWallSp').value)||80,raf:num($('brRaf').value),frameP:num($('brFrameP').value),wallP:num($('brWallP').value),rafP:num($('brRafP').value)};S.plateP=num($('sPlateP').value);S.hwP=num($('sHwP').value);S.braceLeg=Math.min(150,Math.max(30,num($('sBrLeg').value)||60));S.shipCost=num($('sShipCost').value);
  S.ledP=num($('sLedP').value);S.ledFixP=num($('sLedFixP').value);S.costs={tarp:num($('cTarp').value),santaf:num($('cSantaf').value),santafBH:num($('cSantafBH').value),ledM:num($('cLedM').value),ledFix:num($('cLedFix').value)};
  S.wallPPM=num($('sWallPPM').value);S.roof={tarp:num($('sTarp').value),santaf:num($('sSantaf').value),santafBH:num($('sSantafBH').value)};
