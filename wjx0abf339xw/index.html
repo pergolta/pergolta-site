@@ -1215,7 +1215,7 @@ function engCalc(r,i){
  const pick=(role,fn,minB)=>{let best=null,bestOk=null;for(const c of cand(role)){if(minB&&c.b<minB)continue;const p=secP(c,e),x=fn(p,c);x.c=c;
    if(!best||x.u<best.u)best=x;if(x.u<=1&&(!bestOk||cost(c)<cost(bestOk.c)||(cost(c)===cost(bestOk.c)&&c.b*c.h<bestOk.c.b*bestOk.c.h)))bestOk=x}
   const au=bestOk?Object.assign(bestOk,{ok:1}):Object.assign(best||{u:9,why:'אין חתך בקטלוג'},{ok:0});
-  const ov=(i.SECOV||{})[role],oc=ov&&cand(role).find(c=>c.s===ov);
+  const ov=(i.SECOV||{})[role],oc=ov&&(cand(role).find(c=>c.s===ov)||e.cat.find(c=>c.r!=='batten'&&c.t!=='glulam'&&c.avail!==false&&c.s===ov));
   if(oc){const x=fn(secP(oc,e),oc);x.c=oc;x.man=1;x.ok=x.u<=1?1:0;x.autoC=au.c;x.autoOk=au.ok;return x}
   au.autoC=au.c;au.autoOk=au.ok;return au};
  const lenOk=(c,span)=>span/mm<=catMax(c)+1e-9;
@@ -1591,7 +1591,7 @@ function renderEng(r){const E=r.eng,b=$('engBadge');if(!b)return;
  const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
  b.textContent=E.status==='ok'?'✓ כל הרכיבים עומדים בבדיקה (אומדן)':E.status==='fail'?'⚠ יש רכיב שחורג – ראה פירוט':'⚠ דורש השלמה / מהנדס';b.style.color=E.status==='ok'?'':'#b4561e';
  const CAND=k=>(S.cat||[]).filter(c=>c.r!=='batten'&&c.avail!==false&&hasUse(c,k));
- $('engT').innerHTML=['post','beam','wall','raf','purl','slat'].filter(k=>E.m[k]).map(k=>{const x=E.m[k],au=x.autoC;return`<div class="secrow"><b>${NM[k]}</b><select data-sov="${k}"><option value="">אוטומטי לפי התקן · ${esc(au?au.s:'—')}</option>${CAND(k).map(c=>`<option value="${esc(c.s)}" ${x.man&&x.c&&x.c.s===c.s?'selected':''}>${esc(c.s)}${au&&au.s===c.s?' (מומלץ)':''}</option>`).join('')}</select><span class="note">מפתח ${m2(x.span/1000)} מ' · <span style="color:${x.ok?'':'#b4561e'}">${x.u>=9?'—':'ניצול '+Math.round(x.u*100)+'%'}${x.ok?' ✓':' ⚠'}</span> (${esc(x.why||'')})${x.man?' · <b>נבחר ידנית</b>':''}</span></div>`}).join('');
+ $('engT').innerHTML=['post','beam','wall','raf','purl','slat'].filter(k=>E.m[k]).map(k=>{const x=E.m[k],au=x.autoC;return`<div class="secrow"><b>${NM[k]}</b><select data-sov="${k}"><option value="">אוטומטי לפי התקן · ${esc(au?au.s:'—')}</option>${(()=>{const op=c=>`<option value="${esc(c.s)}" ${x.man&&x.c&&x.c.s===c.s?'selected':''}>${esc(c.s)}${au&&au.s===c.s?' (מומלץ)':''}</option>`,A=CAND(k),B=(S.cat||[]).filter(c=>c.r!=='batten'&&c.t!=='glulam'&&c.avail!==false&&!A.includes(c)).sort((p,q)=>p.b*p.h-q.b*q.h);return`<optgroup label="מסומנים לשימוש הזה">${A.map(op).join('')}</optgroup>`+(B.length?`<optgroup label="עוד חתכים מהקטלוג">${B.map(op).join('')}</optgroup>`:'')})()}</select><span class="note">מפתח ${m2(x.span/1000)} מ' · <span style="color:${x.ok?'':'#b4561e'}">${x.u>=9?'—':'ניצול '+Math.round(x.u*100)+'%'}${x.ok?' ✓':' ⚠'}</span> (${esc(x.why||'')})${x.man?' · <b>נבחר ידנית</b>':''}</span></div>`}).join('');
  $('engW').innerHTML=E.warn.map(w=>`<li>${esc(w)}</li>`).join('');if($('MTN').dataset.man!=='1')$('MTN').checked=!!E.mtn;$('engOkL').hidden=E.status==='ok'}
 $('MTN').addEventListener('change',()=>{$('MTN').dataset.man='1';render();saveDraft()});
 $('engT').addEventListener('change',e=>{const k=e.target.dataset.sov;if(!k)return;if(e.target.value)secOv[k]=e.target.value;else delete secOv[k];render();saveDraft()});
