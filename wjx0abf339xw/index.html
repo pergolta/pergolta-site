@@ -326,8 +326,10 @@ html:not(.desk) .wiz{position:static}
    </div>
    <div class="card list" data-st="2"><h2>2 · עמודים ותקן</h2>
     <label>חישוב החוזק</label>
-    <input id="STD" type="hidden"><div class="seg" id="stdSeg"><button data-s="">לפי התקן</button><button data-s="no">בלי תקן (חתכים קבועים)</button></div>
-    <label hidden>מה מניחים למעלה</label>
+    <input id="STD" type="hidden"><input id="LAYM" type="hidden"><div class="seg" id="stdSeg"><button data-s="">לפי התקן</button><button data-s="no">בלי תקן (חתכים קבועים)</button></div>
+    <label style="margin-top:12px">מרווחים בין עמודים וקורות</label>
+    <div class="seg" id="laySeg"><button data-l="">אוטומטי (הכי משתלם)</button><button data-l="man">אני קובע</button></div>
+    <label id="topL" hidden style="margin-top:12px">מה מניחים למעלה</label>
     <div class="seg" id="top" hidden><button data-t="none">בלי שלבים (בסיסית)</button><button data-t="slats">שלבי הצללה</button></div>
     <label style="margin-top:12px">איפה שמים עמודים</label>
     <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
@@ -336,8 +338,8 @@ html:not(.desk) .wiz{position:static}
     <div class="seg" id="kb" hidden><button data-k="no">בלי אלכסונים</button><button data-k="yes">עם אלכסוני חיזוק</button></div>
     <p class="note" id="kbNote" hidden></p>
     <div class="row" style="margin-top:12px">
-     <label hidden>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
-     <label hidden>מרווח בין קורות רוחב (ס"מ)<input id="RS" type="number" inputmode="decimal" step="5" min="20"></label>
+     <label id="lblS" hidden>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
+     <label id="lblRS" hidden>מרווח בין קורות רוחב (ס"מ)<input id="RS" type="number" inputmode="decimal" step="5" min="20"></label>
      <label id="lblG" hidden>מרווח בין שלבי הצללה (ס"מ)<input id="G" type="number" inputmode="decimal" step="0.5" min="0"></label>
      <label id="lblPS" hidden>מרווח בין קורות אורך (ס"מ)<input id="PS" type="number" inputmode="decimal" step="5" min="20"></label>
      <label>בליטה מעבר לקורות (ס"מ)<input id="O" type="number" inputmode="decimal" step="5" min="0"></label>
@@ -688,7 +690,7 @@ function applySettings(x){if(!x)return;x=clone(x);
  ['face','hw','plate','fin','ship','shipCost','cover','osek','vat','osekName','payTerms','validDays','wallPPM'].forEach(k=>{if(x[k]!=null)S[k]=x[k]});normCat()}
 
 /* ---- form ---- */
-const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','LEDE','STD','SHIP','EXTRA','DISC','NOTE','WPPM'];
+const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','LEDE','STD','LAYM','SHIP','EXTRA','DISC','NOTE','WPPM'];
 let secOv={},kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
 function wpOf(i){return i&&i.WPPM!=null&&String(i.WPPM).trim()!==''?num(i.WPPM):num(S.wallPPM)} // מחיר ללקוח לקיר הצללה למ"ר – בהצעה, ואם ריק לפי ההגדרות
 function blank(){return{WPPM:S.wallPPM||'',cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null,walls:[],free:'',shape:null}}
@@ -947,13 +949,15 @@ function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').h
 
 function drawSeg(){
  {const fm=freeOn&&shape?((shape.wall||[]).some(x=>x)?'wall':'free'):mount;document.querySelectorAll('#mount button').forEach(b=>b.classList.toggle('on',b.dataset.m===fm))}
- document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));$('lblG').hidden=true;$('lblPS').hidden=true;
+ document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));$('lblG').hidden=true;
  document.querySelectorAll('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.p===pm));document.querySelectorAll('#kb button').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));$('pmNote').hidden=pm!=='perim';
- {const RN={tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};$('pkgPick').innerHTML=S.pkgs.map((p,i)=>{const o=p.opts||{},L=[];if(o.slats)L.push('שלבי הצללה');if(o.roof&&o.roof!=='none')L.push('כיסוי '+(RN[o.roof]||''));if(o.led)L.push('תאורת לד');L.push('צבע בגוון לבחירה');return`<button type="button" data-pk="${i}" class="${i===pkg?'on':''}"><b>${esc(p.name)}</b><span class="pp own">${ils(num(p.ppm??p.price))} למ"ר</span><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></button>`}).join('');
+ {const RN={tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};$('pkgPick').innerHTML=S.pkgs.map((p,i)=>{const o=p.opts||{},L=[];if(o.slats)L.push('שלבי הצללה');if(o.roof&&o.roof!=='none')L.push('כיסוי '+(RN[o.roof]||''));if(o.led)L.push('תאורת לד');L.push('צבע בגוון לבחירה');return`<button type="button" data-pk="${i}" class="${i===pkg?'on':''}"><b>${esc(p.name)}</b><span class="pp own">${ils(num(p.ppm??p.price))} למ"ר</span><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></button>`}).join('')+`<button type="button" data-pk="-1" class="own ${pkg===-1?'on':''}"><b>מחיר ידני</b><ul><li>בוחרים בעצמך שלבים, כיסוי ותאורה</li><li>מחיר למ"ר שאתה קובע (בשלב הסיכום)</li></ul></button>`;
   const P=pkg>=0&&S.pkgs[pkg]?S.pkgs[pkg].opts||{}:null,inc=[];if(P){if(P.slats)inc.push('שלבי הצללה');if(P.roof&&P.roof!=='none')inc.push('כיסוי '+(RN[P.roof]||''));if(P.led)inc.push('תאורת לד')}
   $('incNote').textContent=P?('כלול בחבילה: '+(inc.length?inc.join(' · '):'פרגולה בסיסית')+' · צבע בגוון לבחירה'):'מחיר ידני – אפשר לבחור הכול';
   $('roofL').hidden=!!P;$('ledeL').hidden=!!P&&!P.led;$('ledmL').hidden=!!P&&!P.led;
-  $('stdSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===($('STD').value||'')))}
+  $('stdSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===($('STD').value||'')));
+  {const man=$('LAYM').value==='man';$('laySeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===(man?'man':'')));$('lblS').hidden=!man;$('lblRS').hidden=!man;$('lblPS').hidden=!(man&&topOf(top,$('roof').value)==='purl')}
+  $('topL').hidden=!!P;$('top').hidden=!!P;$('LEDE').querySelectorAll('option[value="none"],option[value=""]').forEach(o=>o.hidden=!!P);{const rp=$('RPM').closest('label');if(rp)rp.hidden=!!P}}
  $('pkgs').innerHTML=S.pkgs.map((p,i)=>`<button data-i="${i}" class="${i===pkg?'on':''}">${esc(p.name)}</button>`).join('')+`<button data-i="-1" class="${pkg===-1?'on':''}">מחיר ידני</button>`;
 }
 
@@ -1088,8 +1092,9 @@ function calcFree(i,r){
 /* ---- calculation ---- */
 const AUTOC=new Map();
 function autoLay(ov){const b=Object.assign(read(),ov||{}),tp=topOf(b.__top??top,b.roof),fr=freeOn&&shape;
+ if(b.LAYM==='man')return null;
  if(b.STD==='no'){const d=S.d||{};return{S:num(d.S)||3.5,RS:num(d.RS)||60,PS:num(d.PS)||60,__auto:{S:num(d.S)||3.5,RS:num(d.RS)||60,PS:num(d.PS)||60,nostd:1}}}
- const key=JSON.stringify([b.L,b.D,b.H,b.O,mount,tp,pm,b.kb||kb,b.roof,b.walls,fr?[shape.pts,shape.wall,shape.rot]:0,b.SECOV,b.MTN,b.STD,b.cAddr,S.cat.map(c=>[c.s,c.p,c.avail,c.lens,c.b,c.h,c.dn,c.pitch]),S.eng,S.kerf]);
+ const key=JSON.stringify([b.L,b.D,b.H,b.O,mount,tp,pm,b.kb||kb,b.roof,b.walls,fr?[shape.pts,shape.wall,shape.rot]:0,b.SECOV,b.MTN,b.STD,b.LAYM,b.cAddr,S.cat.map(c=>[c.s,c.p,c.avail,c.lens,c.b,c.h,c.dn,c.pitch]),S.eng,S.kerf]);
  if(AUTOC.has(key))return AUTOC.get(key);
  const SP=[2,2.5,3,3.5,4,5],RS=tp==='slats'?[40,50,60,70,80]:tp==='purl'?[30,35,40,50,60,80]:[60],PS=tp==='purl'?[60,80,100,120]:[60];let best=null;
  for(const sp of SP)for(const rs of RS)for(const ps of PS){let r;try{r=calc0(Object.assign({},ov,{S:sp,RS:rs,PS:ps}))}catch(e){continue}if(!r||!r.ok)continue;
@@ -1686,7 +1691,7 @@ $('engT').addEventListener('change',e=>{const k=e.target.dataset.sov;if(!k)retur
 function render(){
  R=calc();
  if(R.auto){$('S').value=R.auto.S;$('RS').value=R.auto.RS;$('PS').value=R.auto.PS}
- {const n=$('autoNote');if(n){const E=R.eng,m=E&&E.m||{},sec=k=>m[k]&&m[k].c?m[k].c.s:'';n.hidden=!R.ok;if(R.ok)n.innerHTML=(R.auto&&R.auto.nostd?`⚙️ <b>בלי תקן – חתכים ומרווחים קבועים מההגדרות:</b> `:`⚙️ <b>נקבע אוטומטית לפי התקן:</b> `)+`${R.free?'':`עמודים כל עד ${m2(R.auto?R.auto.S:num($('S').value))} מ' · `}${R.posts} עמודים ${sec('post')} · מסגרת ${sec('beam')} · קורות רוחב ${sec('raf')} כל ${R.auto?R.auto.RS:num($('RS').value)} ס"מ`+(R.top==='purl'?` · קורות לסנטף ${sec('purl')} כל ${R.auto?R.auto.PS:''} ס"מ`:'')+(R.sunk&&sec('slat')?` · שלבים ${sec('slat')}`:'')+((R.braces||[]).length?` · ${R.braces.length} אלכסונים`:'')+(()=>{const E=R.eng;if(!E||!E.on||E.status!=='fail')return'';const NM={slat:'שלבי הצללה',purl:'קורות לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'},bad=Object.keys(E.m).filter(k=>!E.m[k].ok),man=bad.filter(k=>E.m[k].man);
+ {const n=$('autoNote');if(n){const E=R.eng,m=E&&E.m||{},sec=k=>m[k]&&m[k].c?m[k].c.s:'';n.hidden=!R.ok;if(R.ok)n.innerHTML=($('LAYM').value==='man'?`⚙️ <b>מרווחים שקבעת${read().STD==='no'?' (בלי תקן)':' – חתכים לפי התקן'}:</b> `:R.auto&&R.auto.nostd?`⚙️ <b>בלי תקן – חתכים ומרווחים קבועים מההגדרות:</b> `:`⚙️ <b>נקבע אוטומטית לפי התקן:</b> `)+`${R.free?'':`עמודים כל עד ${m2(R.auto?R.auto.S:num($('S').value))} מ' · `}${R.posts} עמודים ${sec('post')} · מסגרת ${sec('beam')} · קורות רוחב ${sec('raf')} כל ${R.auto?R.auto.RS:num($('RS').value)} ס"מ`+(R.top==='purl'?` · קורות לסנטף ${sec('purl')} כל ${R.auto?R.auto.PS:''} ס"מ`:'')+(R.sunk&&sec('slat')?` · שלבים ${sec('slat')}`:'')+((R.braces||[]).length?` · ${R.braces.length} אלכסונים`:'')+(()=>{const E=R.eng;if(!E||!E.on||E.status!=='fail')return'';const NM={slat:'שלבי הצללה',purl:'קורות לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'},bad=Object.keys(E.m).filter(k=>!E.m[k].ok),man=bad.filter(k=>E.m[k].man);
   return `<div style="margin-top:6px;color:#b4561e;font-weight:700">⚠ לא עומד בתקן: ${bad.map(k=>`${NM[k]} ${E.m[k].c?E.m[k].c.s:''} (${E.m[k].why||''})`).join(' · ')}</div>`+(man.length?`<div>הסיבה: בחרת חתך ידנית. <button type="button" class="btn ghost" id="secAuto" style="padding:4px 10px;margin-top:4px">החזר לבחירה אוטומטית לפי התקן</button></div>`:`<div style="font-weight:400">אין חתך זמין אצל הספק שמחזיק את זה – בדוק בהגדרות ← עץ שהחתכים הגדולים מסומנים "יש אצל הספק" ושהאורכים נכונים, או בחר "עמודים גם באמצע".</div>`)})()}}
  $('tot').textContent=ils(R.price);
  $('kArea').textContent=m2(R.area)+' מ"ר';
@@ -2221,6 +2226,7 @@ function pkgTop(o){return o.slats?'slats':(o.roof==='santaf'||o.roof==='santafBH
 function applyPkg(k){const p=S.pkgs[k];if(!p||!p.opts)return;const o=p.opts;kb=o.kb?'yes':'no';top=pkgTop(o);$('PPM').value=num(p.ppm??p.price)||'';if($('COL').value==='none')$('COL').value='walnut';if($('roof').querySelector(`option[value="${o.roof||'none'}"]`))$('roof').value=o.roof||'none';
  if(o.led){if(!(num($('LEDE').value)>0))$('LEDE').value='1'}else{$('LEDE').value='none';$('LEDM').value=''}}
 $('pkgPick').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const x=$('pkgs').querySelector(`button[data-i="${b.dataset.pk}"]`);if(x)x.click()};
+$('laySeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('LAYM').value=b.dataset.l;drawSeg();render();saveDraft()};
 $('stdSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('STD').value=b.dataset.s;drawSeg();render();saveDraft()};
 const WS=[[1,'1 · חבילה'],[2,'2 · צורה'],[3,'3 · תוספות'],[4,'4 · סיכום'],[5,'5 · לקוח'],[6,'6 · שליחה'],[7,'📋 פנימי']];let wStep=1;
 function wDraw(){const cm=document.body.classList.contains('cm');$('wiz').innerHTML=WS.filter(([n])=>!(n===7&&cm)).map(([n,t])=>`<button type="button" data-w="${n}" class="${n===wStep?'on':n<wStep?'done':''}">${t}</button>`).join('');
@@ -2344,7 +2350,7 @@ $('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
 $('cfmNo').onclick=()=>$('cfm').classList.remove('on');
 $('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
-{const BUILD='1797182382';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
+{const BUILD='1797184008';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
  setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,8000)}
 $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
 {const AS=e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-settings'))return;if(t.closest('#usersCard')||t.type==='password'||/pin|Pin|code/.test(t.id||''))return;clearTimeout(window._asT);window._asT=setTimeout(()=>{window._asT=null;try{readSet();drawSeg();render();saveMain('נשמר')}catch(x){}},1200)};
