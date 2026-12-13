@@ -400,18 +400,18 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <div class="scroll"><table class="stack" id="ordT"><thead><tr><th>חתך</th><th>אורך קורה</th><th>כמות</th><th class="n">עלות לנו לקורה</th><th class="n">סה"כ עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">תוכנית חיתוכים</summary><div id="cutBox"></div></details>
      <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← מחירים ללקוח ← עץ.</p>
-     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button><button class="btn ghost" id="mkMan2">📘 תוכנית בנייה PDF</button></div>
+     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button><button class="btn ghost" id="mkMan2" hidden>📘 תוכנית בנייה PDF</button></div>
     </div>
    </div>
    <div class="card" data-st="6"><h2>6 · שמירה ושליחה</h2>
     <div class="btns">
-     <button class="btn" id="mkPdf">הצעת מחיר PDF</button><button class="btn ghost own" id="mkMan">📘 תוכנית בנייה</button>
+     <button class="btn" id="mkPdf">הצעת מחיר PDF</button><button class="btn ghost own" id="mkMan" hidden>📘 תוכנית בנייה</button>
      <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
      <a class="btn alt" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">הודעה בוואטסאפ</a>
      <button class="btn ghost" id="saveQ">שמור הצעה</button>
      <button class="btn ghost" id="newQ">הצעה חדשה</button>
     </div>
-    <div class="btns own" style="margin-top:10px"><button class="btn ghost" id="goInt">📋 חומרים, הזמנה לספק ותוכנית בנייה (פנימי)</button></div>
+    <div class="btns own" style="margin-top:10px"><button class="btn ghost" id="goInt">📋 חומרים והזמנה לספק (פנימי)</button></div>
     <p class="note own" data-x="1">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
    </div>
    <div class="wnav" id="wnav"><button class="btn ghost" id="wBack">→ חזור</button><button class="btn" id="wNext">הבא ←</button></div>
@@ -1912,7 +1912,7 @@ async function makePdf(OP,fmt,SIG){let ok=false;if(fmt!=='formal')fmt='sketch';
  const blob=doc.output('blob'),fname=`${SIG?'הזמנה חתומה '+docNo():'הצעת מחיר'} פרגולתא - ${(i.cName||'לקוח').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
  {const q=upsertQuote();LASTQ=q;q.snap=clone(S);if(SIG){q.signed={t:Date.now(),when:SIG.when,iso:SIG.iso,name:SIG.name,phone:SIG.phone,idn:SIG.idn||'',ip:SIG.ip||''};q.sig=SIG}q.pdf={fmt:fmt||'sketch',t:Date.now(),roofs:OP.map(o=>({k:o.k,name:o.name,v:o.v})),shown:showP};ST.quotes=ST.quotes.map(x=>x.id===q.id?q:x);lsSave();if(db)saveQuote(q,'ההצעה נשמרה בהצעות השמורות');else pendQ=q}
  showModal(SIG?'הצעה חתומה ✓':'הצעת מחיר PDF',`${pages.length} עמודים · ${fname} · נשמר בהצעות השמורות`,`<div class="pages">${pages.map(p=>`<img alt="" src="${p.c.toDataURL('image/jpeg',.6)}">`).join('')}</div>`,{blob,fname,qid:editId,pages:SIG?null:pages,sp:SIG?null:FPOS,fmt});
- ok=true;if(!SIG)setTimeout(()=>mkManual(true),60)}catch(e){console.error(e);toast('משהו השתבש ביצירת ה-PDF')}
+ ok=true}catch(e){console.error(e);toast('משהו השתבש ביצירת ה-PDF')}
  btn.disabled=false;btn.textContent='הצעת מחיר PDF';return ok
 }
 
@@ -2206,7 +2206,7 @@ $('pkgPick').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;cons
 $('stdSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('STD').value=b.dataset.s;drawSeg();render();saveDraft()};
 const WS=[[1,'1 · חבילה'],[2,'2 · צורה'],[3,'3 · תוספות'],[4,'4 · סיכום'],[5,'5 · לקוח'],[6,'6 · שליחה'],[7,'📋 פנימי']];let wStep=1;
 function wDraw(){const cm=document.body.classList.contains('cm');$('wiz').innerHTML=WS.filter(([n])=>!(n===7&&cm)).map(([n,t])=>`<button type="button" data-w="${n}" class="${n===wStep?'on':n<wStep?'done':''}">${t}</button>`).join('');
- $('wBack').style.visibility=wStep>1?'visible':'hidden';const last=cm?6:7;$('wNext').hidden=wStep>=last;$('wNext').textContent=wStep===6?'📋 חומרים ותוכנית (פנימי) ←':wStep===5?'לשמירה ושליחה ←':wStep===3?'לסיכום ←':'הבא ←'}
+ $('wBack').style.visibility=wStep>1?'visible':'hidden';const last=cm?6:7;$('wNext').hidden=wStep>=last;$('wNext').textContent=wStep===6?'📋 חומרים והזמנה לספק (פנימי) ←':wStep===5?'לשמירה ושליחה ←':wStep===3?'לסיכום ←':'הבא ←'}
 function wOk(n){if(n>=3&&!(R&&R.ok)){toast('קודם מכניסים מידות או מציירים צורה');return 2}if(n>=6&&(!$('cName').value.trim()||!$('cPhone').value.trim())){toast('חובה: שם וטלפון של הלקוח');return 5}return n}
 function wGo(n,force){n=Math.max(1,Math.min(7,n));if(!force&&n>wStep)n=wOk(n);if(n===7&&document.body.classList.contains('cm'))n=6;wStep=n;$('inputs').dataset.cur=n;try{localStorage.setItem('pg_step',n)}catch(e){}
  document.querySelectorAll(`#inputs [data-st="${n}"]`).forEach(c=>{c.classList.remove('col');if(c.tagName==='DETAILS')c.open=true});wDraw();if(n===4||n===2)try{render()}catch(e){}
@@ -2324,7 +2324,7 @@ $('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
 $('cfmNo').onclick=()=>$('cfm').classList.remove('on');
 $('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
-{const BUILD='1797179223';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
+{const BUILD='1797179391';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
  setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,8000)}
 $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
 {const AS=e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-settings'))return;if(t.closest('#usersCard')||t.type==='password'||/pin|Pin|code/.test(t.id||''))return;clearTimeout(window._asT);window._asT=setTimeout(()=>{window._asT=null;try{readSet();drawSeg();render();saveMain('נשמר')}catch(x){}},1200)};
