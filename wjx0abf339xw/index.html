@@ -2303,7 +2303,7 @@ $('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
 $('cfmNo').onclick=()=>$('cfm').classList.remove('on');
 $('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
-{const BUILD='1797175932';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
+{const BUILD='1797177166';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
  setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,8000)}
 $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
 {const AS=e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-settings'))return;if(t.closest('#usersCard')||t.type==='password'||/pin|Pin|code/.test(t.id||''))return;clearTimeout(window._asT);window._asT=setTimeout(()=>{window._asT=null;try{readSet();drawSeg();render();saveMain('נשמר')}catch(x){}},1200)};
@@ -2315,8 +2315,8 @@ try{const d=JSON.parse(localStorage.getItem('pg_draft')||'null');if(d)start=Obje
 fill(start);render();init3D();
 {let st=1;try{st=+localStorage.getItem('pg_step')||1}catch(e){}const d=(()=>{try{return JSON.parse(localStorage.getItem('pg_draft')||'null')}catch(e){return null}})();
  const has=d&&(num(d.L)>0||d.cName||d.free==='1');wGo(1,true);
- if(has){const m=document.createElement('div');m.id='startQ';m.innerHTML=`<div><h2 style="margin:0 0 6px">יש הצעה שלא נגמרה</h2><p class="note">${esc(d.cName||'ללא שם')}${num(d.L)>0?' · '+esc(d.L)+'×'+esc(d.D)+' מ\'':''}</p><button class="btn" id="sqC">המשך את ההצעה</button><button class="btn ghost" id="sqN">הצעה חדשה</button></div>`;document.body.appendChild(m);
-  $('sqC').onclick=()=>{m.remove();wGo(st,true)};$('sqN').onclick=()=>{m.remove();$('newQ').click()}}}
+ if(has){const m=document.createElement('div');m.id='startQ';m.innerHTML=`<div><h2 style="margin:0 0 6px">יש הצעה שלא נגמרה</h2><p class="note">${esc(d.cName||'ללא שם')}${num(d.L)>0?' · '+esc(d.L)+'×'+esc(d.D)+' מ\'':''}</p><button class="btn" id="sqC">המשך את ההצעה</button><button class="btn ghost" id="sqN">הצעה חדשה</button></div>`;const show=()=>{if(document.getElementById('startQ')||m.dataset.done)return;m.dataset.done='1';document.body.appendChild(m);$('sqC').onclick=()=>{m.remove();wGo(st,true)};$('sqN').onclick=()=>{m.remove();$('newQ').click()}};
+  window._sqShow=show;if($('lock').hidden)show()}}
 
 /* ---- PIN lock ---- */
 $('lockLogo').src=$('logoTop').src;
@@ -2326,7 +2326,7 @@ let first=null,bad=0,waitTill=0;
 function showLock(){const L=$('lock');L.hidden=false;first=null;$('pin').value='';$('lockE').textContent='';
  $('lockT').textContent='הכנס קוד';$('lockN').textContent='מחשבון פרגולתא'
  setTimeout(()=>$('pin').focus(),50)}
-function unlock(){$('lock').hidden=true;if(V.size)V.size()}
+function unlock(){$('lock').hidden=true;if(V.size)V.size();if(window._sqShow)setTimeout(window._sqShow,150)}
 function err(t){const L=$('lock');$('lockE').textContent=t;$('pin').value='';L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake')}
 /* ---- cloud backup (encrypted) ---- */
 const CLOUD='https://script.google.com/macros/s/AKfycbwYUpfcXNlQhApg1wKJGnJ64x232ZEuvN7CTWCG2yeXbxap-ccO2yn7hTK9WH0L88v4CA/exec';let PIN=ss.get('pg_pin'),pushT=null,pushing=false,lastOk=+(localStorage.getItem('pg_bk')||0);
