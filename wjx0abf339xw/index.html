@@ -46,6 +46,12 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outl
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;font:500 15px Heebo,sans-serif;cursor:pointer}
 .cutsum{font-size:13.5px;margin:2px 0 4px;line-height:1.6}
+body:not(.showCost) .kpis .own,body:not(.showCost) #kSplit{display:none!important}body.showCost #tgCost{background:var(--gold,#c6a04e);color:#0f2c20}
+.wiz{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;position:sticky;top:0;z-index:5;background:var(--bg,#f5f3ee)}.wiz button{flex:1 0 auto;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;font:600 13px Heebo,sans-serif;padding:4px 8px;color:var(--mut,#6d6a60);cursor:pointer}.wiz button.on{background:var(--green,#0f2c20);color:var(--gold,#c6a04e);border-color:var(--green,#0f2c20)}.wiz button.done{color:var(--ink,#18231d)}
+#inputs [data-st]{display:none!important}#inputs[data-cur="1"] [data-st="1"],#inputs[data-cur="2"] [data-st="2"],#inputs[data-cur="3"] [data-st="3"],#inputs[data-cur="4"] [data-st="4"],#inputs[data-cur="5"] [data-st="5"],#inputs[data-cur="6"] [data-st="6"],#inputs[data-cur="7"] [data-st="7"]{display:block!important}#inputs[data-cur="4"] #secCard[hidden]{display:none!important}
+.wnav{display:flex;gap:10px;margin:12px 0 4px;position:sticky;bottom:8px;z-index:5}.wnav .btn{flex:1;min-height:50px;font-size:17px}
+.pkpick{display:grid;gap:10px}.pkpick button{text-align:right;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:500 14px Heebo,sans-serif;color:var(--ink,#18231d)}.pkpick button.on{border-color:var(--gold,#c6a04e);background:#fbf6e8;box-shadow:0 0 0 2px #c6a04e55}.pkpick b{font-size:18px;display:block}.pkpick .pp{color:#2f6a3f;font-weight:700}.pkpick ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.6}
+#startQ{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px}#startQ>div{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;text-align:center}#startQ .btn{width:100%;margin-top:10px;min-height:50px;font-size:17px}
 .secrow{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.secrow select{min-height:34px;margin:0;padding:2px 6px}.secrow .note{grid-column:1/-1;font-size:12.5px;line-height:1.4}
 .seg button.on{background:var(--green);color:var(--gold);border-color:var(--green)}.fdhe{flex-wrap:wrap}.fdhe button{flex:0 0 auto;min-height:36px;font-size:14px}.fdhouse{background:#f3efe4;border-radius:10px;padding:6px 8px;margin:6px 0}
 .btn{min-height:48px;padding:10px 16px;border-radius:12px;border:0;font:700 16px Heebo,sans-serif;cursor:pointer;background:var(--gold);color:#1d1606}
@@ -278,7 +284,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <div class="vbar"><button id="vRot" class="on">סיבוב</button><button data-vp="iso">אלכסון</button><button data-vp="front">חזית</button><button data-vp="side">צד</button><button data-vp="top">למעלה</button></div>
    </div>
    <div class="big">
-    <div class="l1"><div><div class="sub">מחיר · לא כולל מע"מ</div><div class="tot" id="tot">0 ₪</div><div id="peek" hidden></div></div><button class="mini" id="tg3d">הסתר דגם</button></div>
+    <div class="l1"><div><div class="sub">מחיר · לא כולל מע"מ</div><div class="tot" id="tot">0 ₪</div><div id="peek" hidden></div></div><span><button class="mini own" id="tgCost" title="עלות ורווח">💼</button> <button class="mini" id="tg3d">הסתר דגם</button></span></div>
     <div class="kpis">
      <div><span>שטח</span><b id="kArea">0 מ"ר</b></div>
      <div class="own"><span>עלות חומרים</span><b id="kCost">0 ₪</b></div>
@@ -288,11 +294,13 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <div class="own ksplit" id="kSplit" hidden></div>
    </div>
   </div>
-  <div class="inputs">
-   <div class="card list"><h2>1 · פרטי הלקוח</h2>
+  <div class="inputs" id="inputs" data-cur="1">
+   <div class="wiz" id="wiz"></div>
+   <div class="card list" data-st="1"><h2>1 · בחירת חבילה</h2><p class="note" style="margin:0 0 8px">בוחרים חבילה – המחשבון יציע אחר כך רק את מה שכלול בה.</p><div class="pkpick" id="pkgPick"></div></div>
+   <div class="card list" data-st="5"><h2>5 · פרטי הלקוח</h2>
     <div class="row">
-     <label>שם הלקוח<input id="cName" autocomplete="off"></label>
-     <label>טלפון<input id="cPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+     <label>שם הלקוח *<input id="cName" autocomplete="off"></label>
+     <label>טלפון *<input id="cPhone" type="tel" inputmode="tel" autocomplete="off"></label>
      <label>תעודת זהות<input id="cId" inputmode="numeric" autocomplete="off"></label>
      <label>כתובת / עיר<input id="cAddr" autocomplete="off"></label>
      <label>מייל הלקוח<input id="cMail" type="email" inputmode="email" autocomplete="off" dir="ltr"></label>
@@ -301,7 +309,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <label>מועד ביצוע משוער<input id="EXEC" autocomplete="off" placeholder="למשל: תוך 3 שבועות"></label>
     </div>
    </div>
-   <div class="card list"><h2>2 · צורה ומידות</h2>
+   <div class="card list" data-st="2"><h2>2 · צורה ומידות</h2>
     <label>סוג הפרגולה</label>
     <div class="seg" id="mount"><button data-m="wall">צמודה לקיר</button><button data-m="free">עומדת חופשית</button></div>
     <div class="row" style="margin-top:12px">
@@ -312,14 +320,16 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <div class="btns" style="margin-top:10px"><button class="btn ghost" id="freeBtn">✏️ צורה מיוחדת (ר, ח, T, פינה משופעת…)</button></div>
     <div id="freeChip" class="wcard" hidden><div class="wh"><span id="freeTxt"></span><span><button class="btn ghost" id="freeEdit" style="padding:4px 10px">ערוך צורה</button> <button class="btn ghost" id="freeOff" style="padding:4px 10px">חזור למלבן</button></span></div><p class="note" style="margin:6px 0 0">בצורה מיוחדת: המידות, הקירות והעמודים נקבעים לפי הצורה. קירות הצללה – בכפתור "+ קיר הצללה מעץ" למטה, ובוחרים על איזו צלע.</p></div>
    </div>
-   <div class="card list"><h2>3 · מבנה וגג</h2>
-    <label>מה מניחים למעלה</label>
-    <div class="seg" id="top"><button data-t="none">בלי שלבים (בסיסית)</button><button data-t="slats">שלבי הצללה</button></div>
+   <div class="card list" data-st="2"><h2>2 · עמודים ותקן</h2>
+    <label>חישוב החוזק</label>
+    <input id="STD" type="hidden"><div class="seg" id="stdSeg"><button data-s="">לפי התקן</button><button data-s="no">בלי תקן (חתכים קבועים)</button></div>
+    <label hidden>מה מניחים למעלה</label>
+    <div class="seg" id="top" hidden><button data-t="none">בלי שלבים (בסיסית)</button><button data-t="slats">שלבי הצללה</button></div>
     <label style="margin-top:12px">איפה שמים עמודים</label>
     <div class="seg" id="pm"><button data-p="grid">גם באמצע, לפי מרחק מקסימלי</button><button data-p="perim">רק בהיקף, בלי עמודים באמצע</button></div>
     <p class="note" id="pmNote" hidden>כל מסגרת באמצע עומדת על 2 עמודים בקצוות בלבד, והקורה שלה מחזיקה את כל האורך. המחשבון לא בודק חוזק – וודא שהחתך מתאים.</p>
-    <label style="margin-top:12px">אלכסוני חיזוק לעמודים</label>
-    <div class="seg" id="kb"><button data-k="no">בלי אלכסונים</button><button data-k="yes">עם אלכסוני חיזוק</button></div>
+    <label style="margin-top:12px" hidden>אלכסוני חיזוק לעמודים</label>
+    <div class="seg" id="kb" hidden><button data-k="no">בלי אלכסונים</button><button data-k="yes">עם אלכסוני חיזוק</button></div>
     <p class="note" id="kbNote" hidden></p>
     <div class="row" style="margin-top:12px">
      <label hidden>מרחק מקס' בין עמודים (מ')<input id="S" type="number" inputmode="decimal" step="0.1" min="0.5"></label>
@@ -330,30 +340,31 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     </div>
     <p class="note" id="autoNote" style="background:#eef3ec;border-radius:8px;padding:6px 8px;margin-top:8px"></p>
    </div>
-   <div class="card list"><h2>4 · קירות הצללה</h2>
+   <div class="card list" data-st="3"><h2>3 · קיר הצללה</h2>
     <p class="note" id="wallsHint" style="margin:0">קיר עץ עם שלבי הצללה, תלוי מתחת לקורה. אפשר כמה קירות – בוחרים צד, רוחב, גובה ואיפה בדיוק.</p>
     <div id="wallsBox"></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" id="wallAdd">+ קיר הצללה מעץ</button></div>
     <div class="row" id="wallsPr" style="margin-top:10px"><label>מחיר ללקוח לקיר הצללה – למ"ר קיר (₪)<input id="WPPM" type="number" inputmode="decimal" step="10" min="0"></label></div>
     <p class="note" id="wallsSum"></p>
    </div>
-   <div class="card list"><h2>5 · צבע, כיסוי ותאורה</h2>
-    <label>צבע העץ<select id="COL"><option value="none">ללא צבע – עץ טבעי</option><option value="clear">לכה שקופה</option><option value="walnut">אגוז</option><option value="teak">טיק</option><option value="mahogany">מהגוני</option><option value="anthracite">אנתרציט</option><option value="white">לבן</option></select></label>
+   <div class="card list" data-st="3"><h2>3 · צבע, כיסוי ותאורה</h2><p class="note" id="incNote" style="margin:0 0 8px"></p>
+    <label>צבע העץ<select id="COL"><option value="none" hidden>ללא צבע – עץ טבעי</option><option value="clear">לכה שקופה</option><option value="walnut">אגוז</option><option value="teak">טיק</option><option value="mahogany">מהגוני</option><option value="anthracite">אנתרציט</option><option value="white">לבן</option></select></label>
     <p class="note own" id="colNote"></p>
     <div class="row" style="margin-top:10px">
-     <label>כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
-     <label>מחיר כיסוי למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
+     <label id="roofL">כיסוי לחורף<select id="roof"><option value="none">ללא</option><option value="tarp">ברזנט</option><option value="santaf">סנטף רגיל</option><option value="santafBH">סנטף BH</option></select></label>
+     <label hidden>מחיר כיסוי למ"ר (₪)<input id="RPM" type="number" inputmode="decimal" step="10" min="0"></label>
      <label hidden>תאורה – מחיר (₪)<input id="LED" type="number" inputmode="decimal" step="50" min="0" placeholder="אוטומטי לפי מטר"></label>
-     <label>תאורת לד – איפה<select id="LEDE"><option value="none">ללא תאורה</option><option value="">לפי מטרים (ידני)</option><option value="1">על כל קורת רוחב</option><option value="2">על כל קורה שנייה</option><option value="3">על כל קורה שלישית</option><option value="4">על כל קורה רביעית</option></select></label>
-     <label>תאורת לד – כמה מטר (המחיר לפי ההגדרות)<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
+     <label id="ledeL">תאורת לד – איפה<select id="LEDE"><option value="none" hidden>ללא תאורה</option><option value="" hidden>לפי מטרים (ידני)</option><option value="1">על כל קורת רוחב</option><option value="2">על כל קורה שנייה</option><option value="3">על כל קורה שלישית</option><option value="4">על כל קורה רביעית</option></select></label>
+     <label id="ledmL">תאורת לד – כמה מטר (מחושב)<input id="LEDM" type="number" inputmode="decimal" step="0.5" min="0"></label>
     </div>
    </div>
-   <div class="card list"><h2>6 · מחיר</h2>
-    <label>חבילה</label>
-    <div class="seg" id="pkgs"></div>
+   <div class="card list" data-st="4"><h2>4 · סיכום ומחיר</h2>
+    <label hidden>חבילה</label>
+    <div class="seg" id="pkgs" hidden></div>
+    <p class="note" style="margin:0 0 6px">השוואת חבילות – לחיצה על חבילה מחליפה אותה.</p>
     <div class="pkcmp" id="pkgCmp"></div>
     <div class="row" style="margin-top:12px">
-     <label>מחיר בסיס למ"ר (₪) <small class="mut">– לפי החבילה, אפשר לשנות</small><input id="PPM" type="number" inputmode="decimal" step="10" min="0"></label>
+     <label class="own">מחיר למ"ר (₪) <small class="mut">– לפי החבילה, אפשר לשנות</small><input id="PPM" type="number" inputmode="decimal" step="10" min="0"></label>
      <label hidden>מספר תושבות<input id="TB" type="number" inputmode="numeric" step="1" min="0"></label>
      <label hidden>מחיר לתושבת (₪)<input id="TBP" type="number" inputmode="decimal" step="10" min="0"></label>
      <p class="note" id="tbNote" hidden></p>
@@ -366,22 +377,22 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
     <label style="margin-top:10px">הערה להצעה (לא חובה)<input id="NOTE" autocomplete="off"></label>
    </div>
    <div class="lower">
-    <div class="card"><h2>שרטוט – מבט מלמעלה</h2>
+    <div class="card" data-st="4"><h2>4 · שרטוט – מבט מלמעלה</h2>
      <div class="fig"><svg id="plan" role="img" aria-label="שרטוט הפרגולה"></svg></div>
      <p class="note" id="planNote"></p>
     </div>
-    <div class="card" id="secCard" hidden><h2>חתך צד – הצללה שקועה</h2>
+    <div class="card" id="secCard" data-st="4" hidden><h2>חתך צד – הצללה שקועה</h2>
      <div class="fig"><svg id="secSvg" role="img" aria-label="חתך צד"></svg></div>
      <p class="note" id="secNote"></p>
     </div>
-    <details class="card own" id="engCard" open style="grid-column:1/-1"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">חתכי עץ לפי התקן</h2> <span id="engBadge" class="note"></span></summary>
+    <details class="card own" id="engCard" data-st="7" open style="grid-column:1/-1"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">חתכי עץ לפי התקן</h2> <span id="engBadge" class="note"></span></summary>
      <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:4px" id="engOkL" hidden><input type="checkbox" id="ENGOK" style="width:auto;min-height:0"> המבנה נבדק ואושר ע"י מהנדס מבנים (מאפשר החתמה)</label>
      <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
      <p class="note" style="margin-top:6px">כל חתך נבחר אוטומטית מהחתכים הזמינים אצל הספק (בהגדרות) – הזול ביותר שעומד בחוזק ובשקיעה לפי EN 1995 (אירוקוד 5) ועומסים לפי ת"י 412/414. אפשר להחליף ידנית לכל רכיב. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
     </details>
-    <div class="card own" id="bomCard" style="grid-column:1/-1"><h2>חומרים</h2>
+    <div class="card own" id="bomCard" data-st="7" style="grid-column:1/-1"><h2>📋 חומרים, הזמנה לספק וחיתוכים</h2>
      <p class="note" style="margin:0 0 6px"><b>1. רשימת רכיבים</b> – ממה בנויה הפרגולה: כל רכיב, כמה חתיכות ובאיזה אורך (לשימוש בעבודה). <b>2. הזמנה לספק</b> – מה קונים בפועל: אחרי שהמחשבון מחלק את כל החתיכות לקורות באורכים שהספק מוכר, עם מינימום פחת.</p>
      <h2 style="font-size:16px;margin-top:4px">1. רשימת רכיבים (מה בונים)</h2>
      <div class="scroll"><table class="stack" id="bom"><thead><tr><th>פריט</th><th>חתך</th><th>כמה צריך</th><th></th><th class="n">עלות לנו</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
@@ -389,10 +400,10 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <div class="scroll"><table class="stack" id="ordT"><thead><tr><th>חתך</th><th>אורך קורה</th><th>כמות</th><th class="n">עלות לנו לקורה</th><th class="n">סה"כ עלות</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">תוכנית חיתוכים</summary><div id="cutBox"></div></details>
      <p class="note">העלות מחושבת לפי העץ שקונים בפועל מהספק (כולל פחת). האורכים והמחירים – בהגדרות ← מחירים ללקוח ← עץ.</p>
-     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button></div>
+     <div class="btns" style="margin-top:12px"><button class="btn ghost" id="copyBom">העתק הזמנה לספק</button><button class="btn ghost" id="mkMan2">📘 תוכנית בנייה PDF</button></div>
     </div>
    </div>
-   <div class="card"><h2>7 · שליחה ושמירה</h2>
+   <div class="card" data-st="6"><h2>6 · שמירה ושליחה</h2>
     <div class="btns">
      <button class="btn" id="mkPdf">הצעת מחיר PDF</button><button class="btn ghost own" id="mkMan">📘 תוכנית בנייה</button>
      <button class="btn ghost" id="mkImg">הצעה כתמונה</button>
@@ -400,8 +411,10 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <button class="btn ghost" id="saveQ">שמור הצעה</button>
      <button class="btn ghost" id="newQ">הצעה חדשה</button>
     </div>
-    <p class="note own">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
+    <div class="btns own" style="margin-top:10px"><button class="btn ghost" id="goInt">📋 חומרים, הזמנה לספק ותוכנית בנייה (פנימי)</button></div>
+    <p class="note own" data-x="1">בהצעה ללקוח מופיעים רק סכומים כוללים – בלי מחיר למ"ר ובלי עלויות. כשבוחרים סנטף, ה-PDF מציג ללקוח את שתי האפשרויות (רגיל ו-BH) להשוואה.</p>
    </div>
+   <div class="wnav" id="wnav"><button class="btn ghost" id="wBack">→ חזור</button><button class="btn" id="wNext">הבא ←</button></div>
   </div>
  </div>
 </section>
@@ -447,7 +460,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
   <div class="scroll"><table class="stack" id="matT"><thead><tr><th>רכיב</th><th>חתך</th></tr></thead><tbody></tbody></table></div>
   <p class="note">משמש כשהבחירה האוטומטית של חתכים כבויה (פרופיל הנדסי).</p></details>
  </details>
- <div class="card list"><h2>3 · פרטי העסק בהצעה</h2>
+ <div class="card list" id="bizCard"><h2>4 · פרטי העסק בהצעה</h2>
   <div class="row">
    <label>שם העוסק (להצעה הרשמית)<input id="sOsekName"></label>
    <label>מספר עוסק מורשה<input id="sOsek" inputmode="numeric"></label>
@@ -456,7 +469,7 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
    <label>תוקף הצעה ברירת מחדל (ימים)<input id="sValid" type="number" inputmode="numeric"></label>
   </div>
  </div>
- <div class="card list"><h2>4 · ברירות מחדל להצעה חדשה</h2>
+ <div class="card list" id="defCard"><h2>ברירות מחדל – גובה, בליטה, ומרווחים למצב "בלי תקן"</h2>
   <div class="row">
    <label>גובה עמוד (מ')<input id="dH" type="number" inputmode="decimal" step="0.1"></label>
    <label>מרחק מקס' בין עמודים (מ')<input id="dS" type="number" inputmode="decimal" step="0.1"></label>
@@ -670,7 +683,7 @@ function applySettings(x){if(!x)return;x=clone(x);
  ['face','hw','plate','fin','ship','shipCost','cover','osek','vat','osekName','payTerms','validDays','wallPPM'].forEach(k=>{if(x[k]!=null)S[k]=x[k]});normCat()}
 
 /* ---- form ---- */
-const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','LEDE','SHIP','EXTRA','DISC','NOTE','WPPM'];
+const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','LEDE','STD','SHIP','EXTRA','DISC','NOTE','WPPM'];
 let secOv={},kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
 function wpOf(i){return i&&i.WPPM!=null&&String(i.WPPM).trim()!==''?num(i.WPPM):num(S.wallPPM)} // מחיר ללקוח לקיר הצללה למ"ר – בהצעה, ואם ריק לפי ההגדרות
 function blank(){return{WPPM:S.wallPPM||'',cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null,walls:[],free:'',shape:null}}
@@ -911,7 +924,7 @@ $('fdOk').onclick=()=>{let o;
  else{const r=feP();if(!r.P){$('fdErr').textContent=r.err||'הצורה לא שלמה';return}const P=r.P,n=P.length;
   o={pts:P.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),lens:P.map((p,k)=>Math.round(G2.len(p,P[(k+1)%n])*100)/100),wall:Array.from({length:n},(_,k)=>!!FE.wall[k]),mode:FE.tab};
   if(FE.tab==='tpl')o.tpl={id:FE.t.id,v:Object.assign({},FE.v),fx:FE.fx,rot:FE.rot};else o.steps=FE.steps.map(s=>Object.assign({},s))}
- o.rot=$('fdRot').checked;if(shape&&shape.walls){const n=o.pts.length;o.walls=shape.walls.filter(w=>w.e<n&&!o.wall[w.e]).map(w=>Object.assign({},w,{w:Math.min(w.w,o.lens[w.e]||w.w)}))}shape=o;freeOn=true;$('fd').hidden=true;if(!o.wall.some(x=>x)&&kb==='no')kb='yes';freeUI();drawSeg();render();toast('הצורה הוחלה – חתכים וחיזוקים לפי התקן')};
+ o.rot=$('fdRot').checked;if(shape&&shape.walls){const n=o.pts.length;o.walls=shape.walls.filter(w=>w.e<n&&!o.wall[w.e]).map(w=>Object.assign({},w,{w:Math.min(w.w,o.lens[w.e]||w.w)}))}shape=o;freeOn=true;$('fd').hidden=true;freeUI();drawSeg();render();toast('הצורה הוחלה – חתכים וחיזוקים לפי התקן')};
 $('freeBtn').onclick=fdOpen;$('freeEdit').onclick=fdOpen;
 $('freeOff').onclick=()=>{freeOn=false;freeUI();render()};
 function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').hidden=!!on;
@@ -922,6 +935,11 @@ function drawSeg(){
  document.querySelectorAll('#mount button').forEach(b=>b.classList.toggle('on',b.dataset.m===mount));
  document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t===top));$('lblG').hidden=true;$('lblPS').hidden=true;
  document.querySelectorAll('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.p===pm));document.querySelectorAll('#kb button').forEach(b=>b.classList.toggle('on',b.dataset.k===kb));$('pmNote').hidden=pm!=='perim';
+ {const RN={tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};$('pkgPick').innerHTML=S.pkgs.map((p,i)=>{const o=p.opts||{},L=[];if(o.slats)L.push('שלבי הצללה');if(o.kb)L.push('אלכסוני חיזוק לעמודים');if(o.roof&&o.roof!=='none')L.push('כיסוי '+(RN[o.roof]||''));if(o.led)L.push('תאורת לד');L.push('צבע בגוון לבחירה');return`<button type="button" data-pk="${i}" class="${i===pkg?'on':''}"><b>${esc(p.name)}</b><span class="pp own">${ils(num(p.ppm??p.price))} למ"ר</span><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></button>`}).join('');
+  const P=pkg>=0&&S.pkgs[pkg]?S.pkgs[pkg].opts||{}:null,inc=[];if(P){if(P.slats)inc.push('שלבי הצללה');if(P.kb)inc.push('אלכסוני חיזוק');if(P.roof&&P.roof!=='none')inc.push('כיסוי '+(RN[P.roof]||''));if(P.led)inc.push('תאורת לד')}
+  $('incNote').textContent=P?('כלול בחבילה: '+(inc.length?inc.join(' · '):'פרגולה בסיסית')+' · צבע בגוון לבחירה'):'מחיר ידני – אפשר לבחור הכול';
+  $('roofL').hidden=!!P;$('ledeL').hidden=!!P&&!P.led;$('ledmL').hidden=!!P&&!P.led;
+  $('stdSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===($('STD').value||'')))}
  $('pkgs').innerHTML=S.pkgs.map((p,i)=>`<button data-i="${i}" class="${i===pkg?'on':''}">${esc(p.name)}</button>`).join('')+`<button data-i="-1" class="${pkg===-1?'on':''}">מחיר ידני</button>`;
 }
 
@@ -1055,7 +1073,8 @@ function calcFree(i,r){
 /* ---- calculation ---- */
 const AUTOC=new Map();
 function autoLay(ov){const b=Object.assign(read(),ov||{}),tp=topOf(b.__top??top,b.roof),fr=freeOn&&shape;
- const key=JSON.stringify([b.L,b.D,b.H,b.O,mount,tp,pm,b.kb||kb,b.roof,b.walls,fr?[shape.pts,shape.wall,shape.rot]:0,b.SECOV,b.MTN,b.cAddr,S.cat.map(c=>[c.s,c.p,c.avail,c.lens,c.b,c.h,c.dn,c.pitch]),S.eng,S.kerf]);
+ if(b.STD==='no'){const d=S.d||{};return{S:num(d.S)||3.5,RS:num(d.RS)||60,PS:num(d.PS)||60,__auto:{S:num(d.S)||3.5,RS:num(d.RS)||60,PS:num(d.PS)||60,nostd:1}}}
+ const key=JSON.stringify([b.L,b.D,b.H,b.O,mount,tp,pm,b.kb||kb,b.roof,b.walls,fr?[shape.pts,shape.wall,shape.rot]:0,b.SECOV,b.MTN,b.STD,b.cAddr,S.cat.map(c=>[c.s,c.p,c.avail,c.lens,c.b,c.h,c.dn,c.pitch]),S.eng,S.kerf]);
  if(AUTOC.has(key))return AUTOC.get(key);
  const SP=[2,2.5,3,3.5,4,5],RS=tp==='slats'?[40,50,60,70,80]:tp==='purl'?[30,35,40,50,60,80]:[60],PS=tp==='purl'?[60,80,100,120]:[60];let best=null;
  for(const sp of SP)for(const rs of RS)for(const ps of PS){let r;try{r=calc0(Object.assign({},ov,{S:sp,RS:rs,PS:ps}))}catch(e){continue}if(!r||!r.ok)continue;
@@ -1119,7 +1138,7 @@ function braceList(r){const leg=(S.braceLeg||60)/100,B=[],e=1e-6;
  P.forEach(([x,z])=>{if(x+leg<=L/2+o+e)B.push({x,z,dx:1,dz:0});if(x-leg>=-L/2-o-e)B.push({x,z,dx:-1,dz:0});
   if(Math.abs(Math.abs(x)-L/2)<e){if(z+leg<=D/2+e)B.push({x,z,dx:0,dz:1});if(z-leg>=-D/2-e)B.push({x,z,dx:0,dz:-1})}});return B}
 function finishCalc(r,i,it,ccOf,X){let mat=X.mat;r.walls=r.walls||[];
- r.braces=(i.kb||kb)==='yes'?braceList(r):[];if(r.braces.length){const bs=braceSec(),leg=(S.braceLeg||60)/100;r.braceSec=bs;r.braceLeg=leg;r.braceLen=Math.round((leg*Math.SQRT2+(bs?Math.max(bs.b,bs.h):150)/1000)*100)/100;
+ r.braces=((i.kb||kb)==='yes'||(i.STD!=='no'&&!r.wall))?braceList(r):[];if(r.braces.length){const bs=braceSec(),leg=(S.braceLeg||60)/100;r.braceSec=bs;r.braceLeg=leg;r.braceLen=Math.round((leg*Math.SQRT2+(bs?Math.max(bs.b,bs.h):150)/1000)*100)/100;
   it.push({k:'brace',cat:bs,label:'אלכסוני חיזוק לעמודים (חיתוך 45° בשני הקצוות)',n:r.braces.length,len:r.braceLen})}
  {const grp=new Map();
   r.walls.forEach((W,wi)=>{const fc=catFind(S.mats.wfr.sec),sc=(r.sunk&&ccOf('slat'))||wallSlat(),bat=batOf(),fw=(fc?Math.min(fc.b,fc.h):50)/1000,ang=(bat.ang||45)*Math.PI/180,sb=(sc?sc.b:20)/1000,sh=(sc?sc.h:40)/1000;
@@ -1229,7 +1248,7 @@ function beamChk(p,e,L,co,ld,lr){
 function postChk(p,e,H,N){const fc=k=>e.k[k]*p.g.fc0/p.gM,lam=H/(p.b/Math.sqrt(12)),lr=lam/Math.PI*Math.sqrt(p.g.fc0/p.g.E05),k=.5*(1+p.bc*(lr-.3)+lr*lr),kc=lr<=.3?1:1/(k+Math.sqrt(k*k-lr*lr));
  let u=0;for(const [d,n] of N){const x=(n+e.gG*p.sw*H)/(kc*p.A*fc(d));if(x>u)u=x}return{u,why:lam>150?'תמירות':'קריסה/לחיצה',lam}}
 function engCalc(r,i){
- const e=engS();e.k=KMOD3;const out={on:e.on,m:{},warn:[],status:'ok',loads:{}};if(!r.ok)return out;
+ const e=engS();e.k=KMOD3;const out={on:e.on&&i.STD!=='no',m:{},warn:[],status:'ok',loads:{}};if(!r.ok)return out;
  const mm=1000,a=(r.engA||r.L/(r.nRaf-1))*mm,b=(r.engB||r.D/(r.lines-1))*mm,o=r.o*mm,H=r.H*mm,rk=r.roofKind,cov=rk!=='none';
  const mtn=i.MTN==='1'||(i.MTN!=='0'&&MOUNTAIN.test(i.cAddr||''));out.mtn=mtn;
  const gc=cov?(e.cover[rk]||0):0,qp=qpOf(e,r.H+.3);out.loads={qk:e.qk,Qk:e.Qk,gc,qp:+qp.toFixed(3),vb:e.vb};
@@ -1278,7 +1297,7 @@ function engCalc(r,i){
  for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';const HINT={beam:perim?'הוסף עמודים בקווים הפנימיים (רשת במקום "רק בהיקף") או הקטן את המרווח בין העמודים':'הקטן את המרווח בין העמודים',post:'הקטן את המרווח בין העמודים',raf:'הקטן את המרווח בין העמודים לעומק (יותר קווי מסגרת)',wall:'הקטן את המרווח בין התושבות',slat:'הקטן את המרווח בין קורות הרוחב',purl:'הקטן את המרווח בין קורות הרוחב'};out.warn.push(`${NM[k]}: אין קורה רגילה זמינה שמחזיקה (${x.why||''}). פתרון: ${HINT[k]}.`)}
   else if(x.c&&x.c.p<=0){out.status=out.status==='fail'?'fail':'price';out.warn.push(`${NM[k]}: נבחר ${x.c.s} – חסר מחיר בקטלוג (הגדרות ← פרופיל הנדסי).`)}
   else if(x.c&&x.c.e)out.est=1}
- if(!r.wall&&(i.kb||kb)!=='yes'){out.status=out.status==='fail'?'fail':'eng';out.noBrace=1;out.warn.push('פרגולה עומדת חופשית בלי אלכסוני חיזוק – אין לה יציבות לרוח לרוחב (EN 1995: נדרש חיזוק רוחבי). מומלץ "עם אלכסוני חיזוק" בכרטיס המבנה.')}
+ if(false){out.status=out.status==='fail'?'fail':'eng';out.noBrace=1;out.warn.push('פרגולה עומדת חופשית בלי אלכסוני חיזוק – אין לה יציבות לרוח לרוחב (EN 1995: נדרש חיזוק רוחבי). מומלץ "עם אלכסוני חיזוק" בכרטיס המבנה.')}
  for(const k in out.m){const x=out.m[k];if(x.man&&!x.ok)out.warn.push(`${NM[k]}: החתך שבחרת (${x.c.s}) לא עומד בבדיקה – ניצול ${Math.round(x.u*100)}% (${x.why}). המחשבון ממליץ ${x.autoC?x.autoC.s:'—'}.`)}
  if(r.walls&&r.walls.length){const qpW=qpOf(e,r.H),cp=3.4,F=r.walls.map(w=>qpW*cp*w.area);out.status=out.status==='fail'?'fail':'eng';
   out.warn.push(`קירות הצללה: מוסיפים עומס רוח אופקי על העמודים. אומדן שמרני (ת"י 414 ≡ EN 1991-1-4 §7.4.1, קיר חופשי מלא אזור A, cp,net=3.4, qp=${qpW.toFixed(2)} ק"נ/מ"ר): ${F.map((f,k)=>WPOS[r.walls[k].pos]+' כ-'+f.toFixed(1)+' ק"נ').join(', ')}. המחשבון לא בודק כפיפת עמודים, חיזוקים ועיגון מעומס זה – נדרש אישור מהנדס.`);
@@ -1561,7 +1580,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(pointer
  document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key;if(k==='+'||k==='='){e.preventDefault();set(z*1.1);save()}else if(k==='-'){e.preventDefault();set(z/1.1);save()}else if(k==='0'){e.preventDefault();set(.5);save()}});
 })();
 /* ---- מצב לקוח: מסתיר עלויות ורווח; לחיצה ארוכה על המחיר מציגה אותם רגע ---- */
-function setCM(on){document.body.classList.toggle('cm',on);$('cmBtn').textContent=on?'סיום תצוגה':'תצוגה';try{localStorage.setItem('pg_cm',on?'1':'')}catch(e){}
+function setCM(on){document.body.classList.toggle('cm',on);if(on)document.body.classList.remove('showCost');try{if(typeof wDraw==='function'){if(on&&wStep===7)wGo(6,true);else wDraw()}}catch(e){}$('cmBtn').textContent=on?'סיום תצוגה':'תצוגה';try{localStorage.setItem('pg_cm',on?'1':'')}catch(e){}
  if(on){const c=document.querySelector('nav button[data-v=calc]');if(c&&!c.classList.contains('on'))c.click()}$('peek').hidden=true}
 // יציאה ממצב תצוגה בטביעת אצבע (המכשיר כבר רשום לטביעת אצבע בכניסה); אם לא מצליח – קוד
 function cmCred(){try{const c=JSON.parse(localStorage.getItem('pg_cred')||'null');return c&&c.id&&window.PublicKeyCredential&&navigator.credentials?c:null}catch(e){return null}}
@@ -1601,6 +1620,17 @@ function setSz(z){document.body.classList.remove('sz-s','sz-m','sz-l');document.
 $('szSeg').onclick=e=>{const b=e.target.closest('button');if(b){e.stopPropagation();setSz(b.dataset.z)}};
 ['pointerdown','touchstart'].forEach(t=>$('szSeg').addEventListener(t,e=>e.stopPropagation()));
 setSz((()=>{try{return localStorage.getItem('pg_sz')}catch(e){}})()||(matchMedia('(min-width:861px)').matches?'m':'m'));
+/* ---- סידור ההגדרות: 4 חלקים + מתקדם ---- */
+(()=>{const V=$('v-settings'),pc=$('priceCard'),mk=(id,t)=>{const c=document.createElement('div');c.className='card list';c.id=id;c.innerHTML=`<h2>${t}</h2>`;return c};
+ const A=mk('pkgCard','1 · חבילות – מחיר למ"ר ומה כלול'),B=mk('woodCard','2 · עץ – עלות לנו למטר');
+ const pk=$('pkgSet');const hdr=pk.previousElementSibling;A.appendChild(pk);if(hdr&&hdr.classList.contains('pgrp'))hdr.remove();
+ const wr=$('sWallPPM').closest('.crow');const wp=document.createElement('div');wp.className='ptab';wp.style.marginTop='8px';wp.innerHTML='<div class="crow hdr"><span>קיר הצללה (תמיד אפשר להוסיף)</span><span></span><span>ללקוח (₪)</span></div>';wp.appendChild(wr);A.appendChild(wp);
+ const cap=V.querySelector('.catcap'),sc=$('catT').closest('.scroll'),bt=$('catAdd').closest('.btns');[cap,sc,bt].forEach(x=>x&&B.appendChild(x));
+ [...pc.querySelectorAll('.pgrp')].forEach(g=>{if(/עץ/.test(g.textContent)&&!g.nextElementSibling)g.remove()});{const g=[...pc.querySelectorAll('.pgrp')].find(g=>/עץ – למטר/.test(g.textContent));if(g)g.remove()}
+ pc.querySelector('h2').textContent='3 · שאר הפריטים – עלות לנו / ללקוח';{const n=pc.querySelector('p.note');if(n)n.textContent='עלות לנו – נכנסת לחישוב העלות והרווח. ללקוח – מתווסף למחיר (0 = כלול במחיר למ"ר של החבילה).'}
+ V.insertBefore(A,V.firstChild);V.insertBefore(B,pc);const biz=$('bizCard');V.insertBefore(biz,pc.nextSibling);
+ const adv=document.createElement('details');adv.className='card list';adv.id='advSet';adv.innerHTML='<summary style="cursor:pointer"><h2 style="display:inline">⚙️ מתקדם</h2> <span class="note">הגדרות טכניות – בדרך כלל לא צריך לגעת</span></summary>';
+ const sb=V.querySelector('.savebar');[...V.children].filter(c=>c!==A&&c!==B&&c!==pc&&c!==biz&&c!==sb&&c!==adv&&c.matches('.card,details')).forEach(c=>adv.appendChild(c));V.insertBefore(adv,sb)})();
 /* ---- כרטיסיות מתקפלות ---- */
 const COLK='pg_col';let COLS2=[];try{COLS2=JSON.parse(localStorage.getItem(COLK)||'[]')}catch(e){}
 const colCards=()=>[...document.querySelectorAll('main .card')].filter(c=>c.firstElementChild&&c.firstElementChild.tagName==='H2');
@@ -1610,7 +1640,7 @@ function colBtn(){const cs=colCards();$('colAll').textContent=cs.length&&cs.ever
 colCards().forEach(c=>{c.classList.add('cl');if(COLS2.includes(colKey(c)))c.classList.add('col');c.firstElementChild.addEventListener('click',()=>{c.classList.toggle('col');colSave()})});
 $('colAll').onclick=()=>{const cs=colCards(),all=cs.every(c=>c.classList.contains('col'));cs.forEach(c=>c.classList.toggle('col',!all));document.querySelectorAll('main details.card').forEach(d=>{if(!all)d.open=false});colSave()};colBtn();
 function renderEng(r){const E=r.eng,b=$('engBadge');if(!b)return;
- if(!r.ok||!E||!E.on){b.textContent=E&&!E.on?'כבוי (בהגדרות)':'';$('engT').innerHTML='';$('engW').innerHTML='';return}
+ if(!r.ok||!E||!E.on){b.textContent=E&&!E.on?(read().STD==='no'?'בלי תקן – לא נבדק':'כבוי (בהגדרות)'):'';$('engT').innerHTML='';$('engW').innerHTML='';return}
  const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
  b.textContent=E.status==='ok'?'✓ כל הרכיבים עומדים בבדיקה (אומדן)':E.status==='fail'?'⚠ יש רכיב שחורג – ראה פירוט':'⚠ דורש השלמה / מהנדס';b.style.color=E.status==='ok'?'':'#b4561e';
  const CAND=k=>(S.cat||[]).filter(c=>c.r!=='batten'&&c.avail!==false&&hasUse(c,k));
@@ -1621,7 +1651,7 @@ $('engT').addEventListener('change',e=>{const k=e.target.dataset.sov;if(!k)retur
 function render(){
  R=calc();
  if(R.auto){$('S').value=R.auto.S;$('RS').value=R.auto.RS;$('PS').value=R.auto.PS}
- {const n=$('autoNote');if(n){const E=R.eng,m=E&&E.m||{},sec=k=>m[k]&&m[k].c?m[k].c.s:'';n.hidden=!R.ok;if(R.ok)n.innerHTML=`⚙️ <b>נקבע אוטומטית לפי התקן:</b> ${R.free?'':`עמודים כל עד ${m2(R.auto?R.auto.S:num($('S').value))} מ' · `}${R.posts} עמודים ${sec('post')} · מסגרת ${sec('beam')} · קורות רוחב ${sec('raf')} כל ${R.auto?R.auto.RS:num($('RS').value)} ס"מ`+(R.top==='purl'?` · קורות לסנטף ${sec('purl')} כל ${R.auto?R.auto.PS:''} ס"מ`:'')+(R.sunk&&sec('slat')?` · שלבים ${sec('slat')}`:'')+((R.braces||[]).length?` · ${R.braces.length} אלכסונים`:'')+(R.auto&&R.auto.fail?' <b style="color:#b4561e">⚠ אין פריסה שעומדת בתקן עם החתכים הזמינים – ראה כרטיס חתכי עץ</b>':'')}}
+ {const n=$('autoNote');if(n){const E=R.eng,m=E&&E.m||{},sec=k=>m[k]&&m[k].c?m[k].c.s:'';n.hidden=!R.ok;if(R.ok)n.innerHTML=(R.auto&&R.auto.nostd?`⚙️ <b>בלי תקן – חתכים ומרווחים קבועים מההגדרות:</b> `:`⚙️ <b>נקבע אוטומטית לפי התקן:</b> `)+`${R.free?'':`עמודים כל עד ${m2(R.auto?R.auto.S:num($('S').value))} מ' · `}${R.posts} עמודים ${sec('post')} · מסגרת ${sec('beam')} · קורות רוחב ${sec('raf')} כל ${R.auto?R.auto.RS:num($('RS').value)} ס"מ`+(R.top==='purl'?` · קורות לסנטף ${sec('purl')} כל ${R.auto?R.auto.PS:''} ס"מ`:'')+(R.sunk&&sec('slat')?` · שלבים ${sec('slat')}`:'')+((R.braces||[]).length?` · ${R.braces.length} אלכסונים`:'')+(R.auto&&R.auto.fail?' <b style="color:#b4561e">⚠ אין פריסה שעומדת בתקן עם החתכים הזמינים – ראה כרטיס חתכי עץ</b>':'')}}
  $('tot').textContent=ils(R.price);
  $('kArea').textContent=m2(R.area)+' מ"ר';
  $('kCost').textContent=ils(R.mat);
@@ -2102,7 +2132,6 @@ function renderSet(){renderEngSet();renderCat();renderBat();$('sKerf').value=S.k
  $('pkgSet').innerHTML=`<table class="pkm"><thead><tr><th></th>${P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>`+
   row('מחיר למ"ר <small>כולל כל מה שמסומן בחבילה (חוץ מכיסוי ותאורה)</small>',k=>`<input type="number" inputmode="decimal" data-po="ppm" data-p="${k}" value="${esc(P[k].ppm??P[k].price??'')}">`)+
   row('שלבי הצללה',k=>cb(k,'slats'))+row('אלכסוני חיזוק',k=>cb(k,'kb'))+
-  row('צבע',k=>`<input type="checkbox" data-po="paint" data-p="${k}" ${(P[k].opts||{}).paint===false?'':'checked'}>`)+
   row('כיסוי לחורף <small>שורה נפרדת בהצעה</small>',k=>`<select data-po="roof" data-p="${k}">${RO.map(([v,n])=>`<option value="${v}" ${((P[k].opts||{}).roof||'none')===v?'selected':''}>${n}</option>`).join('')}</select>`)+
   row('תאורת לד <small>לאורך ההיקף · שורה נפרדת</small>',k=>cb(k,'led'))+'</tbody></table>'}
  $('sFace').value=S.face;$('sHw').value=S.hw;$('sPlate').value=S.plate;$('sPaintM2').value=S.paintM2??80;$('sPaintP').value=S.paintP||0;
@@ -2142,16 +2171,27 @@ $('wallsBox').addEventListener('input',e=>{const c=e.target.closest('[data-w]'),
 $('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.p;drawSeg();render()};
 $('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;kb=b.dataset.k;drawSeg();render()};
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
-$('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;if(mount==='free'&&kb==='no'){kb='yes';toast('עומדת חופשית – נוספו אלכסוני חיזוק (אפשר לבטל)')}drawSeg();render()};
+$('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
 function pkgCmpR(){const box=$('pkgCmp');if(!box)return;if(!R||!R.ok){box.innerHTML='';return}const RN={none:'ללא',tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};
  box.innerHTML=S.pkgs.map((p,k)=>{const o=p.opts||{},lm=o.led?pkgLedM():0;let x;try{x=calc({__pkg:k,__top:pkgTop(o),kb:o.kb?'yes':'no',roof:o.roof||'none',LEDE:o.led?(num($('LEDE').value)>0?$('LEDE').value:'1'):'none',LEDM:'',LED:'',PPM:String(num(p.ppm??p.price)),COL:o.paint===false?'none':($('COL').value==='none'?'walnut':$('COL').value)})}catch(e){x=null}if(!x||!x.ok)return'';
   const it=(ok,t)=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${t}</li>`,pf=x.price-x.mat;
-  return`<button type="button" class="pkc ${k===pkg?'on':''}" data-i="${k}"><b>${esc(p.name)}</b><span class="pp">${ils(x.price)}</span><small>בסיס ${m2(num(p.ppm??p.price))} ₪ למ"ר</small><ul>${it(o.slats,'שלבי הצללה')}${it(o.kb,'אלכסוני חיזוק')}${it(o.paint!==false,'צבע')}${it(o.led,'תאורת לד'+(x.ledM>0?` (${m2(x.ledM)} מ')`:''))}${it(o.roof&&o.roof!=='none','כיסוי: '+RN[o.roof||'none'])}</ul><small class="own">עלות ${ils(x.mat)} · רווח ${ils(pf)} (${x.price>0?Math.round(pf/x.price*100):0}%)</small></button>`}).join('')}
+  return`<button type="button" class="pkc ${k===pkg?'on':''}" data-i="${k}"><b>${esc(p.name)}</b><span class="pp">${ils(x.price)}</span><small class="own">בסיס ${m2(num(p.ppm??p.price))} ₪ למ"ר</small><ul>${it(o.slats,'שלבי הצללה')}${it(o.kb,'אלכסוני חיזוק')}${it(true,'צבע')}${it(o.led,'תאורת לד'+(x.ledM>0?` (${m2(x.ledM)} מ')`:''))}${it(o.roof&&o.roof!=='none','כיסוי: '+RN[o.roof||'none'])}</ul><small class="own">עלות ${ils(x.mat)} · רווח ${ils(pf)} (${x.price>0?Math.round(pf/x.price*100):0}%)</small></button>`}).join('')}
 $('pkgCmp').onclick=e=>{const b=e.target.closest('.pkc');if(!b)return;pkg=+b.dataset.i;applyPkg(pkg);drawSeg();render()};
 function pkgLedM(){const L=num($('L').value),D=num($('D').value);const per=R&&R.ok&&R.free?R.edges.reduce((a,e)=>a+G2.len(e.p,e.q),0):(mount==='wall'?L+2*D:2*(L+D));return per>0?Math.round(per*10)/10:0}
 function pkgTop(o){return o.slats?'slats':(o.roof==='santaf'||o.roof==='santafBH')?'purl':'none'}
-function applyPkg(k){const p=S.pkgs[k];if(!p||!p.opts)return;const o=p.opts;kb=o.kb?'yes':'no';top=pkgTop(o);$('PPM').value=num(p.ppm??p.price)||'';if(o.paint===false)$('COL').value='none';else if($('COL').value==='none')$('COL').value='walnut';if($('roof').querySelector(`option[value="${o.roof||'none'}"]`))$('roof').value=o.roof||'none';
+function applyPkg(k){const p=S.pkgs[k];if(!p||!p.opts)return;const o=p.opts;kb=o.kb?'yes':'no';top=pkgTop(o);$('PPM').value=num(p.ppm??p.price)||'';if($('COL').value==='none')$('COL').value='walnut';if($('roof').querySelector(`option[value="${o.roof||'none'}"]`))$('roof').value=o.roof||'none';
  if(o.led){if(!(num($('LEDE').value)>0))$('LEDE').value='1'}else{$('LEDE').value='none';$('LEDM').value=''}}
+$('pkgPick').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const x=$('pkgs').querySelector(`button[data-i="${b.dataset.pk}"]`);if(x)x.click()};
+$('stdSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('STD').value=b.dataset.s;drawSeg();render();saveDraft()};
+const WS=[[1,'1 · חבילה'],[2,'2 · צורה'],[3,'3 · תוספות'],[4,'4 · סיכום'],[5,'5 · לקוח'],[6,'6 · שליחה'],[7,'📋 פנימי']];let wStep=1;
+function wDraw(){const cm=document.body.classList.contains('cm');$('wiz').innerHTML=WS.filter(([n])=>!(n===7&&cm)).map(([n,t])=>`<button type="button" data-w="${n}" class="${n===wStep?'on':n<wStep?'done':''}">${t}</button>`).join('');
+ $('wBack').style.visibility=wStep>1?'visible':'hidden';const last=cm?6:7;$('wNext').hidden=wStep>=last;$('wNext').textContent=wStep===6?'📋 חומרים ותוכנית (פנימי) ←':wStep===5?'לשמירה ושליחה ←':wStep===3?'לסיכום ←':'הבא ←'}
+function wOk(n){if(n>=3&&!(R&&R.ok)){toast('קודם מכניסים מידות או מציירים צורה');return 2}if(n>=6&&(!$('cName').value.trim()||!$('cPhone').value.trim())){toast('חובה: שם וטלפון של הלקוח');return 5}return n}
+function wGo(n,force){n=Math.max(1,Math.min(7,n));if(!force&&n>wStep)n=wOk(n);if(n===7&&document.body.classList.contains('cm'))n=6;wStep=n;$('inputs').dataset.cur=n;try{localStorage.setItem('pg_step',n)}catch(e){}
+ document.querySelectorAll(`#inputs [data-st="${n}"]`).forEach(c=>{c.classList.remove('col');if(c.tagName==='DETAILS')c.open=true});wDraw();if(n===4||n===2)try{render()}catch(e){}
+ const t=$('wiz').getBoundingClientRect().top+window.scrollY-6;if(window.scrollY>t)window.scrollTo(0,t)}
+$('wiz').onclick=e=>{const b=e.target.closest('[data-w]');if(b)wGo(+b.dataset.w)};$('wBack').onclick=()=>wGo(wStep-1,true);$('wNext').onclick=()=>wGo(wStep+1);
+$('goInt').onclick=()=>wGo(7);$('tgCost').onclick=()=>document.body.classList.toggle('showCost');$('mkMan2').onclick=()=>$('mkMan').click();
 $('pkgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pkg=+b.dataset.i;if(pkg>=0)applyPkg(pkg);drawSeg();render();if(pkg<0)$('PPM').focus()};
 $('vRot').onclick=()=>{if(!V.ct)return;V.ct.autoRotate=!V.ct.autoRotate;$('vRot').classList.toggle('on',V.ct.autoRotate)};
 document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{if(!V.ct)return;V.ct.autoRotate=false;$('vRot').classList.remove('on');fit(b.dataset.vp)});
@@ -2255,15 +2295,15 @@ function unfreeze(re){if(!LIVE)return;applySettings(LIVE);LIVE=null;FROZ=null;$(
 function freeze(q){if(!q||!q.snap||q.signed&&false)return;const a=JSON.stringify(q.snap),b=JSON.stringify(S);if(a===b)return;LIVE=clone(S);applySettings(q.snap);FROZ=q.id;
  $('frozT').textContent=`ההצעה מחושבת לפי המחירון מיום ההפקה (${new Date(q.pdf&&q.pdf.t||q.t).toLocaleDateString('he-IL')}) – כמו שנשלחה ללקוח.`;$('frozB').hidden=false}
 $('frozGo').onclick=()=>{unfreeze(true);toast('ההצעה חושבה מחדש לפי המחירון הנוכחי')};
-$('newQ').onclick=()=>{unfreeze();fill(blank());render();window.scrollTo(0,0)};
+$('newQ').onclick=()=>{unfreeze();fill(blank());if(pkg>=0)applyPkg(pkg);drawSeg();render();wGo(1,true);window.scrollTo(0,0)};
 $('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sp){const q=ST.quotes.find(x=>x.id===b.dataset.sp);if(!q)return;b.disabled=true;b.textContent='…';cloudPdfGet(q.signed.fileId).then(blob=>{showModal('הזמנה חתומה ✓',`${q.signed.file||''} · נחתם ${q.signed.when} ע"י ${q.signed.name}`,'<p class="note">עותק סופי מקורי מגוגל דרייב.</p>',{blob,fname:q.signed.file||('הזמנה חתומה '+qLabel(q)+'.pdf')});$('signRow').hidden=true}).catch(()=>toast('לא הצלחתי להביא את העותק – בדוק חיבור')).finally(()=>{b.disabled=false;b.textContent='PDF חתום'});return}
  if(b.dataset.p){const q=ST.quotes.find(x=>x.id===b.dataset.p);if(!q||!q.pdf)return;fill(Object.assign({},q.f,{editId:q.id}));render();b.disabled=true;b.textContent='…';makePdf(q.pdf.roofs&&q.pdf.roofs.length?q.pdf.roofs:null,q.sig?'formal':q.pdf.fmt,q.sig||null).finally(()=>{b.disabled=false;b.textContent='PDF'});return}
- if(b.dataset.o){const q=ST.quotes.find(x=>x.id===b.dataset.o);if(!q)return;unfreeze();freeze(q);if(q.signed)toast(`הזמנה ${qLabel(q)} חתומה ונעולה. כל שינוי ייצור גרסה חדשה (${q.no}-${(q.ver||1)+1}) לחתימה מחודשת.`,6000);fill(Object.assign({},q.f,{editId:q.id}));render();document.querySelector('nav button[data-v=calc]').click()}
+ if(b.dataset.o){const q=ST.quotes.find(x=>x.id===b.dataset.o);if(!q)return;unfreeze();freeze(q);if(q.signed)toast(`הזמנה ${qLabel(q)} חתומה ונעולה. כל שינוי ייצור גרסה חדשה (${q.no}-${(q.ver||1)+1}) לחתימה מחודשת.`,6000);fill(Object.assign({},q.f,{editId:q.id}));render();document.querySelector('nav button[data-v=calc]').click();wGo(4,true)}
  if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
 $('cfmNo').onclick=()=>$('cfm').classList.remove('on');
 $('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
-{const BUILD='1797173907';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
+{const BUILD='1797175932';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
  setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,8000)}
 $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
 {const AS=e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-settings'))return;if(t.closest('#usersCard')||t.type==='password'||/pin|Pin|code/.test(t.id||''))return;clearTimeout(window._asT);window._asT=setTimeout(()=>{window._asT=null;try{readSet();drawSeg();render();saveMain('נשמר')}catch(x){}},1200)};
@@ -2273,6 +2313,10 @@ $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render()
 let start=blank();
 try{const d=JSON.parse(localStorage.getItem('pg_draft')||'null');if(d)start=Object.assign(start,d)}catch(e){}
 fill(start);render();init3D();
+{let st=1;try{st=+localStorage.getItem('pg_step')||1}catch(e){}const d=(()=>{try{return JSON.parse(localStorage.getItem('pg_draft')||'null')}catch(e){return null}})();
+ const has=d&&(num(d.L)>0||d.cName||d.free==='1');wGo(1,true);
+ if(has){const m=document.createElement('div');m.id='startQ';m.innerHTML=`<div><h2 style="margin:0 0 6px">יש הצעה שלא נגמרה</h2><p class="note">${esc(d.cName||'ללא שם')}${num(d.L)>0?' · '+esc(d.L)+'×'+esc(d.D)+' מ\'':''}</p><button class="btn" id="sqC">המשך את ההצעה</button><button class="btn ghost" id="sqN">הצעה חדשה</button></div>`;document.body.appendChild(m);
+  $('sqC').onclick=()=>{m.remove();wGo(st,true)};$('sqN').onclick=()=>{m.remove();$('newQ').click()}}}
 
 /* ---- PIN lock ---- */
 $('lockLogo').src=$('logoTop').src;
