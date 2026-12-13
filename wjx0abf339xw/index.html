@@ -45,6 +45,7 @@ input,select{width:100%;font:16px Heebo,sans-serif;padding:10px 11px;border:1px 
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;font:500 15px Heebo,sans-serif;cursor:pointer}
+.secrow{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.secrow select{min-height:34px;margin:0;padding:2px 6px}.secrow .note{grid-column:1/-1;font-size:12.5px;line-height:1.4}
 .seg button.on{background:var(--green);color:var(--gold);border-color:var(--green)}.fdhe{flex-wrap:wrap}.fdhe button{flex:0 0 auto;min-height:36px;font-size:14px}.fdhouse{background:#f3efe4;border-radius:10px;padding:6px 8px;margin:6px 0}
 .btn{min-height:48px;padding:10px 16px;border-radius:12px;border:0;font:700 16px Heebo,sans-serif;cursor:pointer;background:var(--gold);color:#1d1606}
 .btn.alt{background:var(--green);color:#f3ead6}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
@@ -371,12 +372,12 @@ html{zoom:var(--uz,.5)} /* גודל תצוגה – משתנה בצביטה (טל
      <div class="fig"><svg id="secSvg" role="img" aria-label="חתך צד"></svg></div>
      <p class="note" id="secNote"></p>
     </div>
-    <details class="card own" id="engCard"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">בדיקה הנדסית</h2> <span id="engBadge" class="note"></span></summary>
+    <details class="card own" id="engCard" open style="grid-column:1/-1"><summary style="cursor:pointer;list-style:none"><h2 style="display:inline">חתכי עץ לפי התקן</h2> <span id="engBadge" class="note"></span></summary>
      <div id="engT" style="margin-top:8px;font-size:14px;line-height:1.9"></div>
      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="MTN" style="width:auto;min-height:0"> אתר הררי / אזור שלג (מזוהה אוטומטית לפי הכתובת)</label>
      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:4px" id="engOkL" hidden><input type="checkbox" id="ENGOK" style="width:auto;min-height:0"> המבנה נבדק ואושר ע"י מהנדס מבנים (מאפשר החתמה)</label>
      <ul id="engW" class="note" style="margin:8px 0 0;padding-inline-start:18px"></ul>
-     <p class="note" style="margin-top:6px">חתכים נבחרים אוטומטית לפי EN 1995 (אירוקוד 5) ות"י 412/414. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
+     <p class="note" style="margin-top:6px">כל חתך נבחר אוטומטית מהחתכים הזמינים אצל הספק (בהגדרות) – הזול ביותר שעומד בחוזק ובשקיעה לפי EN 1995 (אירוקוד 5) ועומסים לפי ת"י 412/414. אפשר להחליף ידנית לכל רכיב. זהו אומדן לתמחור ולתכנון – לא מפרט מאושר לביצוע. לביצוע נדרש אישור מהנדס מבנים.</p>
     </details>
     <div class="card own" id="bomCard" style="grid-column:1/-1"><h2>חומרים</h2>
      <p class="note" style="margin:0 0 6px"><b>1. רשימת רכיבים</b> – ממה בנויה הפרגולה: כל רכיב, כמה חתיכות ובאיזה אורך (לשימוש בעבודה). <b>2. הזמנה לספק</b> – מה קונים בפועל: אחרי שהמחשבון מחלק את כל החתיכות לקורות באורכים שהספק מוכר, עם מינימום פחת.</p>
@@ -656,11 +657,11 @@ function applySettings(x){if(!x)return;x=clone(x);
 
 /* ---- form ---- */
 const F=['cName','cPhone','cId','cAddr','cMail','PAY','VALID','EXEC','L','D','H','COL','S','RS','G','PS','O','PPM','roof','RPM','TB','TBP','LED','LEDM','LEDE','SHIP','EXTRA','DISC','NOTE','WPPM'];
-let kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
+let secOv={},kb='no',tbMan=false,mount='wall',top='slats',pm='grid',pkg=1,editId=null,walls=[],freeOn=false,shape=null;
 function wpOf(i){return i&&i.WPPM!=null&&String(i.WPPM).trim()!==''?num(i.WPPM):num(S.wallPPM)} // מחיר ללקוח לקיר הצללה למ"ר – בהצעה, ואם ריק לפי ההגדרות
 function blank(){return{WPPM:S.wallPPM||'',cName:'',cPhone:'',cId:'',cAddr:'',cMail:'',PAY:S.payTerms||'',VALID:S.validDays||14,EXEC:'',L:'',D:'',H:S.d.H,S:S.d.S,RS:S.d.RS,G:S.d.G,PS:60,COL:'walnut',O:S.d.O,PPM:S.pkgs[1].price,roof:'none',RPM:0,TB:'',TBP:0,SHIP:S.ship||0,LED:0,LEDM:0,EXTRA:0,DISC:0,NOTE:'',mount:'wall',top:'slats',pm:'grid',pkg:1,editId:null,walls:[],free:'',shape:null}}
-function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');if(o.LEDE==null)$('LEDE').value=num(o.LEDM)>0?'':'none';$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=topOf(o.top||'slats',o.roof);if(top==='purl')top='none';pm=o.pm||'grid';kb=o.kb||'no';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
-function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.walls=walls.map(w=>Object.assign({},w));o.free=freeOn&&shape?'1':'';o.shape=shape?JSON.parse(JSON.stringify(shape)):null;o.mount=mount;o.top=top;o.pm=pm;o.kb=kb;o.pkg=pkg;o.editId=editId;return o}
+function fill(o){if(o.roofs&&!o.roof){o=Object.assign({},o,{roof:o.roofs[0]||'none',RPM:o.roofs[0]?(o.rp||{})[o.roofs[0]]:0})}F.forEach(k=>$(k).value=o[k]??'');if(o.LEDE==null)$('LEDE').value=num(o.LEDM)>0?'':'none';$('MTN').dataset.man=o.MTN==='1'||o.MTN==='0'?'1':'';$('MTN').checked=o.MTN==='1';$('ENGOK').checked=o.ENGOK==='1';tbMan=o.TB!=null&&String(o.TB).trim()!=='';mount=o.mount||'wall';top=topOf(o.top||'slats',o.roof);if(top==='purl')top='none';pm=o.pm||'grid';kb=o.kb||'no';if(!o.PS)$('PS').value=60;if(!o.COL)$('COL').value='walnut';pkg=o.pkg??1;editId=o.editId||null;walls=Array.isArray(o.walls)?o.walls.map(w=>Object.assign({},w)):[];secOv=o.SECOV&&typeof o.SECOV==='object'?Object.assign({},o.SECOV):{};freeOn=o.free==='1'&&!!o.shape;shape=o.shape?JSON.parse(JSON.stringify(o.shape)):null;drawSeg();drawWalls();freeUI()}
+function read(){const o={};F.forEach(k=>o[k]=$(k).value);o.ENGOK=$('ENGOK').checked?'1':'';o.MTN=$('MTN').dataset.man==='1'?($('MTN').checked?'1':'0'):'';if(!tbMan)o.TB='';o.walls=walls.map(w=>Object.assign({},w));o.free=freeOn&&shape?'1':'';o.shape=shape?JSON.parse(JSON.stringify(shape)):null;o.mount=mount;o.top=top;o.pm=pm;o.kb=kb;o.SECOV=Object.assign({},secOv);o.pkg=pkg;o.editId=editId;return o}
 function saveDraft(){try{localStorage.setItem('pg_draft',JSON.stringify(read()))}catch(e){}}
 const WPOS={front:'חזית',back:'גב',left:'צד שמאל',right:'צד ימין'},WI={h:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="4" y1="5" x2="30" y2="5" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="9" x2="30" y2="9" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="13" x2="30" y2="13" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="17" x2="30" y2="17" stroke="#c6a04e" stroke-width="2"/><line x1="4" y1="21" x2="30" y2="21" stroke="#c6a04e" stroke-width="2"/></svg>',v:'<svg viewBox="0 0 34 26"><rect x="1" y="1" width="32" height="24" fill="none" stroke="#6b3f1f" stroke-width="2"/><line x1="5" y1="4" x2="5" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="9" y1="4" x2="9" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="13" y1="4" x2="13" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="17" y1="4" x2="17" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="21" y1="4" x2="21" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="25" y1="4" x2="25" y2="22" stroke="#c6a04e" stroke-width="2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#c6a04e" stroke-width="2"/></svg>'};
 function wallDef(p){const L=num($('L').value),D=num($('D').value),H=num($('H').value)||2.7;return{pos:p,w:p==='left'||p==='right'?D:L,h:H,dir:'h'}}
@@ -896,7 +897,7 @@ $('fdOk').onclick=()=>{let o;
  else{const r=feP();if(!r.P){$('fdErr').textContent=r.err||'הצורה לא שלמה';return}const P=r.P,n=P.length;
   o={pts:P.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),lens:P.map((p,k)=>Math.round(G2.len(p,P[(k+1)%n])*100)/100),wall:Array.from({length:n},(_,k)=>!!FE.wall[k]),mode:FE.tab};
   if(FE.tab==='tpl')o.tpl={id:FE.t.id,v:Object.assign({},FE.v),fx:FE.fx,rot:FE.rot};else o.steps=FE.steps.map(s=>Object.assign({},s))}
- o.rot=$('fdRot').checked;if(shape&&shape.walls){const n=o.pts.length;o.walls=shape.walls.filter(w=>w.e<n&&!o.wall[w.e]).map(w=>Object.assign({},w,{w:Math.min(w.w,o.lens[w.e]||w.w)}))}shape=o;freeOn=true;$('fd').hidden=true;freeUI();render();toast('הצורה הוחלה – החישוב לפי הצורה')};
+ o.rot=$('fdRot').checked;if(shape&&shape.walls){const n=o.pts.length;o.walls=shape.walls.filter(w=>w.e<n&&!o.wall[w.e]).map(w=>Object.assign({},w,{w:Math.min(w.w,o.lens[w.e]||w.w)}))}shape=o;freeOn=true;$('fd').hidden=true;if(!o.wall.some(x=>x)&&kb==='no')kb='yes';freeUI();drawSeg();render();toast('הצורה הוחלה – חתכים וחיזוקים לפי התקן')};
 $('freeBtn').onclick=fdOpen;$('freeEdit').onclick=fdOpen;
 $('freeOff').onclick=()=>{freeOn=false;freeUI();render()};
 function freeUI(){const on=freeOn&&shape;$('freeChip').hidden=!on;$('freeBtn').hidden=!!on;
@@ -1213,7 +1214,10 @@ function engCalc(r,i){
  const cand=role=>e.cat.filter(c=>c.r!=='batten'&&hasUse(c,role)&&c.avail!==false),cost=c=>c.p>0?c.p:1e6+c.b*c.h;
  const pick=(role,fn,minB)=>{let best=null,bestOk=null;for(const c of cand(role)){if(minB&&c.b<minB)continue;const p=secP(c,e),x=fn(p,c);x.c=c;
    if(!best||x.u<best.u)best=x;if(x.u<=1&&(!bestOk||cost(c)<cost(bestOk.c)||(cost(c)===cost(bestOk.c)&&c.b*c.h<bestOk.c.b*bestOk.c.h)))bestOk=x}
-  return bestOk?Object.assign(bestOk,{ok:1}):Object.assign(best||{u:9,why:'אין חתך בקטלוג'},{ok:0})};
+  const au=bestOk?Object.assign(bestOk,{ok:1}):Object.assign(best||{u:9,why:'אין חתך בקטלוג'},{ok:0});
+  const ov=(i.SECOV||{})[role],oc=ov&&cand(role).find(c=>c.s===ov);
+  if(oc){const x=fn(secP(oc,e),oc);x.c=oc;x.man=1;x.ok=x.u<=1?1:0;x.autoC=au.c;x.autoOk=au.ok;return x}
+  au.autoC=au.c;au.autoOk=au.ok;return au};
  const lenOk=(c,span)=>span/mm<=catMax(c)+1e-9;
  /* 1. רכיב עליון */
  const topRole=r.top==='purl'?'purl':'slat',sunk=!!r.sunk,bat=sunk?batOf():null,trib=r.top==='purl'?Math.max(num(i.PS),20)*10:sunk?bat.pitch:(num(S.face)+num(i.G))*10;
@@ -1231,7 +1235,7 @@ function engCalc(r,i){
  const lineLd=(trb)=>({g:(gA+rafSw/a*mm)*trb/mm,q:e.qk*trb/mm,P:e.Qk*1000,wd:wdF*trb/mm,wu:wuF*trb/mm,s:sk*trb/mm});
  const tribIn=b,tribEdge=b/2+(r.wall?0:o);
  let drop=0;if(sunk&&top.c){const t=(bat.ang||45)*Math.PI/180,ee=top.c.h*Math.sin(t)+top.c.b*Math.cos(t);drop=bat.h+Math.max(0,ee-bat.dn)}out.drop=drop;
- const minH=sunk&&raf.c?drop+Math.max(.6*raf.c.h,60):0; // קורת המסגרת חייבת להיות גבוהה מספיק לתליית קורת הרוחב המונמכת (חפיפה ≥60% מגובה קורת הרוחב, ולפחות 6 ס"מ)
+ const minH=sunk&&raf.c?drop+Math.max(.6*raf.c.h,60):(r.flush&&raf.c?raf.c.h:0); // קורת המסגרת חייבת להיות גבוהה מספיק לתליית קורת הרוחב המונמכת (חפיפה ≥60% מגובה קורת הרוחב, ולפחות 6 ס"מ)
  const beam=pick('beam',(p,c)=>{if(c.h<minH)return{u:9,why:'גובה – לא מכיל את ההנמכה'};const x1=lenOk(c,s)?beamChk(p,e,s,o,lineLd(Math.max(tribEdge,r.lines>2&&!perim?tribIn:0)),a):{u:9,why:'אורך'};
   if(!perim||r.lines<=2)return x1;const x2=lenOk(c,sIn)?beamChk(p,e,sIn,o,lineLd(tribIn),a):{u:9,why:'אורך – קורה פנימית ללא עמודים'};return x2.u>x1.u?x2:x1});
  out.m.beam=Object.assign(beam,{span:perim&&r.lines>2?sIn:s});
@@ -1251,6 +1255,8 @@ function engCalc(r,i){
  for(const k in out.m){const x=out.m[k];if(!x.ok){out.status='fail';const HINT={beam:perim?'הוסף עמודים בקווים הפנימיים (רשת במקום "רק בהיקף") או הקטן את המרווח בין העמודים':'הקטן את המרווח בין העמודים',post:'הקטן את המרווח בין העמודים',raf:'הקטן את המרווח בין העמודים לעומק (יותר קווי מסגרת)',wall:'הקטן את המרווח בין התושבות',slat:'הקטן את המרווח בין קורות הרוחב',purl:'הקטן את המרווח בין קורות הרוחב'};out.warn.push(`${NM[k]}: אין קורה רגילה זמינה שמחזיקה (${x.why||''}). פתרון: ${HINT[k]}.`)}
   else if(x.c&&x.c.p<=0){out.status=out.status==='fail'?'fail':'price';out.warn.push(`${NM[k]}: נבחר ${x.c.s} – חסר מחיר בקטלוג (הגדרות ← פרופיל הנדסי).`)}
   else if(x.c&&x.c.e)out.est=1}
+ if(!r.wall&&(i.kb||kb)!=='yes'){out.status=out.status==='fail'?'fail':'eng';out.noBrace=1;out.warn.push('פרגולה עומדת חופשית בלי אלכסוני חיזוק – אין לה יציבות לרוח לרוחב (EN 1995: נדרש חיזוק רוחבי). מומלץ "עם אלכסוני חיזוק" בכרטיס המבנה.')}
+ for(const k in out.m){const x=out.m[k];if(x.man&&!x.ok)out.warn.push(`${NM[k]}: החתך שבחרת (${x.c.s}) לא עומד בבדיקה – ניצול ${Math.round(x.u*100)}% (${x.why}). המחשבון ממליץ ${x.autoC?x.autoC.s:'—'}.`)}
  if(r.walls&&r.walls.length){const qpW=qpOf(e,r.H),cp=3.4,F=r.walls.map(w=>qpW*cp*w.area);out.status=out.status==='fail'?'fail':'eng';
   out.warn.push(`קירות הצללה: מוסיפים עומס רוח אופקי על העמודים. אומדן שמרני (ת"י 414 ≡ EN 1991-1-4 §7.4.1, קיר חופשי מלא אזור A, cp,net=3.4, qp=${qpW.toFixed(2)} ק"נ/מ"ר): ${F.map((f,k)=>WPOS[r.walls[k].pos]+' כ-'+f.toFixed(1)+' ק"נ').join(', ')}. המחשבון לא בודק כפיפת עמודים, חיזוקים ועיגון מעומס זה – נדרש אישור מהנדס.`);
   if(!(wpOf(i)>0))out.warn.push('לא הוגדר מחיר ללקוח לקיר הצללה (כרטיס 4 · קירות הצללה) – הקיר לא נכלל במחיר.')}
@@ -1584,9 +1590,11 @@ function renderEng(r){const E=r.eng,b=$('engBadge');if(!b)return;
  if(!r.ok||!E||!E.on){b.textContent=E&&!E.on?'כבוי (בהגדרות)':'';$('engT').innerHTML='';$('engW').innerHTML='';return}
  const NM={slat:'שלבי הצללה',purl:'קורות אורך לסנטף',raf:'קורות רוחב',beam:'קורות מסגרת',wall:'קורת קיר',post:'עמודים'};
  b.textContent=E.status==='ok'?'✓ כל הרכיבים עומדים בבדיקה (אומדן)':E.status==='fail'?'⚠ יש רכיב שחורג – ראה פירוט':'⚠ דורש השלמה / מהנדס';b.style.color=E.status==='ok'?'':'#b4561e';
- $('engT').innerHTML=['post','beam','wall','raf','purl','slat'].filter(k=>E.m[k]).map(k=>{const x=E.m[k];return`<div style="border-bottom:1px solid var(--bd,#e3e6e1)"><b>${NM[k]}</b> · ${esc(x.c?x.c.s:'—')} · מפתח ${m2(x.span/1000)} מ' · <span style="color:${x.ok?'':'#b4561e'}">${x.u>=9?'—':'ניצול '+Math.round(x.u*100)+'%'}${x.ok?'':' ⚠'}</span> <span class="note">(${esc(x.why||'')})</span></div>`}).join('');
+ const CAND=k=>(S.cat||[]).filter(c=>c.r!=='batten'&&c.avail!==false&&hasUse(c,k));
+ $('engT').innerHTML=['post','beam','wall','raf','purl','slat'].filter(k=>E.m[k]).map(k=>{const x=E.m[k],au=x.autoC;return`<div class="secrow"><b>${NM[k]}</b><select data-sov="${k}"><option value="">אוטומטי לפי התקן · ${esc(au?au.s:'—')}</option>${CAND(k).map(c=>`<option value="${esc(c.s)}" ${x.man&&x.c&&x.c.s===c.s?'selected':''}>${esc(c.s)}${au&&au.s===c.s?' (מומלץ)':''}</option>`).join('')}</select><span class="note">מפתח ${m2(x.span/1000)} מ' · <span style="color:${x.ok?'':'#b4561e'}">${x.u>=9?'—':'ניצול '+Math.round(x.u*100)+'%'}${x.ok?' ✓':' ⚠'}</span> (${esc(x.why||'')})${x.man?' · <b>נבחר ידנית</b>':''}</span></div>`}).join('');
  $('engW').innerHTML=E.warn.map(w=>`<li>${esc(w)}</li>`).join('');if($('MTN').dataset.man!=='1')$('MTN').checked=!!E.mtn;$('engOkL').hidden=E.status==='ok'}
 $('MTN').addEventListener('change',()=>{$('MTN').dataset.man='1';render();saveDraft()});
+$('engT').addEventListener('change',e=>{const k=e.target.dataset.sov;if(!k)return;if(e.target.value)secOv[k]=e.target.value;else delete secOv[k];render();saveDraft()});
 function render(){
  R=calc();
  $('tot').textContent=ils(R.price);
@@ -2105,7 +2113,7 @@ $('wallsBox').addEventListener('input',e=>{const c=e.target.closest('[data-w]'),
 $('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.p;drawSeg();render()};
 $('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;kb=b.dataset.k;drawSeg();render()};
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=b.dataset.t;drawSeg();render()};
-$('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;drawSeg();render()};
+$('mount').onclick=e=>{const b=e.target.closest('button');if(!b)return;mount=b.dataset.m;if(mount==='free'&&kb==='no'){kb='yes';toast('עומדת חופשית – נוספו אלכסוני חיזוק (אפשר לבטל)')}drawSeg();render()};
 function pkgCmpR(){const box=$('pkgCmp');if(!box)return;if(!R||!R.ok){box.innerHTML='';return}const RN={none:'ללא',tarp:'ברזנט',santaf:'סנטף',santafBH:'סנטף BH'};
  box.innerHTML=S.pkgs.map((p,k)=>{const o=p.opts||{},lm=o.led?pkgLedM():0;let x;try{x=calc({__pkg:k,__top:pkgTop(o),kb:o.kb?'yes':'no',roof:o.roof||'none',LEDE:o.led?(num($('LEDE').value)>0?$('LEDE').value:'1'):'none',LEDM:'',LED:'',PPM:String(num(p.ppm??p.price)),COL:o.paint===false?'none':($('COL').value==='none'?'walnut':$('COL').value)})}catch(e){x=null}if(!x||!x.ok)return'';
   const it=(ok,t)=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${t}</li>`,pf=x.price-x.mat;
