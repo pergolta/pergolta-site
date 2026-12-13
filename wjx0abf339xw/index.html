@@ -1375,18 +1375,29 @@ function init3D(){
   const rd=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
   st.prepend(rd.domElement);$('msg3d').remove();
-  const sc=new T.Scene();sc.background=new T.Color(0xe7ece9);
+  const sc=new T.Scene();
+  const cv=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;try{t.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy())}catch(e){}if(rep)t.repeat.set(rep,rep);return t};
+  const rnd=(()=>{let x=12345;return()=>{x=(x*16807)%2147483647;return x/2147483647}})();
+  sc.background=cv(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8fb8de');gr.addColorStop(.55,'#cfe0ec');gr.addColorStop(1,'#eef1ee');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  sc.fog=new T.Fog(0xe6ece9,28,75);
+  V.tex={wood:cv(1024,128,(g,w,h)=>{g.fillStyle='#f3eee6';g.fillRect(0,0,w,h);for(let i=0;i<140;i++){const y0=rnd()*h,a=.04+rnd()*.16,amp=1+rnd()*4,fr=.002+rnd()*.01,ph=rnd()*6;g.strokeStyle=`rgba(${110+rnd()*40|0},${80+rnd()*30|0},${55+rnd()*20|0},${a})`;g.lineWidth=.6+rnd()*2.2;g.beginPath();for(let x=0;x<=w;x+=8){const y=y0+Math.sin(x*fr+ph)*amp;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+     for(let k=0;k<3;k++){const x=rnd()*w,y=rnd()*h;const gr=g.createRadialGradient(x,y,1,x,y,9);gr.addColorStop(0,'rgba(90,55,30,.55)');gr.addColorStop(1,'rgba(90,55,30,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,14,6,0,0,7);g.fill()}
+     const e=g.createLinearGradient(0,0,0,h);e.addColorStop(0,'rgba(60,40,20,.18)');e.addColorStop(.08,'rgba(0,0,0,0)');e.addColorStop(.92,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(60,40,20,.18)');g.fillStyle=e;g.fillRect(0,0,w,h)}),
+   grass:cv(256,256,(g,w,h)=>{g.fillStyle='#7f9a55';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=rnd();g.fillStyle=`rgba(${v<.5?70:140},${v<.5?105:160},${v<.5?45:80},${.25+rnd()*.35})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,2+rnd()*4)}},30),
+   tile:cv(256,256,(g,w,h)=>{const c=['#d9d2c4','#d3cbbb','#ddd6c9','#cfc7b6'];for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=c[i*2+j];g.fillRect(i*128,j*128,128,128);for(let k=0;k<900;k++){g.fillStyle=`rgba(${rnd()<.5?120:255},${rnd()<.5?110:250},100,${rnd()*.08})`;g.fillRect(i*128+rnd()*128,j*128+rnd()*128,2,2)}}g.strokeStyle='#a99f8e';g.lineWidth=3;for(let k=0;k<=2;k++){g.beginPath();g.moveTo(k*128,0);g.lineTo(k*128,h);g.stroke();g.beginPath();g.moveTo(0,k*128);g.lineTo(w,k*128);g.stroke()}}),
+   plaster:cv(256,256,(g,w,h)=>{g.fillStyle='#efe9df';g.fillRect(0,0,w,h);for(let i=0;i<6000;i++){g.fillStyle=`rgba(${rnd()<.5?150:255},${rnd()<.5?140:250},${rnd()<.5?120:240},${rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}},3)};
   const cam=new T.PerspectiveCamera(38,1,.1,200);
-  sc.add(new T.HemisphereLight(0xffffff,0x8d7b62,.95));
-  const sun=new T.DirectionalLight(0xfff3df,.95);sun.position.set(7,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  sc.add(new T.HemisphereLight(0xe8f2ff,0x5e6a42,.55));
+  const sun=new T.DirectionalLight(0xfff0d8,.95);sun.position.set(7,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=3;
   Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});sun.shadow.bias=-.0005;sc.add(sun);
-  const g=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0xd9d4c7,roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);
-  const grid=new T.GridHelper(40,67,0xc5bfae,0xc5bfae);grid.position.y=.003;grid.material.opacity=.5;grid.material.transparent=true;sc.add(grid);V.ground=g;V.gridH=grid;V.sun=sun;
+  const g=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({color:0x8f9c80,map:V.tex.grass,roughness:1}));V.tex.grass.repeat.set(60,60);g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);
+  const grid=new T.GridHelper(40,67,0xc5bfae,0xc5bfae);grid.visible=false;sc.add(grid);V.ground=g;V.gridH=grid;V.sun=sun;
   const ct=new T.OrbitControls(cam,rd.domElement);
   Object.assign(ct,{enableDamping:true,dampingFactor:.08,autoRotate:true,autoRotateSpeed:1.4,maxPolarAngle:Math.PI/2-.04,enablePan:true,screenSpacePanning:true,minDistance:.25,maxDistance:70});
   ct.addEventListener('start',()=>{ct.autoRotate=false;$('vRot').classList.remove('on')});
-  const M=c=>new T.MeshStandardMaterial({color:c,roughness:.72,metalness:0});
-  V.mat={post:M(0x8a4f27),beam:M(0x93552b),raf:M(0x9e5e31),slat:M(0xad6c3b),wall:new T.MeshStandardMaterial({color:0xcac7c0,roughness:.95}),
+  const M=c=>new T.MeshStandardMaterial({color:c,roughness:.68,metalness:0,map:V.tex.wood,bumpMap:V.tex.wood,bumpScale:.0025});
+  V.mat={post:M(0x8a4f27),beam:M(0x93552b),raf:M(0x9e5e31),slat:M(0xad6c3b),wall:new T.MeshStandardMaterial({color:0xcfc8bc,map:V.tex.plaster,roughness:.95}),
+   tile:new T.MeshStandardMaterial({color:0xa9a294,map:V.tex.tile,roughness:.9}),alu:new T.MeshStandardMaterial({color:0x3d4246,metalness:.6,roughness:.35}),glass:new T.MeshStandardMaterial({color:0x9fc3d6,metalness:.2,roughness:.05,transparent:true,opacity:.45}),
    santaf:new T.MeshStandardMaterial({color:0xe8f2f6,transparent:true,opacity:.22,roughness:.15,side:T.DoubleSide,depthWrite:false}),
    santafBH:new T.MeshStandardMaterial({color:0xb89a66,transparent:true,opacity:.5,roughness:.35,side:T.DoubleSide,depthWrite:false}),
    tarp:new T.MeshStandardMaterial({color:0xefe8da,transparent:true,opacity:.93,roughness:.9,side:T.DoubleSide}),
@@ -1473,7 +1484,15 @@ function HWc(T){const L={};const K=(st,kind)=>{const k=st+'|'+kind;return L[k]||
 function ledMesh(grp,T,segs,floor){segs.forEach(sg=>{const dx=sg.b[0]-sg.a[0],dz=sg.b[1]-sg.a[1],Ln=Math.hypot(dx,dz);if(Ln<.05)return;const g=new T.Group();g.position.set((sg.a[0]+sg.b[0])/2,sg.y,(sg.a[1]+sg.b[1])/2);g.rotation.y=-Math.atan2(dz,dx);
   const m=new T.Mesh(new T.BoxGeometry(Ln-.04,.012,.024),V.mat.led);m.position.y=-.007;g.add(m);const gl=new T.Mesh(new T.BoxGeometry(Ln-.04,.004,.11),V.mat.ledGlow);gl.position.y=-.016;g.add(gl);grp.add(g)});
  if(floor){const f=new T.Mesh(floor,V.mat.ledFloor);f.rotation.x=-Math.PI/2;f.position.y=.006;grp.add(f)}}
-function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);if(V.grp&&r.ok&&(V.showHW||V.forceHW)){ // פרזול לא מוצג בדגם (הכמויות נשארות בחישוב ובהזמנה)
+function deco3D(r){const T=V.T,grp=V.grp;if(!grp||!r.ok||!V.mat.tile)return;const add=(m)=>{m.userData.stg='deco';grp.add(m);return m};
+ const bb=new T.Box3();grp.children.forEach(c=>{if(c.userData.stg!==-1&&c.userData.stg!=='deco')bb.expandByObject(c)});if(bb.isEmpty())return;
+ const m=1.0,x0=bb.min.x-m,x1=bb.max.x+m;let z0=bb.min.z-m,z1=bb.max.z+m;if(!r.free&&r.wall)z0=-r.D/2;
+ const w=x1-x0,d=z1-z0,t=V.mat.tile.clone();t.map=V.tex.tile.clone();t.map.needsUpdate=true;t.map.repeat.set(w/1.2,d/1.2);
+ const p=new T.Mesh(new T.PlaneGeometry(w,d),t);p.rotation.x=-Math.PI/2;p.position.set((x0+x1)/2,.006,(z0+z1)/2);p.receiveShadow=true;add(p);
+ if(!r.free&&r.wall){const L=r.L,zf=-r.D/2+.004,dw=Math.min(2.6,Math.max(1.6,L*.38)),dh=2.2,fr=.05,bx=(w,h,dd,x,y,z,mt)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,dd),mt);b.position.set(x,y,z);b.castShadow=false;b.receiveShadow=true;return add(b)};
+  const door=(cx,ww,hh,y0,n)=>{bx(ww,fr,.06,cx,y0+hh-fr/2,zf+.03,V.mat.alu);bx(ww,fr,.06,cx,y0+fr/2,zf+.03,V.mat.alu);for(let k=0;k<=n;k++)bx(fr,hh,.06,cx-ww/2+fr/2+k*(ww-fr)/n,y0+hh/2,zf+.03,V.mat.alu);bx(ww-2*fr,hh-2*fr,.01,cx,y0+hh/2,zf+.02,V.mat.glass)};
+  door(0,dw,dh,0,2);if(L>4.5){const ww=1.2;door(-L/2+ww/2+.5,ww,1.1,1.0,2);door(L/2-ww/2-.5,ww,1.1,1.0,2)}}}
+function build3D(r,roofOverride){if(!V.T)return;V.hw=HWc(V.T);V.det={};V.stg=0;build3D_(r,roofOverride);try{deco3D(r)}catch(e){}if(V.grp&&r.ok&&(V.showHW||V.forceHW)){ // פרזול לא מוצג בדגם (הכמויות נשארות בחישוב ובהזמנה)
  const add=V.grp.add.bind(V.grp);V.hw.flush({add:o=>add(o)},V.mat)}V.stg=0}
 function build3D_(r,roofOverride){
  if(!V.T)return;const T=V.T;
@@ -2305,7 +2324,7 @@ $('qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){const q=ST.quotes.find(x=>x.id===b.dataset.d);if(!q)return;$('cfmT').textContent=`למחוק את ההצעה של ${q.f.cName||'ללא שם'} (מס' ${q.no})?`;$('cfm').dataset.id=q.id;$('cfm').classList.add('on')}};
 $('cfmNo').onclick=()=>$('cfm').classList.remove('on');
 $('cfmYes').onclick=()=>{const id=$('cfm').dataset.id;$('cfm').classList.remove('on');if(!id)return;ST.quotes=ST.quotes.filter(x=>x.id!==id);if(editId===id)editId=null;renderSaved();delQuote(id)};
-{const BUILD='1797178517';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
+{const BUILD='1797179223';let shown=false;const chk=async()=>{if(shown||/%%/.test(BUILD))return;try{const t=await fetch(location.pathname+'?vb='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD){shown=true;const d=document.createElement('div');d.id='newVer';d.style.cssText='position:fixed;top:10px;inset-inline:12px;z-index:60;background:#c6a04e;color:#0f2c20;font:700 15px Heebo,sans-serif;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 14px #0004;cursor:pointer';d.textContent='🔄 יש גרסה חדשה של המחשבון – לחצו כאן לרענון';d.onclick=()=>{try{saveDraft()}catch(e){}location.reload()};document.body.appendChild(d)}}catch(e){}};
  setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,8000)}
 $('saveSet').onclick=()=>{clearTimeout(window._asT);readSet();drawSeg();render();saveMain('ההגדרות נשמרו')};
 {const AS=e=>{const t=e.target;if(!t||!t.closest||!t.closest('#v-settings'))return;if(t.closest('#usersCard')||t.type==='password'||/pin|Pin|code/.test(t.id||''))return;clearTimeout(window._asT);window._asT=setTimeout(()=>{window._asT=null;try{readSet();drawSeg();render();saveMain('נשמר')}catch(x){}},1200)};
